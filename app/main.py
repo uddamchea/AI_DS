@@ -20,6 +20,7 @@ STATIC = Path(__file__).parent / "static"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    manager.purge_all()  # every server start begins with no old chats or datasets
     yield
     manager.shutdown()
 
@@ -60,6 +61,14 @@ def create_session():
 def get_session(sid: str):
     s = _session(sid)
     return {"session_id": s.id, "datasets": s.public_datasets(), "transcript": s.transcript}
+
+
+@app.delete("/api/sessions/{sid}")
+@app.post("/api/sessions/{sid}/close")  # POST alias so navigator.sendBeacon can call it
+def close_session(sid: str):
+    """End a session and delete its data. Called when the page is closed or reloaded."""
+    manager.delete(sid)
+    return {"ok": True}
 
 
 @app.delete("/api/sessions/{sid}/chat")

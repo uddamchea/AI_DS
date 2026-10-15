@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import threading
 import uuid
 from pathlib import Path
@@ -133,9 +134,30 @@ class SessionManager:
                     self._sessions[sid] = s
             return s
 
-    def shutdown(self) -> None:
-        for s in self._sessions.values():
+    def delete(self, sid: str) -> bool:
+        """Close a session's worker and remove its files (uploads, charts, history)."""
+        if not SID_RE.match(sid or ""):
+            return False
+        with self._lock:
+            s = self._sessions.pop(sid, None)
+        if s is not None:
             s.close()
+        existed = s is not None or (SESSIONS_DIR / sid).exists()
+        shutil.rmtree(SESSIONS_DIR / sid, ignore_errors=True)
+        return existed
+
+    def purge_all(self) -> None:
+        """Forget every session. Called at startup/shutdown so each run starts clean."""
+        with self._lock:
+            live, self._sessions = list(self._sessions.values()), {}
+        for s in live:
+            s.close()
+        for d in SESSIONS_DIR.iterdir():
+            if d.is_dir() and SID_RE.match(d.name):
+                shutil.rmtree(d, ignore_errors=True)
+
+    def shutdown(self) -> None:
+        self.purge_all()
 
 
 manager = SessionManager()

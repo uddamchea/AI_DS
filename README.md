@@ -25,6 +25,10 @@ Click a sample dataset (customer churn, retail sales) or drop in your own file, 
 
 Run the tests with `uv run pytest` (and `node tests/md.test.mjs` for the markdown renderer).
 
+## Sessions start fresh
+
+Every visit opens on a clean main page with no data and no chat. Reloading or closing the tab ends the session and deletes its uploads, charts and history from the server, and starting the server wipes any leftovers. Nothing is kept between sessions, so download anything you want to keep (tables and files offer a download button) before leaving. "New session" does the same without reloading.
+
 ## Modes
 
 | | AI mode (`ANTHROPIC_API_KEY` set) | Offline mode |

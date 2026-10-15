@@ -394,35 +394,37 @@
   });
 
   /* ---------- boot ---------- */
+  async function closeSession(sid) {
+    if (!sid) return;
+    try { await fetch(`/api/sessions/${sid}`, { method: "DELETE", keepalive: true }); } catch (_) {}
+  }
+
   async function startSession() {
+    const previous = state.sid;
     const { session_id } = await api("/api/sessions", { method: "POST" });
-    localStorage.setItem("ds_session", session_id);
     state.sid = session_id;
     state.datasets = [];
     renderRail();
     renderTranscript([]);
+    closeSession(previous);  // the old session's data is deleted from the server
   }
 
   async function boot() {
+    try { localStorage.removeItem("ds_session"); } catch (_) {}  // older versions remembered it
     try {
       [state.health, state.samples] = await Promise.all([api("/api/health"), api("/api/samples")]);
     } catch (e) { showNotice(`Could not reach the server: ${e.message}`); return; }
     renderMode();
-    let data = null;
-    const saved = localStorage.getItem("ds_session");
-    if (saved) {
-      try { data = await api(`/api/sessions/${saved}`); } catch (_) { data = null; }
-    }
-    if (data) {
-      state.sid = data.session_id;
-      state.datasets = data.datasets;
-      renderRail();
-      renderTranscript(data.transcript);
-    } else {
-      await startSession();
-    }
+    await startSession();  // every visit starts on a clean main page: no data, no chat
     input.focus();
   }
+
+  // Closing or reloading the tab ends the session and deletes its data.
+  window.addEventListener("pagehide", (e) => {
+    if (!e.persisted && state.sid) navigator.sendBeacon(`/api/sessions/${state.sid}/close`);
+  });
+  // A page restored from the back/forward cache has a deleted session: start over.
+  window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
 
   boot();
 })();

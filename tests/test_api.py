@@ -56,7 +56,7 @@ def test_upload_chat_and_fetch_figure(client, sid):
     assert img.status_code == 200 and img.headers["content-type"] == "image/png"
     assert img.content[:8] == b"\x89PNG\r\n\x1a\n"
 
-    # Reloading the page restores datasets and the full transcript.
+    # Within a session the server keeps datasets and the transcript.
     state = client.get(f"/api/sessions/{sid}").json()
     assert state["datasets"][0]["name"] == "retail_sales"
     roles = [t["role"] for t in state["transcript"]]
@@ -78,3 +78,21 @@ def test_session_ids_cannot_traverse_paths(client):
 def test_chat_without_data_gives_guidance(client, sid):
     events = _chat(client, sid, "hello")
     assert "Upload a dataset" in next(e for e in events if e["type"] == "text")["text"]
+
+
+def test_closing_a_session_deletes_its_data(client):
+    sid = client.post("/api/sessions").json()["session_id"]
+    with open(SAMPLES / "retail_sales.csv", "rb") as f:
+        client.post(f"/api/sessions/{sid}/upload", files=[("files", ("retail_sales.csv", f, "text/csv"))])
+    assert client.get(f"/api/sessions/{sid}").json()["datasets"]
+    assert client.post(f"/api/sessions/{sid}/close").status_code == 200  # what sendBeacon sends
+    assert client.get(f"/api/sessions/{sid}").status_code == 404
+    assert client.delete(f"/api/sessions/{sid}").status_code == 200  # idempotent
+
+
+def test_server_start_purges_old_sessions(client):
+    from app.main import app
+    from fastapi.testclient import TestClient
+    sid = client.post("/api/sessions").json()["session_id"]
+    with TestClient(app) as fresh:  # entering the context runs the startup hook
+        assert fresh.get(f"/api/sessions/{sid}").status_code == 404

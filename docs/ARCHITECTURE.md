@@ -27,7 +27,10 @@ FastAPI (app/main.py)
 1. `POST /api/sessions/{id}/chat {message}`; the response is a stream of JSON lines.
 2. **AI mode:** `agent.run_turn` sends history + dataset profiles + the `run_python` tool to Claude. Each tool call runs in the session worker; stdout, tables and figures stream to the UI as they are produced, and charts are also shown to the model so it can critique them. Tracebacks go back to the model for self-repair. Capped at `DS_MAX_STEPS` rounds, then the model must conclude.
 3. **Offline mode:** `fallback.route` picks an intent (overview, distribution, correlation, compare groups, trend, model, ...) and resolves column names mentioned in the text; the routine runs in the same worker and writes a summary from the computed numbers.
-4. Events: `status` (transient), `step` (code + output), `table`, `figure`, `file`, `text`, `error`, `done`. The transcript is saved so a refresh restores the conversation.
+4. Events: `status` (transient), `step` (code + output), `table`, `figure`, `file`, `text`, `error`, `done`. The transcript is kept for the life of the session only.
+
+## Session lifecycle
+Sessions are ephemeral by design. The browser creates a new session on every load and calls `DELETE /api/sessions/{id}` (or `POST .../close` via `sendBeacon` on `pagehide`) to remove the old one; `manager.purge_all()` runs at server start and stop. State is still mirrored to `workspace/sessions/<id>/state.json` while a session is alive, but nothing is resumed afterwards.
 
 ## Key decisions
 - **LLM writes code instead of a fixed function menu.** Open-ended questions need flexibility; one `run_python` tool keeps the contract tiny. Reliability comes from the system prompt (numbers must come from output), self-repair, and image feedback.
