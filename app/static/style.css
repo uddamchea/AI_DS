@@ -259,3 +259,20 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* authoritative sources */
+.sources { font-size: 13px; color: var(--ink-2); }
+.sources > summary { cursor: pointer; list-style: none; display: flex; gap: 6px; align-items: baseline; }
+.sources > summary::-webkit-details-marker { display: none; }
+.sources > summary::before { content: "\25B8"; transition: transform 0.15s; }
+.sources[open] > summary::before { transform: rotate(90deg); }
+.sources-body { margin-top: 8px; display: flex; flex-direction: column; gap: 10px; }
+.src { border-left: 3px solid var(--rule); padding-left: 10px; }
+.src a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.snip { margin: 3px 0 0; color: var(--ink-3); font-size: 12.5px; }
+.org { display: inline-block; margin-right: 7px; padding: 0 6px; border-radius: 3px; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.03em; color: #fff; background: var(--navy); vertical-align: 1px; }
+.org-ana { background: #8a4b12; }
+.sources-empty { margin: 0; padding: 8px 10px; font-size: 13px; color: var(--ink-2); background: #fdf3e3; border: 1px solid #ecd3a4; }
+.library { margin: 0 0 10px; }
+.library-text { margin: 0 0 3px; font-size: 12.5px; color: var(--ink-2); }

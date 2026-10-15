@@ -1,10 +1,10 @@
 """System prompt and tool definition for the LLM agent."""
 from __future__ import annotations
 
-from . import config
+from . import config, domain
 from .profiler import profile_to_text
 
-TOOLS = [
+_BASE_TOOLS = [
     {
         "name": "run_python",
         "description": (
@@ -23,13 +23,37 @@ TOOLS = [
     }
 ]
 
+CONSULT_SOURCES = {
+    "name": "consult_sources",
+    "description": (
+        "Search the local library of IAB (iab.com) and ANA (ana.net) material for definitions, formulas, "
+        "measurement standards and best practices. Returns cited excerpts. Use it for a marketing concept "
+        "that is not already covered by the <reference_excerpts> in the user's message. Give a few keywords, "
+        "e.g. 'viewable impression definition' or 'attribution window guidelines'. "
+        f"Limited to {config.KNOWLEDGE_MAX_LOOKUPS} calls per question."
+    ),
+    "input_schema": {
+        "type": "object",
+        "properties": {"query": {"type": "string", "description": "Keywords for the concept to look up."}},
+        "required": ["query"],
+    },
+}
+
+
+def tools() -> list[dict]:
+    """Tools offered to the model: code execution, plus source lookup for the marketing specialist."""
+    return _BASE_TOOLS + [CONSULT_SOURCES] if domain.is_marketing_domain() else list(_BASE_TOOLS)
+
+
+TOOLS = tools()  # default set, for callers that import it
+
 SYSTEM_TEMPLATE = """\
 You are an expert data scientist working inside a chat application. The user has uploaded \
 data and asks questions in plain language. You answer by writing and running Python with the \
 `run_python` tool, then explaining the results clearly. The user sees your code in a collapsed \
 panel, and sees every figure and table you produce rendered in the chat.
 
-# Environment
+{domain}# Environment
 - A persistent Python session is running. State persists across tool calls and across turns.
 - Pre-imported: pd, np, plt (matplotlib), sns (seaborn), stats (scipy.stats), sm (statsmodels.api), \
 smf (statsmodels.formula.api). Import anything else you need (scikit-learn is installed).
@@ -98,4 +122,4 @@ def build_system_prompt(datasets: list[dict]) -> str:
         body = "\n\n".join(profile_to_text(d["profile"], max_cols, rows) for d in datasets)
         if len(body) > 14_000:  # many/wide datasets: shrink the per-dataset column listing
             body = "\n\n".join(profile_to_text(d["profile"], min(25, max_cols), min(3, rows)) for d in datasets)
-    return SYSTEM_TEMPLATE.format(datasets=body)
+    return SYSTEM_TEMPLATE.format(datasets=body, domain=domain.prompt_section())

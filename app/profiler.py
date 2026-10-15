@@ -1,6 +1,8 @@
 """Dataset profiling: a compact, JSON-safe summary used by the UI and the LLM prompt."""
 from __future__ import annotations
 
+import re
+
 import math
 
 import pandas as pd
@@ -152,6 +154,14 @@ def task_type(p: dict, target: str) -> str:
 
 
 def suggest_questions(p: dict) -> list[str]:
+    names = " ".join(c["name"].lower() for c in p["columns"])
+    if re.search(r"impress", names) and re.search(r"click|conver|spend|cost", names):  # ad performance data
+        return [
+            "Give me an overview of this data and flag any data quality issues.",
+            "What are CTR, CPM, CPC and ROAS by channel? Cite the standard definitions.",
+            "How viewable are our impressions by channel, and how is viewability defined?",
+            "Which channels are most efficient, and does spend drive conversions or only correlate with them?",
+        ]
     numeric = [c["name"] for c in p["columns"] if c["kind"] == "numeric"]
     dates = [c["name"] for c in p["columns"] if c["kind"] == "datetime"]
     out = ["Give me an overview of this dataset and flag any data quality issues."]

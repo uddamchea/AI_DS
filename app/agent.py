@@ -15,9 +15,9 @@ from typing import Iterator
 
 import anthropic
 
-from . import budget, config, fallback
+from . import budget, config, domain, fallback, knowledge
 from .events import result_events
-from .prompts import TOOLS, build_system_prompt
+from .prompts import build_system_prompt, tools
 from .sessions import Session
 
 KEEP_RECENT_MESSAGES = 8  # older tool results are shortened to save context
@@ -123,6 +123,16 @@ def _friendly_api_error(e: Exception) -> str:
     return f"Unexpected error while calling the model: {e}"
 
 
+def _sources_event(query: str, passages, auto: bool) -> dict:
+    return {
+        "type": "sources",
+        "query": query,
+        "auto": auto,
+        "results": [knowledge.passage_dict(p, query) for p in passages],
+        "library_docs": knowledge.get_index().status()["docs"],
+    }
+
+
 # ---------------------------------------------------------------------------
 # Offline-first: answer simple, generic requests without spending any tokens
 # ---------------------------------------------------------------------------
@@ -131,6 +141,8 @@ def _answerable_offline(session: Session, text: str) -> bool:
         return False
     if len(text.split()) > config.OFFLINE_FIRST_MAX_WORDS or NEEDS_MODEL.search(text):
         return False
+    if domain.is_marketing_domain() and domain.is_marketing_query(text):
+        return False  # marketing questions get the source-grounded specialist
     _, _, matched = fallback.route(text, fallback._pick_dataset(session, text)["profile"])
     return matched
 
@@ -177,7 +189,14 @@ def run_turn(session: Session, user_text: str) -> Iterator[dict]:
     client = anthropic.Anthropic(api_key=config.ANTHROPIC_API_KEY)
     system = build_system_prompt(session.datasets)
     base_history = _compact_history(budget.collapse_old_turns(list(session.messages), config.KEEP_TURNS))
-    messages = base_history + [{"role": "user", "content": user_text}]
+    user_content, lookups = user_text, 0
+    if domain.is_marketing_domain() and domain.is_marketing_query(user_text):
+        # Reference the authoritative sources first, before the model sees the question.
+        passages = knowledge.search(user_text)
+        yield _sources_event(user_text, passages, auto=True)
+        user_content = knowledge.excerpts_for_model(passages, user_text) + "\n\n" + user_text
+    messages = base_history + [{"role": "user", "content": user_content}]
+    turn_start = len(base_history)
     fig_no = session.figure_count()
     steps_run = 0
     before = session.usage.copy()
@@ -193,7 +212,7 @@ def run_turn(session: Session, user_text: str) -> Iterator[dict]:
                 max_tokens=config.MAX_TOKENS,
                 system=budget.cached_system(system) if config.PROMPT_CACHING else system,
                 messages=budget.with_cache_breakpoint(messages) if config.PROMPT_CACHING else messages,
-                tools=TOOLS,
+                tools=tools(),
             )
             if last_chance:  # budget spent: force a written conclusion
                 kwargs["tool_choice"] = {"type": "none"}
@@ -224,6 +243,19 @@ def run_turn(session: Session, user_text: str) -> Iterator[dict]:
 
             results = []
             for call in calls:
+                if call.name == "consult_sources":
+                    lookups += 1
+                    query = str((call.input or {}).get("query", "")).strip()
+                    if lookups > config.KNOWLEDGE_MAX_LOOKUPS:
+                        content = ("Lookup limit reached for this question. Answer with what you have, and label "
+                                   "anything not supported by the excerpts as general knowledge.")
+                    else:
+                        yield {"type": "status", "text": "Consulting IAB and ANA material…"}
+                        found = knowledge.search(query)
+                        yield _sources_event(query, found, auto=False)
+                        content = knowledge.excerpts_for_model(found, query)
+                    results.append({"type": "tool_result", "tool_use_id": call.id, "content": content})
+                    continue
                 code = str((call.input or {}).get("code", ""))
                 yield {"type": "status", "text": "Running analysis…"}
                 res = session.worker.run(code)
@@ -242,6 +274,7 @@ def run_turn(session: Session, user_text: str) -> Iterator[dict]:
                 )
             messages.append({"role": "user", "content": results})
 
+        messages[turn_start]["content"] = user_text  # excerpts are re-retrieved when needed, not kept
         session.messages = _strip_images(messages)
         yield budget.usage_event(session.usage, before, limit)
 

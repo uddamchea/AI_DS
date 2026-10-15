@@ -12,7 +12,7 @@
     <aside class="rail" id="rail" aria-label="Your data">
       <div class="rail-head">
         <h1>AI Data Scientist</h1>
-        <p>Chat with your data</p>
+        <p id="tagline">Chat with your data</p>
       </div>
       <div class="datasets" id="datasets"></div>
       <div class="rail-actions">
@@ -21,6 +21,10 @@
                accept=".csv,.tsv,.txt,.xlsx,.xls,.json,.parquet" aria-label="Choose data files">
       </div>
       <div class="rail-foot">
+        <div class="library" id="library" hidden>
+          <p class="library-text" id="library-text"></p>
+          <button type="button" class="link" id="library-sync">Update sources</button>
+        </div>
         <div class="usage" id="usage" hidden>
           <p class="usage-text" id="usage-text"></p>
           <div class="meter" id="usage-meter" aria-hidden="true"><span id="usage-bar"></span></div>

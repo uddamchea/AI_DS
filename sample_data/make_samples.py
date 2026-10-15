@@ -68,7 +68,39 @@ def sales(n: int = 1500) -> pd.DataFrame:
     return df.sort_values("order_date").reset_index(drop=True)
 
 
+def campaigns(weeks: int = 52) -> pd.DataFrame:
+    """Weekly campaign delivery and results by channel (synthetic, for trying the marketing agent)."""
+    channels = {  # cpm, ctr, cvr, aov, viewable rate, invalid traffic rate
+        "Paid Search": (22, 0.040, 0.060, 95, 0.92, 0.030),
+        "Paid Social": (9.5, 0.011, 0.020, 70, 0.78, 0.045),
+        "Display": (3.2, 0.0025, 0.008, 80, 0.62, 0.070),
+        "CTV": (24, 0.0035, 0.004, 110, 0.97, 0.015),
+        "Retail Media": (14, 0.020, 0.090, 60, 0.85, 0.020),
+        "Email": (0, 0.025, 0.035, 85, np.nan, 0.0),
+    }
+    rows = []
+    start = pd.Timestamp("2025-01-06")
+    for w in range(weeks):
+        season = 1 + 0.35 * np.sin((w - 36) / 52 * 2 * np.pi)  # holiday build-up
+        for ch, (cpm, ctr, cvr, aov, view, ivt) in channels.items():
+            for camp in rng.choice(["Spring Launch", "Always On", "Loyalty", "Holiday"], 2, replace=False):
+                imps = int(rng.lognormal(12.4, 0.35) * (1.4 if ch in ("Paid Social", "Display") else 1) * season)
+                spend = imps / 1000 * cpm * rng.normal(1, 0.08) if cpm else rng.uniform(300, 900)
+                clicks = int(imps * ctr * rng.normal(1, 0.15))
+                conv = int(clicks * cvr * season * rng.normal(1, 0.2))
+                rows.append({
+                    "week_start": start + pd.Timedelta(weeks=w), "campaign": camp, "channel": ch,
+                    "spend": round(max(spend, 0), 2), "impressions": imps,
+                    "viewable_impressions": int(imps * view * rng.normal(1, 0.03)) if view == view else np.nan,
+                    "invalid_impressions": int(imps * ivt * rng.normal(1, 0.2)),
+                    "clicks": max(clicks, 0), "conversions": max(conv, 0),
+                    "revenue": round(max(conv, 0) * aov * rng.normal(1, 0.1), 2),
+                })
+    return pd.DataFrame(rows)
+
+
 if __name__ == "__main__":
     churn().to_csv(OUT / "telco_churn.csv", index=False)
     sales().to_csv(OUT / "retail_sales.csv", index=False)
-    print("wrote telco_churn.csv and retail_sales.csv")
+    campaigns().to_csv(OUT / "marketing_campaigns.csv", index=False)
+    print("wrote telco_churn.csv, retail_sales.csv and marketing_campaigns.csv")

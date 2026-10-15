@@ -1,3 +1,4 @@
+import os
 import shutil
 import subprocess
 import sys
@@ -7,6 +8,12 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
+
+# Tests never touch the network or the real library: set before `app` is imported.
+import tempfile  # noqa: E402
+
+os.environ["DS_KNOWLEDGE_AUTO_SYNC"] = "0"
+os.environ["DS_KNOWLEDGE_DB"] = str(Path(tempfile.mkdtemp(prefix="ds_kb_")) / "index.sqlite")
 SAMPLES = ROOT / "sample_data"
 
 
@@ -32,3 +39,15 @@ def make_session():
     for s in created:
         s.close()
         shutil.rmtree(SESSIONS_DIR / s.id, ignore_errors=True)
+
+
+@pytest.fixture()
+def kb(tmp_path, monkeypatch):
+    """A fresh, empty IAB/ANA library for one test."""
+    from app import config, knowledge
+
+    monkeypatch.setattr(config, "KNOWLEDGE_DB", tmp_path / "kb.sqlite")
+    ix = knowledge.get_index()
+    yield ix
+    ix.close()
+    knowledge._indexes.clear()

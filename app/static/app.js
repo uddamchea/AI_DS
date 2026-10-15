@@ -115,6 +115,23 @@
         el("a", { class: "link", href: `${ev.url}?download=1` }, "Save image")));
   }
 
+  function sourcesNode(ev) {
+    const hits = ev.results || [];
+    if (!hits.length) {
+      return el("p", { class: "sources-empty" }, ev.library_docs
+        ? "No matching IAB or ANA passage was found. Definitions in this answer come from general knowledge."
+        : "The IAB/ANA reference library is empty, so this answer is not grounded in their material. Click \u201cUpdate sources\u201d in the sidebar.");
+    }
+    const orgs = [...new Set(hits.map((r) => r.org))].join(" and ");
+    const n = `${hits.length} passage${hits.length > 1 ? "s" : ""}`;
+    return el("details", { class: "sources" },
+      el("summary", {}, ev.auto ? `Sources consulted: ${orgs} (${n})` : `Looked up in ${orgs}: \u201c${ev.query}\u201d (${n})`),
+      el("div", { class: "sources-body" }, hits.map((r) => el("div", { class: "src" },
+        el("span", { class: `org org-${r.source_id}` }, r.org),
+        el("a", { href: r.url, target: "_blank", rel: "noopener" }, r.title + (r.page ? `, p. ${r.page}` : "")),
+        el("p", { class: "snip" }, r.snippet)))));
+  }
+
   const fileNode = (ev) =>
     el("div", { class: "files" }, el("a", { class: "file-link", href: ev.url, download: ev.name }, `Download ${ev.name}`));
 
@@ -125,6 +142,7 @@
       case "table": return [tableNode(ev)];
       case "figure": return [figureNode(ev)];
       case "file": return [fileNode(ev)];
+      case "sources": return [sourcesNode(ev)];
       case "usage": renderUsage(ev); return [];
       case "error": return [errorNode(ev.text)];
       default: return [];
@@ -176,6 +194,33 @@
       ? `Model: ${h.model} (${h.budget.preset} budget). Code runs on this computer; the model receives column summaries, a few sample rows and your results.`
       : "Offline mode: built-in analyses only, and nothing leaves this computer. Add ANTHROPIC_API_KEY to .env for free-form questions.";
   }
+
+  /* ---------- reference library (IAB / ANA) ---------- */
+  let libraryTimer = null;
+
+  function renderLibrary(st) {
+    const box = $("#library");
+    if (!st || st.domain !== "marketing") { box.hidden = true; return; }
+    const parts = st.sources.map((s) => `${s.short} ${nf.format(s.docs)}`).join(" · ");
+    const sync = st.sync || {};
+    $("#library-text").textContent = sync.running
+      ? `Reference library: updating… (${parts} documents)`
+      : st.docs ? `Reference library: ${parts} documents` : "Reference library: empty";
+    $("#library-sync").disabled = !!sync.running;
+    $("#library-sync").title = st.sources.map((s) => `${s.name}: ${s.domains.join(", ")}`).join("\n");
+    box.hidden = false;
+    clearTimeout(libraryTimer);
+    if (sync.running) libraryTimer = setTimeout(refreshLibrary, 3000);
+  }
+
+  async function refreshLibrary() {
+    try { renderLibrary(await api("/api/knowledge")); } catch (_) { /* optional panel */ }
+  }
+
+  $("#library-sync").addEventListener("click", async () => {
+    try { renderLibrary(await api("/api/knowledge/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })); }
+    catch (e) { showNotice(e.message); }
+  });
 
   /* ---------- token usage ---------- */
   const compact = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + "k" : String(n));
@@ -438,6 +483,10 @@
       [state.health, state.samples] = await Promise.all([api("/api/health"), api("/api/samples")]);
     } catch (e) { showNotice(`Could not reach the server: ${e.message}`); return; }
     renderMode();
+    if (state.health.domain === "marketing") {
+      $("#tagline").textContent = "Marketing analytics, grounded in IAB and ANA";
+      refreshLibrary();
+    }
     await startSession();  // every visit starts on a clean main page: no data, no chat
     input.focus();
   }

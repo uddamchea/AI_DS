@@ -29,6 +29,19 @@ FastAPI (app/main.py)
 3. **Offline mode:** `fallback.route` picks an intent (overview, distribution, correlation, compare groups, trend, model, ...) and resolves column names mentioned in the text; the routine runs in the same worker and writes a summary from the computed numbers.
 4. Events: `status` (transient), `step` (code + output), `table`, `figure`, `file`, `text`, `error`, `done`. The transcript is kept for the life of the session only.
 
+## Marketing specialist and authoritative sources
+`app/domain.py` holds the domain pack (prompt section with the sourcing rules, marketing-query detector); `DS_DOMAIN=general` turns it off. `app/knowledge/` is the grounding library:
+
+```
+sources.py   allowlisted sources (IAB: iab.com, ANA: ana.net), seeds, sitemap/feed URLs, crawl delays
+fetcher.py   PoliteFetcher: host allowlist re-checked on every redirect, robots.txt + Crawl-delay, size cap
+extract.py   HTML -> text (nav/boilerplate removed), PDF -> text per page, thin/gated pages dropped, chunking
+index.py     SQLite FTS5 (BM25, porter stemming), acronym expansion (CPM -> cost per mille), per-source balancing
+sync.py      quick sync (seeds + linked PDFs) / full sync (sitemaps); TTL; background SyncManager
+__init__.py  search, excerpts_for_model (<reference_excerpts> block, neutralised), library_status
+```
+Per marketing question, `agent.run_turn` retrieves passages locally (0 model tokens), emits a `sources` event for the UI, and prepends `<reference_excerpts>` to the model-facing copy of the user message. The stored history keeps only the plain question, so excerpts are re-retrieved rather than paid for on every later call. `consult_sources` (max `DS_KNOWLEDGE_MAX_LOOKUPS` per question) serves follow-up lookups. Marketing questions bypass the offline-first shortcut. Design choices: pre-retrieval instead of a forced tool call saves a model round trip and makes "sources first" deterministic; a local index instead of live web search keeps token cost, latency and the domain allowlist under our control; fetched text is untrusted, so it is defanged (wrapper tags cannot be closed from inside) and the prompt says to treat it as data. To build another specialist (for example primary care grounded in Mayo Clinic), add a domain pack and a source list.
+
 ## Token budget
 `app/budget.py` holds the token-saving logic and `config.py` the presets (`DS_BUDGET`). Per model call, `agent.run_turn` marks the system prompt and the last message block with `cache_control` (only on the outgoing copy, never in stored history), collapses old turns (`collapse_old_turns`), sends downscaled charts (`figure_block`), and adds each response's `usage` to `session.usage`. A `usage` event closes every turn so the UI can show spend. Before a turn, `_answerable_offline` can route simple requests to `fallback.run_turn` (0 tokens); when `SESSION_TOKEN_BUDGET` is reached the same path takes over, and mid-question the model is forced to conclude with `tool_choice: none`. Offline answers are written into the model history so later questions can refer to them.
 

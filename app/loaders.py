@@ -65,6 +65,15 @@ def _read_json(path: Path) -> pd.DataFrame:
     return pd.json_normalize(obj)
 
 
+_DATE_VALUE = re.compile(r"^\s*(\d{4}[-/]\d{1,2}[-/]\d{1,2}([ T]\d{1,2}:\d{2}.*)?|\d{1,2}[-/]\d{1,2}[-/]\d{2,4})\s*$")
+
+
+def _looks_like_dates(s: pd.Series) -> bool:
+    """True when almost every sampled value is written like a date (2025-01-06, 1/6/2025...)."""
+    sample = s.dropna().astype(str).head(50)
+    return len(sample) >= 3 and sample.map(lambda v: bool(_DATE_VALUE.match(v))).mean() >= 0.9
+
+
 def _clean(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     df.columns = [str(c).strip() for c in df.columns]
@@ -72,7 +81,7 @@ def _clean(df: pd.DataFrame) -> pd.DataFrame:
     for col in df.columns:
         s = df[col]
         is_text = s.dtype == object or pd.api.types.is_string_dtype(s)
-        if is_text and DATE_HINT.search(col):
+        if is_text and (DATE_HINT.search(col) or _looks_like_dates(s)):
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
                 parsed = pd.to_datetime(s, errors="coerce")

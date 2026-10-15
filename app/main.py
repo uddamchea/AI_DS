@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import agent, config, fallback
+from . import agent, config, fallback, knowledge
 from .sessions import Session, manager
 
 STATIC = Path(__file__).parent / "static"
@@ -21,7 +21,10 @@ STATIC = Path(__file__).parent / "static"
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     manager.purge_all()  # every server start begins with no old chats or datasets
+    if config.DOMAIN == "marketing" and config.KNOWLEDGE_AUTO_SYNC:
+        knowledge.start_sync(quick=True)  # background; skips pages that are still fresh
     yield
+    knowledge.sync_manager.stop()
     manager.shutdown()
 
 
@@ -45,6 +48,7 @@ def index():
 def health():
     return {
         "mode": "llm" if config.llm_enabled() else "offline",
+        "domain": config.DOMAIN,
         "model": config.MODEL if config.llm_enabled() else None,
         "budget": {
             "preset": config.BUDGET,
@@ -55,6 +59,29 @@ def health():
         "max_upload_mb": config.MAX_UPLOAD_MB,
         "extensions": sorted(config.ALLOWED_EXTENSIONS),
     }
+
+
+@app.get("/api/knowledge")
+def knowledge_status():
+    """What the IAB/ANA library holds, and the state of any running sync."""
+    return knowledge.library_status()
+
+
+class SyncRequest(BaseModel):
+    full: bool = False
+    force: bool = False
+
+
+@app.post("/api/knowledge/sync")
+def knowledge_sync(req: SyncRequest | None = None):
+    req = req or SyncRequest()
+    started = knowledge.start_sync(quick=not req.full, force=req.force)
+    return {"started": started, **knowledge.library_status()}
+
+
+@app.get("/api/knowledge/search")
+def knowledge_search(q: str):
+    return [knowledge.passage_dict(p, q) for p in knowledge.search(q, k=6)]
 
 
 @app.post("/api/sessions")
@@ -144,7 +171,7 @@ def _ingest_and_log(s: Session, dest: Path) -> int:
 
 
 SAMPLES_DIR = config.ROOT / "sample_data"
-SAMPLE_LABELS = {"telco_churn": "customer churn", "retail_sales": "retail sales"}
+SAMPLE_LABELS = {"marketing_campaigns": "marketing campaigns", "telco_churn": "customer churn", "retail_sales": "retail sales"}
 
 
 @app.get("/api/samples")
