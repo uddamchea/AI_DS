@@ -64,7 +64,7 @@ class PoliteFetcher:
             raise Blocked(f"host not on the authoritative-source allowlist: {parts.hostname}")
         return src
 
-    def _robots_for(self, url: str, src: Source) -> robotparser.RobotFileParser | None:
+    def _robots_for(self, url: str, src: Source) -> robotparser.RobotFileParser:
         parts = urlsplit(url)
         origin = f"{parts.scheme}://{parts.netloc}"
         if origin not in self._robots:
@@ -73,13 +73,13 @@ class PoliteFetcher:
                 r = self._client.get(origin + "/robots.txt")
                 if r.status_code == 200:
                     rp.parse(r.text.splitlines())
-                elif r.status_code in (401, 403):
-                    rp.disallow_all = True
+                elif r.status_code < 400 or 400 <= r.status_code < 500 and r.status_code not in (401, 403, 429):
+                    rp.allow_all = True      # no robots.txt (404 etc.): nothing is disallowed (RFC 9309)
                 else:
-                    rp.allow_all = True  # no robots.txt: nothing is disallowed
+                    rp.disallow_all = True   # 401/403/429/5xx: unreachable or forbidden -> assume not allowed
                 self._last[parts.netloc] = self._clock()
             except httpx.HTTPError:
-                rp = None
+                rp.disallow_all = True       # cannot read the rules: do not crawl (fail closed)
             self._robots[origin] = rp
         return self._robots[origin]
 

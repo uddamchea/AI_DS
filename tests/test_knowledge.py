@@ -268,3 +268,21 @@ def test_each_authority_with_partial_relevance_is_still_consulted(kb):
     hits = knowledge.search("CTR CPM CPC and ROAS by channel", k=2)
     assert {p.source_id for p in hits} == {"iab", "ana"} and len(hits) == 2
     assert [p.source_id for p in knowledge.search("CTR CPM CPC", k=3)].count("ana") == 0   # irrelevant source not forced in
+
+
+@pytest.mark.parametrize("status,allowed", [(404, True), (410, True), (503, False), (500, False), (403, False), (429, False)])
+def test_robots_txt_errors_follow_rfc_9309(site, status, allowed):
+    Site.routes["/robots.txt"] = (status, "text/plain", "")
+    f = fetcher(sources(site))
+    if allowed:
+        assert f.get(site + "/guidelines/").status == 200
+    else:
+        with pytest.raises(Blocked, match="robots"):
+            f.get(site + "/guidelines/")
+        assert "/guidelines/" not in Site.hits
+
+
+def test_unreachable_robots_txt_fails_closed():
+    src = Source(id="x", name="X", short="X", domains=("127.0.0.1",), min_delay=0)
+    with pytest.raises(Blocked, match="robots"):
+        fetcher((src,)).get("http://127.0.0.1:9/page")   # nothing listens on port 9
