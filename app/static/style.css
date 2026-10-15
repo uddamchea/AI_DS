@@ -49,6 +49,11 @@ button { cursor: pointer; }
 .datasets { flex: 1; overflow-y: auto; min-height: 0; }
 .rail-actions { padding: 12px 20px; border-top: 1px solid var(--rule); }
 .rail-foot { padding: 12px 20px 16px; border-top: 1px solid var(--rule); }
+.usage { margin: 0 0 10px; }
+.usage-text { margin: 0 0 5px; font-size: 12.5px; color: var(--ink-2); }
+.meter { height: 4px; border-radius: 2px; background: var(--line, #d9dde3); overflow: hidden; }
+.meter span { display: block; height: 100%; width: 0; background: #2a78d6; transition: width .3s; }
+.meter.warn span { background: #eb6834; }
 .mode { margin: 0 0 8px; font-size: 12.5px; color: var(--ink-2); }
 .rail-links { display: flex; gap: 14px; }
 .rail-empty { padding: 4px 20px 16px; color: var(--ink-3); font-size: 13px; }

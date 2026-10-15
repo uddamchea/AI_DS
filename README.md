@@ -39,6 +39,29 @@ Every visit opens on a clean main page with no data and no chat. Reloading or cl
 
 The UI shows which mode is active. Set `DS_SEND_FIGURES_TO_MODEL=0` to stop chart images being sent to the model.
 
+## Token budget
+
+Every model call re-sends the conversation, so cost grows quickly. The app limits that in several ways, and the sidebar shows live usage (and how much was read from cache) after each answer.
+
+| Saving | How it works |
+|---|---|
+| Prompt caching | The system prompt and the conversation so far are marked cacheable, so repeat steps in a question and follow-up questions read them at about 10% of the normal input price. It only starts once the prompt passes the model's minimum cacheable size, so watch "read from cache" in the sidebar to confirm it is working. |
+| History collapsing | Older questions are reduced to your question plus the final answer; their code and tool output are dropped (the Python variables still exist). In a measured 6-question session this cut the history from about 25k to 13k tokens (`balanced`) or 5k (`saver`). |
+| Fewer, smaller charts | At most `DS_FIGURES_PER_RESULT` charts per step go to the model, shrunk to `DS_FIGURE_MAX_PX`. `saver` sends none. |
+| Trimmed prompts | Fewer sample rows and columns in the dataset summary, shorter tool output and table previews. This matters most for wide datasets. |
+| Offline-first (`saver`) | Short, generic requests ("show correlations", "overview", "predict churn") are answered by the built-in analysis for 0 tokens. Anything with "why", "explain", "should", or longer than 12 words goes to the model. |
+| Session cap | `DS_SESSION_TOKEN_BUDGET` stops the model mid-question and then switches to the free built-in analysis. |
+
+Presets set all of the above at once with `DS_BUDGET`:
+
+| Preset | Steps/question | Charts to model | Recent turns kept | Offline-first | Session cap |
+|---|---|---|---|---|---|
+| `saver` | 5 | 0 | 1 | on | 150k |
+| `balanced` (default) | 8 | 1 | 3 | off | 500k |
+| `full` | 8 | 3 | all | off | none |
+
+Usage is counted in input-token equivalents: fresh input 1x, cache writes 1.25x, cache reads 0.1x, output 5x. These are approximate price ratios, not an invoice, so check your Anthropic console for exact spend. Choosing a smaller model with `ANTHROPIC_MODEL` is usually the biggest saving of all. Individual `DS_*` variables in `.env.example` override a preset.
+
 ## Security note
 
 Generated code runs in a separate Python process with a timeout, a memory cap and a per-session working directory. This guards against runaway code, **not hostile code**. The server binds to `127.0.0.1` only. Do not expose it to a network.

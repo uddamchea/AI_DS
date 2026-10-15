@@ -13,7 +13,7 @@
   const rail = $("#rail");
   const nf = new Intl.NumberFormat(undefined, { maximumFractionDigits: 4 });
 
-  const state = { sid: null, datasets: [], samples: [], health: null, busy: false, stick: true };
+  const state = { usage: null, sid: null, datasets: [], samples: [], health: null, busy: false, stick: true };
 
   /* ---------- tiny DOM helper ---------- */
   function el(tag, props = {}, ...kids) {
@@ -125,6 +125,7 @@
       case "table": return [tableNode(ev)];
       case "figure": return [figureNode(ev)];
       case "file": return [fileNode(ev)];
+      case "usage": renderUsage(ev); return [];
       case "error": return [errorNode(ev.text)];
       default: return [];
     }
@@ -172,8 +173,28 @@
     const h = state.health;
     if (!h) return;
     $("#mode").textContent = h.mode === "llm"
-      ? `Model: ${h.model}. Code runs on this computer; the model receives column summaries, a few sample rows and your results.`
+      ? `Model: ${h.model} (${h.budget.preset} budget). Code runs on this computer; the model receives column summaries, a few sample rows and your results.`
       : "Offline mode: built-in analyses only, and nothing leaves this computer. Add ANTHROPIC_API_KEY to .env for free-form questions.";
+  }
+
+  /* ---------- token usage ---------- */
+  const compact = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + "k" : String(n));
+
+  function renderUsage(ev) {
+    const box = $("#usage");
+    if (!ev || !state.health || state.health.mode !== "llm") { box.hidden = true; return; }
+    state.usage = ev;
+    const used = ev.session_tokens, cap = ev.budget;
+    const saved = ev.session.cache_read || 0;
+    let text = `AI usage: ${compact(used)}${cap ? ` of ${compact(cap)}` : ""} tokens`;
+    if (saved) text += `, ${compact(saved)} read from cache`;
+    if (ev.session.offline_turns) text += `, ${ev.session.offline_turns} free answer${ev.session.offline_turns > 1 ? "s" : ""}`;
+    $("#usage-text").textContent = text;
+    const meter = $("#usage-meter");
+    meter.hidden = !cap;
+    $("#usage-bar").style.width = cap ? Math.min(100, (used / cap) * 100) + "%" : "0";
+    meter.classList.toggle("warn", !!cap && used / cap > 0.8);
+    box.hidden = false;
   }
 
   /* ---------- empty state ---------- */
@@ -404,6 +425,8 @@
     const { session_id } = await api("/api/sessions", { method: "POST" });
     state.sid = session_id;
     state.datasets = [];
+    state.usage = null;
+    $("#usage").hidden = true;
     renderRail();
     renderTranscript([]);
     closeSession(previous);  // the old session's data is deleted from the server

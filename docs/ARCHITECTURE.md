@@ -29,6 +29,9 @@ FastAPI (app/main.py)
 3. **Offline mode:** `fallback.route` picks an intent (overview, distribution, correlation, compare groups, trend, model, ...) and resolves column names mentioned in the text; the routine runs in the same worker and writes a summary from the computed numbers.
 4. Events: `status` (transient), `step` (code + output), `table`, `figure`, `file`, `text`, `error`, `done`. The transcript is kept for the life of the session only.
 
+## Token budget
+`app/budget.py` holds the token-saving logic and `config.py` the presets (`DS_BUDGET`). Per model call, `agent.run_turn` marks the system prompt and the last message block with `cache_control` (only on the outgoing copy, never in stored history), collapses old turns (`collapse_old_turns`), sends downscaled charts (`figure_block`), and adds each response's `usage` to `session.usage`. A `usage` event closes every turn so the UI can show spend. Before a turn, `_answerable_offline` can route simple requests to `fallback.run_turn` (0 tokens); when `SESSION_TOKEN_BUDGET` is reached the same path takes over, and mid-question the model is forced to conclude with `tool_choice: none`. Offline answers are written into the model history so later questions can refer to them.
+
 ## Session lifecycle
 Sessions are ephemeral by design. The browser creates a new session on every load and calls `DELETE /api/sessions/{id}` (or `POST .../close` via `sendBeacon` on `pagehide`) to remove the old one; `manager.purge_all()` runs at server start and stop. State is still mirrored to `workspace/sessions/<id>/state.json` while a session is alive, but nothing is resumed afterwards.
 

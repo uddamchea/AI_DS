@@ -46,6 +46,12 @@ def health():
     return {
         "mode": "llm" if config.llm_enabled() else "offline",
         "model": config.MODEL if config.llm_enabled() else None,
+        "budget": {
+            "preset": config.BUDGET,
+            "session_token_budget": config.SESSION_TOKEN_BUDGET,
+            "prompt_caching": config.PROMPT_CACHING,
+            "offline_first": config.OFFLINE_FIRST,
+        },
         "max_upload_mb": config.MAX_UPLOAD_MB,
         "extensions": sorted(config.ALLOWED_EXTENSIONS),
     }
@@ -60,7 +66,8 @@ def create_session():
 @app.get("/api/sessions/{sid}")
 def get_session(sid: str):
     s = _session(sid)
-    return {"session_id": s.id, "datasets": s.public_datasets(), "transcript": s.transcript}
+    return {"session_id": s.id, "datasets": s.public_datasets(), "transcript": s.transcript,
+            "usage": s.usage.to_dict(), "usage_tokens": s.usage.weighted()}
 
 
 @app.delete("/api/sessions/{sid}")

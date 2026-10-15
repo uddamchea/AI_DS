@@ -13,6 +13,8 @@ Project: local "AI data scientist" chat app (FastAPI + static JS front-end + san
 - New offline analysis: add a routine in `app/fallback.py`, a route in `route()`, and a test in `tests/test_fallback.py`.
 - Changing the model's behaviour: edit `app/prompts.py` only; keep "numbers must come from tool output".
 - UI events are a public contract between `events.py`/`agent.py` and `static/app.js`; change both together and update `tests/test_api.py`.
+- Anything that adds model calls or context must respect the token budget (`app/budget.py`, `config` presets): keep prompts cache-friendly (stable prefix first, volatile content last), and update `usage` accounting.
+- Streamed events end with a `usage` event after the answer; tests should read the answer via the last non-`usage` event.
 - Keep the server bound to 127.0.0.1. Never log or commit API keys; `.env` and `workspace/` are git-ignored.
 - Front-end: plain ES modules, no build step; escape all model/user text before inserting into the DOM (see `md.js`).
 

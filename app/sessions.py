@@ -12,6 +12,7 @@ import threading
 import uuid
 from pathlib import Path
 
+from .budget import Usage
 from .config import WORKSPACE
 from .executor import PythonWorker
 from .loaders import read_tables, safe_name
@@ -31,6 +32,7 @@ class Session:
         self.datasets: list[dict] = []   # {name, filename, pkl, profile}
         self.messages: list[dict] = []   # LLM conversation (plain dicts)
         self.transcript: list[dict] = [] # what the UI shows
+        self.usage = Usage()             # model tokens used so far (see budget.py)
         self.worker = PythonWorker(self.dir)
         self.turn_lock = threading.Lock()
 
@@ -40,7 +42,8 @@ class Session:
         return self.dir / "state.json"
 
     def save(self) -> None:
-        state = {"datasets": self.datasets, "messages": self.messages, "transcript": self.transcript}
+        state = {"datasets": self.datasets, "messages": self.messages, "transcript": self.transcript,
+                 "usage": self.usage.to_dict()}
         tmp = self.state_path.with_suffix(".tmp")
         tmp.write_text(json.dumps(state, default=str), encoding="utf-8")
         tmp.replace(self.state_path)
@@ -55,6 +58,7 @@ class Session:
         s.datasets = [d for d in state.get("datasets", []) if Path(d["pkl"]).exists()]
         s.messages = state.get("messages", [])
         s.transcript = state.get("transcript", [])
+        s.usage = Usage.from_dict(state.get("usage"))
         for d in s.datasets:
             s.worker.register(d["name"], d["pkl"])
         return s

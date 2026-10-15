@@ -10,26 +10,26 @@ Errors from the code go back to the model, which fixes and retries (self-repair)
 """
 from __future__ import annotations
 
-import base64
-import os
+import re
 from typing import Iterator
 
 import anthropic
 
-from . import config
+from . import budget, config, fallback
 from .events import result_events
 from .prompts import TOOLS, build_system_prompt
 from .sessions import Session
 
-SEND_FIGURES_TO_MODEL = os.getenv("DS_SEND_FIGURES_TO_MODEL", "1") != "0"
-MAX_IMAGES_PER_RESULT = 3
 KEEP_RECENT_MESSAGES = 8  # older tool results are shortened to save context
+# Questions containing these need reasoning, not a canned analysis: always use the model.
+NEEDS_MODEL = re.compile(r"\b(why|explain|because|reason\w*|recommend\w*|should|suggest\w*|interpret\w*)\b", re.I)
 
 
 # ---------------------------------------------------------------------------
 # Tool-result formatting
 # ---------------------------------------------------------------------------
-def _table_text(t: dict, max_rows: int = 12) -> str:
+def _table_text(t: dict, max_rows: int | None = None) -> str:
+    max_rows = max_rows or config.TABLE_ROWS_TO_MODEL
     title = t.get("title") or "table"
     shown = min(len(t["rows"]), max_rows)
     lines = [f"[table shown to user] {title} ({t['total_rows']} rows; first {shown}):"]
@@ -63,18 +63,13 @@ def _result_text(res: dict, fig_numbers: list[int]) -> str:
 
 def _tool_result_content(session: Session, res: dict, fig_numbers: list[int]) -> list[dict] | str:
     text = _result_text(res, fig_numbers)
-    if not (SEND_FIGURES_TO_MODEL and res.get("figures")):
+    if not (config.FIGURES_PER_RESULT and res.get("figures")):
         return text
     blocks: list[dict] = [{"type": "text", "text": text}]
-    for name in res["figures"][:MAX_IMAGES_PER_RESULT]:
-        path = session.dir / "outputs" / name
-        try:
-            data = base64.standard_b64encode(path.read_bytes()).decode()
-        except OSError:
-            continue
-        blocks.append(
-            {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": data}}
-        )
+    for name in res["figures"][: config.FIGURES_PER_RESULT]:
+        block = budget.figure_block(session.dir / "outputs" / name, config.FIGURE_MAX_PX)
+        if block:
+            blocks.append(block)
     return blocks
 
 
@@ -129,30 +124,81 @@ def _friendly_api_error(e: Exception) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Offline-first: answer simple, generic requests without spending any tokens
+# ---------------------------------------------------------------------------
+def _answerable_offline(session: Session, text: str) -> bool:
+    if not (config.OFFLINE_FIRST and session.datasets):
+        return False
+    if len(text.split()) > config.OFFLINE_FIRST_MAX_WORDS or NEEDS_MODEL.search(text):
+        return False
+    _, _, matched = fallback.route(text, fallback._pick_dataset(session, text)["profile"])
+    return matched
+
+
+def run_offline(session: Session, text: str, notice: str | None = None) -> Iterator[dict]:
+    """Run the built-in analysis and record it in the model's history for later questions."""
+    before = session.usage.copy()
+    if notice:
+        yield {"type": "text", "text": notice}
+    texts: list[str] = []
+    for ev in fallback.run_turn(session, text):
+        if ev["type"] == "text":
+            texts.append(ev["text"])
+        yield ev
+    session.usage.offline_turns += 1
+    yield {"type": "text", "text": "_Answered by the built-in analysis: no AI tokens used. "
+           "Ask for more detail, or use \u201cwhy\u201d or \u201cexplain\u201d, to bring in the AI._"}
+    summary = "\n".join(texts)[:1500]
+    session.messages = list(session.messages) + [
+        {"role": "user", "content": text},
+        {"role": "assistant", "content": [{"type": "text", "text": (
+            "[Built-in analysis; its charts and tables were shown to the user.] " + summary)}]},
+    ]
+    yield budget.usage_event(session.usage, before, config.SESSION_TOKEN_BUDGET, offline=True)
+
+
+# ---------------------------------------------------------------------------
 # The loop
 # ---------------------------------------------------------------------------
 def run_turn(session: Session, user_text: str) -> Iterator[dict]:
+    limit = config.SESSION_TOKEN_BUDGET
+    if budget.over_budget(session.usage, limit):
+        yield from run_offline(
+            session, user_text,
+            notice=f"This session has used its token budget ({session.usage.weighted():,} of {limit:,}), so the "
+                   "AI is paused. The built-in analysis answers instead. Start a new session, or raise "
+                   "`DS_SESSION_TOKEN_BUDGET` in `.env`, to use the AI again.",
+        )
+        return
+    if _answerable_offline(session, user_text):
+        yield from run_offline(session, user_text)
+        return
+
     client = anthropic.Anthropic(api_key=config.ANTHROPIC_API_KEY)
     system = build_system_prompt(session.datasets)
-    base_history = _compact_history(list(session.messages))
+    base_history = _compact_history(budget.collapse_old_turns(list(session.messages), config.KEEP_TURNS))
     messages = base_history + [{"role": "user", "content": user_text}]
     fig_no = session.figure_count()
     steps_run = 0
+    before = session.usage.copy()
 
     try:
         for step in range(config.MAX_AGENT_STEPS + 1):
-            last_chance = step == config.MAX_AGENT_STEPS
+            # Last chance = step cap reached, or the session budget ran out mid-question.
+            last_chance = step == config.MAX_AGENT_STEPS or (
+                step > 0 and budget.over_budget(session.usage, limit))
             yield {"type": "status", "text": "Thinking…" if step == 0 else "Reviewing results…"}
             kwargs = dict(
                 model=config.MODEL,
                 max_tokens=config.MAX_TOKENS,
-                system=system,
-                messages=messages,
+                system=budget.cached_system(system) if config.PROMPT_CACHING else system,
+                messages=budget.with_cache_breakpoint(messages) if config.PROMPT_CACHING else messages,
                 tools=TOOLS,
             )
             if last_chance:  # budget spent: force a written conclusion
                 kwargs["tool_choice"] = {"type": "none"}
             resp = client.messages.create(**kwargs)
+            session.usage.add_response(getattr(resp, "usage", None))
 
             blocks: list[dict] = []
             calls = []
@@ -197,15 +243,18 @@ def run_turn(session: Session, user_text: str) -> Iterator[dict]:
             messages.append({"role": "user", "content": results})
 
         session.messages = _strip_images(messages)
+        yield budget.usage_event(session.usage, before, limit)
 
     except anthropic.APIError as e:
         msg = _friendly_api_error(e)
         yield {"type": "error", "text": msg}
         _record_interrupted_turn(session, base_history, user_text, msg, steps_run)
+        yield budget.usage_event(session.usage, before, limit)
     except Exception as e:  # noqa: BLE001 - never leave the turn without a history entry
         msg = _friendly_api_error(e)
         yield {"type": "error", "text": msg}
         _record_interrupted_turn(session, base_history, user_text, msg, steps_run)
+        yield budget.usage_event(session.usage, before, limit)
 
 
 def _record_interrupted_turn(

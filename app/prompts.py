@@ -94,8 +94,8 @@ def build_system_prompt(datasets: list[dict]) -> str:
             "upload a file first. General data-science questions can be answered directly.)"
         )
     else:
-        max_cols = 60
-        body = "\n\n".join(profile_to_text(d["profile"], max_cols) for d in datasets)
+        max_cols, rows = config.PROFILE_MAX_COLS, config.PROFILE_HEAD_ROWS
+        body = "\n\n".join(profile_to_text(d["profile"], max_cols, rows) for d in datasets)
         if len(body) > 14_000:  # many/wide datasets: shrink the per-dataset column listing
-            body = "\n\n".join(profile_to_text(d["profile"], 25) for d in datasets)
+            body = "\n\n".join(profile_to_text(d["profile"], min(25, max_cols), min(3, rows)) for d in datasets)
     return SYSTEM_TEMPLATE.format(datasets=body)

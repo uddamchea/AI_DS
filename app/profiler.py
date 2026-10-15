@@ -93,7 +93,7 @@ def profile_dataframe(df: pd.DataFrame, name: str) -> dict:
     }
 
 
-def profile_to_text(p: dict, max_cols: int = 60) -> str:
+def profile_to_text(p: dict, max_cols: int = 60, head_rows: int = 1000) -> str:
     """Render a profile as compact text for the LLM system prompt."""
     lines = [
         f"### Dataset `{p['name']}`  (Python variable `{p['name']}`; "
@@ -119,7 +119,8 @@ def profile_to_text(p: dict, max_cols: int = 60) -> str:
         lines.append(" ".join(bits))
     if len(p["columns"]) > max_cols:
         lines.append(f"... and {len(p['columns']) - max_cols} more columns (inspect with df.info())")
-    lines.append("First rows:\n" + p["head_text"])
+    head = "\n".join(p["head_text"].splitlines()[: 1 + head_rows])  # header + N rows
+    lines.append("First rows:\n" + head)
     return "\n".join(lines)
 
 

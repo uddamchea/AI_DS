@@ -35,6 +35,11 @@ def _patch(monkeypatch, script):
     return fake
 
 
+def _content(events):
+    """Events without the trailing token-usage report."""
+    return [e for e in events if e["type"] != "usage"]
+
+
 def test_tool_loop_with_self_repair(make_session, monkeypatch):
     session = make_session()
     session.ingest(SAMPLES / "telco_churn.csv")
@@ -52,7 +57,8 @@ def test_tool_loop_with_self_repair(make_session, monkeypatch):
     assert [s["ok"] for s in steps] == [False, True]
     assert "AttributeError" in steps[0]["error"] and "(2000, 9)" in steps[1]["stdout"]
     assert [e["n"] for e in events if e["type"] == "figure"] == [1]
-    assert events[-1] == {"type": "text", "text": "The table has 2,000 rows (see Fig. 1)."}
+    assert _content(events)[-1] == {"type": "text", "text": "The table has 2,000 rows (see Fig. 1)."}
+    assert events[-1]["type"] == "usage"
 
     # The model saw the error and then the figure as an image on its next turns.
     second_request = fake.requests[1]["messages"][-1]["content"][0]
@@ -75,7 +81,8 @@ def test_api_error_leaves_valid_history(make_session, monkeypatch):
 
     monkeypatch.setattr(agent.anthropic, "Anthropic", lambda **kw: Boom())
     events = list(agent.run_turn(session, "hello"))
-    assert events[-1]["type"] == "error" and "internet" in events[-1]["text"]
+    last = _content(events)[-1]
+    assert last["type"] == "error" and "internet" in last["text"]
     assert [m["role"] for m in session.messages] == ["user", "assistant"]
 
 
@@ -88,4 +95,4 @@ def test_step_budget_forces_a_conclusion(make_session, monkeypatch):
     fake = _patch(monkeypatch, script)
     events = list(agent.run_turn(session, "keep going forever"))
     assert fake.requests[-1]["tool_choice"] == {"type": "none"}
-    assert events[-1]["text"].startswith("Here is what")
+    assert _content(events)[-1]["text"].startswith("Here is what")

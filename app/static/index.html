@@ -21,6 +21,10 @@
                accept=".csv,.tsv,.txt,.xlsx,.xls,.json,.parquet" aria-label="Choose data files">
       </div>
       <div class="rail-foot">
+        <div class="usage" id="usage" hidden>
+          <p class="usage-text" id="usage-text"></p>
+          <div class="meter" id="usage-meter" aria-hidden="true"><span id="usage-bar"></span></div>
+        </div>
         <p class="mode" id="mode"></p>
         <div class="rail-links">
           <button type="button" class="link" id="clear-chat">Clear conversation</button>
