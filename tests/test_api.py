@@ -1,0 +1,80 @@
+"""End-to-end HTTP tests: upload a file, ask a question, fetch the chart."""
+import json
+import shutil
+
+import pytest
+from conftest import SAMPLES
+from fastapi.testclient import TestClient
+
+from app import config
+from app.main import app
+from app.sessions import SESSIONS_DIR
+
+
+@pytest.fixture()
+def client(monkeypatch):
+    monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "")  # force the offline engine
+    with TestClient(app) as c:
+        yield c
+
+
+@pytest.fixture()
+def sid(client):
+    sid = client.post("/api/sessions").json()["session_id"]
+    yield sid
+    s = client.app  # noqa: F841
+    from app.sessions import manager
+
+    sess = manager.get(sid)
+    if sess:
+        sess.close()
+    shutil.rmtree(SESSIONS_DIR / sid, ignore_errors=True)
+
+
+def _chat(client, sid, message):
+    with client.stream("POST", f"/api/sessions/{sid}/chat", json={"message": message}) as r:
+        assert r.status_code == 200
+        return [json.loads(line) for line in r.iter_lines() if line]
+
+
+def test_health(client):
+    h = client.get("/api/health").json()
+    assert h["mode"] == "offline" and ".csv" in h["extensions"]
+
+
+def test_upload_chat_and_fetch_figure(client, sid):
+    with open(SAMPLES / "retail_sales.csv", "rb") as f:
+        r = client.post(f"/api/sessions/{sid}/upload", files=[("files", ("retail_sales.csv", f, "text/csv"))])
+    assert r.status_code == 200
+    ds = r.json()["datasets"][0]
+    assert ds["rows"] == 1500 and ds["suggestions"]
+
+    events = _chat(client, sid, "show the revenue trend over time")
+    assert events[-1]["type"] == "done"
+    fig = next(e for e in events if e["type"] == "figure")
+    img = client.get(fig["url"])
+    assert img.status_code == 200 and img.headers["content-type"] == "image/png"
+    assert img.content[:8] == b"\x89PNG\r\n\x1a\n"
+
+    # Reloading the page restores datasets and the full transcript.
+    state = client.get(f"/api/sessions/{sid}").json()
+    assert state["datasets"][0]["name"] == "retail_sales"
+    roles = [t["role"] for t in state["transcript"]]
+    assert roles == ["system", "user", "assistant"]
+
+
+def test_rejects_bad_uploads(client, sid):
+    r = client.post(f"/api/sessions/{sid}/upload", files=[("files", ("evil.exe", b"MZ", "application/octet-stream"))])
+    assert r.status_code == 400 and "unsupported" in r.json()["detail"]
+    r = client.post(f"/api/sessions/{sid}/upload", files=[("files", ("empty.csv", b"", "text/csv"))])
+    assert r.status_code == 400
+
+
+def test_session_ids_cannot_traverse_paths(client):
+    assert client.get("/api/sessions/..%2F..%2Fetc").status_code == 404
+    assert client.get("/api/sessions/aaaaaaaaaaaa/files/x.png").status_code == 404
+
+
+def test_chat_without_data_gives_guidance(client, sid):
+    events = _chat(client, sid, "hello")
+    assert "Upload a dataset" in next(e for e in events if e["type"] == "text")["text"]

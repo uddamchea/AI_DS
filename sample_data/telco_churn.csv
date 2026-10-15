@@ -1,0 +1,2001 @@
+customer_id,signup_date,tenure_months,contract,internet_service,monthly_charges,support_calls,paperless_billing,churn
+C100000,2023-09-01,7,Month-to-month,None,16.21,2,Yes,Yes
+C100001,2021-07-05,55,Month-to-month,DSL,50.67,2,No,Yes
+C100002,2023-12-01,47,Month-to-month,Fiber,82.18,0,Yes,No
+C100003,2021-09-29,32,Month-to-month,DSL,49.97,1,Yes,No
+C100004,2022-07-27,31,One year,Fiber,77.77,1,Yes,No
+C100005,2023-09-27,61,Month-to-month,DSL,58.53,5,Yes,No
+C100006,2022-01-04,7,Two year,DSL,52.21,0,No,No
+C100007,2021-06-26,50,Month-to-month,Fiber,81.81,3,Yes,No
+C100008,2023-08-04,15,One year,Fiber,92.74,1,No,No
+C100009,2022-01-28,7,Month-to-month,DSL,53.63,4,Yes,Yes
+C100010,2024-03-02,38,One year,Fiber,89.43,2,Yes,No
+C100011,2024-06-11,70,One year,None,,0,Yes,No
+C100012,2022-05-05,53,Month-to-month,DSL,43.26,1,Yes,No
+C100013,2023-10-31,55,Two year,DSL,46.18,1,No,No
+C100014,2021-11-10,51,Month-to-month,Fiber,73.33,4,No,No
+C100015,2024-07-25,56,Month-to-month,DSL,48.16,1,No,No
+C100016,2021-12-11,37,One year,None,24.28,0,No,No
+C100017,2024-05-19,10,Two year,Fiber,84.92,0,Yes,No
+C100018,2024-01-07,60,Month-to-month,Fiber,90.04,2,Yes,No
+C100019,2022-03-14,32,Month-to-month,Fiber,82.47,1,Yes,No
+C100020,2024-02-29,36,Two year,Fiber,76.43,1,No,Yes
+C100021,2023-06-05,27,One year,DSL,38.34,0,Yes,No
+C100022,2023-07-27,13,Two year,DSL,55.56,0,Yes,No
+C100023,2022-06-15,66,Month-to-month,DSL,55.21,6,No,Yes
+C100024,2021-11-24,56,One year,Fiber,81.46,1,Yes,No
+C100025,2023-09-03,46,Month-to-month,Fiber,96.85,2,Yes,No
+C100026,2021-03-15,29,Two year,Fiber,89.92,2,Yes,Yes
+C100027,2022-05-03,59,Month-to-month,None,31.28,4,Yes,No
+C100028,2021-07-18,39,One year,DSL,47.3,1,Yes,Yes
+C100029,2021-01-02,32,Month-to-month,Fiber,75.9,1,No,No
+C100030,2021-01-11,32,One year,DSL,54.24,0,No,No
+C100031,2021-05-12,17,One year,Fiber,73.8,1,Yes,No
+C100032,2024-08-08,7,Month-to-month,Fiber,84.0,2,No,Yes
+C100033,2023-12-16,40,Two year,Fiber,82.86,1,No,No
+C100034,2024-10-17,64,Month-to-month,None,16.29,1,No,No
+C100035,2021-04-28,5,One year,DSL,64.57,2,No,Yes
+C100036,2024-10-28,61,Month-to-month,DSL,55.82,6,No,No
+C100037,2023-04-20,59,Month-to-month,Fiber,66.17,4,Yes,No
+C100038,2024-01-17,20,Month-to-month,Fiber,79.59,1,Yes,Yes
+C100039,2024-04-15,45,Month-to-month,DSL,57.25,4,Yes,Yes
+C100040,2022-01-02,12,Month-to-month,Fiber,87.78,2,Yes,Yes
+C100041,2023-11-04,54,One year,None,22.3,0,No,No
+C100042,2023-06-26,50,One year,DSL,61.62,1,No,No
+C100043,2022-08-02,26,One year,Fiber,81.5,2,Yes,No
+C100044,2022-11-20,5,Month-to-month,DSL,44.48,0,No,No
+C100045,2021-10-20,69,Month-to-month,None,13.68,2,No,No
+C100046,2021-09-17,32,Month-to-month,DSL,63.98,1,Yes,Yes
+C100047,2024-07-15,64,One year,DSL,64.57,1,No,No
+C100048,2023-10-22,49,Two year,None,27.58,0,Yes,No
+C100049,2023-03-04,56,Month-to-month,Fiber,91.97,0,Yes,No
+C100050,2023-08-31,54,One year,None,33.45,1,Yes,No
+C100051,2022-07-22,14,Month-to-month,Fiber,85.47,1,No,No
+C100052,2021-12-16,26,Month-to-month,DSL,47.71,2,Yes,No
+C100053,2024-08-11,34,Month-to-month,DSL,68.85,4,Yes,Yes
+C100054,2024-10-17,36,Month-to-month,DSL,59.29,4,No,No
+C100055,2021-10-29,4,One year,DSL,,0,No,No
+C100056,2024-01-28,39,Two year,DSL,49.65,2,Yes,No
+C100057,2022-09-12,11,Month-to-month,Fiber,82.05,1,Yes,Yes
+C100058,2023-09-19,53,Month-to-month,Fiber,66.63,1,No,No
+C100059,2021-06-02,49,One year,Fiber,85.6,2,No,No
+C100060,2022-11-03,66,Two year,DSL,,2,Yes,No
+C100061,2021-06-24,53,One year,Fiber,82.96,2,Yes,No
+C100062,2024-02-15,27,Month-to-month,Fiber,75.83,1,Yes,Yes
+C100063,2022-07-13,69,One year,None,22.88,0,No,No
+C100064,2022-01-05,30,Month-to-month,Fiber,73.94,1,Yes,Yes
+C100065,2023-09-07,24,Two year,Fiber,78.71,1,No,No
+C100066,2024-08-29,65,Month-to-month,Fiber,95.12,0,Yes,Yes
+C100067,2022-04-20,27,One year,Fiber,91.08,0,No,No
+C100068,2023-10-02,6,Month-to-month,DSL,57.84,2,Yes,No
+C100069,2023-08-24,34,Month-to-month,Fiber,79.8,1,No,Yes
+C100070,2022-11-17,57,Two year,Fiber,86.75,1,Yes,No
+C100071,2024-02-02,14,One year,None,,1,Yes,No
+C100072,2021-06-29,33,Month-to-month,None,18.36,4,Yes,Yes
+C100073,2024-05-13,10,Two year,DSL,54.38,2,Yes,No
+C100074,2022-07-20,49,Two year,None,10.42,2,Yes,No
+C100075,2021-03-04,34,Month-to-month,None,33.98,5,No,Yes
+C100076,2024-10-17,24,Month-to-month,Fiber,96.52,1,No,Yes
+C100077,2023-12-20,17,Month-to-month,DSL,55.64,3,Yes,Yes
+C100078,2024-02-17,41,One year,DSL,38.0,3,Yes,No
+C100079,2021-07-25,48,Month-to-month,Fiber,84.87,1,Yes,No
+C100080,2023-11-17,67,Month-to-month,Fiber,72.77,3,No,No
+C100081,2023-09-05,32,Two year,Fiber,74.69,2,Yes,No
+C100082,2024-06-17,12,Two year,DSL,60.01,0,Yes,No
+C100083,2022-06-05,60,Two year,DSL,57.04,2,Yes,No
+C100084,2024-07-22,45,Two year,DSL,51.1,2,Yes,No
+C100085,2023-09-18,50,One year,Fiber,74.8,1,Yes,No
+C100086,2021-12-22,7,One year,Fiber,81.01,0,Yes,No
+C100087,2021-10-27,23,One year,DSL,51.72,0,Yes,No
+C100088,2024-06-18,55,Month-to-month,DSL,46.13,3,No,No
+C100089,2023-06-22,60,Month-to-month,None,22.34,1,Yes,No
+C100090,2021-06-15,31,Month-to-month,None,27.72,1,No,No
+C100091,2021-06-25,58,One year,None,23.58,1,Yes,No
+C100092,2024-03-04,60,Month-to-month,None,13.69,3,No,No
+C100093,2021-08-26,28,Month-to-month,None,32.91,5,No,Yes
+C100094,2021-11-03,64,One year,DSL,33.09,1,Yes,No
+C100095,2023-05-11,21,Month-to-month,Fiber,76.43,0,No,No
+C100096,2024-04-23,18,Month-to-month,Fiber,75.04,1,Yes,No
+C100097,2022-04-17,49,Two year,Fiber,81.19,1,Yes,No
+C100098,2023-07-21,46,Two year,Fiber,84.49,0,No,No
+C100099,2023-09-13,10,Month-to-month,Fiber,89.01,2,No,Yes
+C100100,2023-04-21,60,Month-to-month,None,19.3,3,Yes,No
+C100101,2023-08-18,15,Month-to-month,Fiber,84.69,1,Yes,Yes
+C100102,2021-11-15,58,One year,None,26.57,0,Yes,No
+C100103,2023-05-21,1,Two year,DSL,41.31,1,Yes,No
+C100104,2021-01-05,57,Month-to-month,DSL,70.2,3,No,Yes
+C100105,2023-10-20,56,One year,DSL,43.49,0,Yes,No
+C100106,2024-01-15,56,Month-to-month,Fiber,83.36,1,No,No
+C100107,2024-01-17,48,Month-to-month,DSL,58.12,3,Yes,No
+C100108,2021-02-11,34,Two year,Fiber,82.21,2,No,Yes
+C100109,2024-06-29,51,Month-to-month,None,21.04,2,No,No
+C100110,2022-09-01,20,Month-to-month,Fiber,,2,No,Yes
+C100111,2021-04-23,56,Month-to-month,Fiber,67.52,2,Yes,No
+C100112,2023-01-19,40,One year,DSL,54.47,1,Yes,No
+C100113,2023-03-12,33,Two year,DSL,50.49,0,Yes,Yes
+C100114,2022-07-17,36,Two year,DSL,49.58,0,No,No
+C100115,2023-11-15,41,Month-to-month,DSL,58.43,2,No,Yes
+C100116,2023-02-01,3,Month-to-month,Fiber,88.62,3,Yes,Yes
+C100117,2021-10-31,10,One year,DSL,52.25,0,Yes,No
+C100118,2023-05-19,18,Month-to-month,Fiber,86.25,5,Yes,Yes
+C100119,2022-01-05,9,Two year,Fiber,80.4,0,Yes,No
+C100120,2021-06-16,32,One year,Fiber,72.86,0,Yes,No
+C100121,2022-01-09,48,Month-to-month,Fiber,77.94,5,Yes,Yes
+C100122,2024-06-21,47,Two year,Fiber,77.6,2,No,No
+C100123,2023-03-13,34,Month-to-month,DSL,49.43,0,Yes,No
+C100124,2022-03-21,61,Month-to-month,Fiber,,3,No,No
+C100125,2022-05-28,41,One year,Fiber,81.88,1,Yes,No
+C100126,2024-04-18,6,Month-to-month,DSL,42.27,0,Yes,Yes
+C100127,2023-07-22,55,One year,Fiber,66.79,0,No,No
+C100128,2023-12-20,41,One year,DSL,58.4,2,No,No
+C100129,2023-05-05,46,Two year,None,18.48,0,Yes,No
+C100130,2024-10-21,41,Two year,Fiber,82.42,0,No,Yes
+C100131,2023-07-09,40,Month-to-month,None,31.25,1,Yes,No
+C100132,2022-07-15,7,Month-to-month,Fiber,69.83,4,Yes,Yes
+C100133,2021-12-20,40,One year,Fiber,68.71,0,No,No
+C100134,2021-03-06,57,Two year,DSL,,3,No,No
+C100135,2023-12-11,22,Month-to-month,DSL,57.81,2,Yes,Yes
+C100136,2024-07-30,43,Month-to-month,None,21.65,0,No,No
+C100137,2023-07-19,3,Month-to-month,Fiber,72.53,3,No,Yes
+C100138,2022-11-14,25,Month-to-month,DSL,50.92,2,Yes,No
+C100139,2021-07-02,32,One year,Fiber,70.48,2,Yes,No
+C100140,2023-06-21,70,Month-to-month,Fiber,87.07,2,Yes,No
+C100141,2021-10-08,16,One year,Fiber,73.79,0,Yes,No
+C100142,2023-05-21,20,Two year,None,33.75,0,No,No
+C100143,2022-02-26,30,Two year,Fiber,76.79,0,Yes,No
+C100144,2024-04-27,71,Month-to-month,None,16.65,2,Yes,No
+C100145,2024-08-03,61,Month-to-month,DSL,51.59,2,Yes,Yes
+C100146,2021-11-24,3,One year,DSL,34.01,3,Yes,No
+C100147,2022-04-02,17,Two year,DSL,54.03,1,No,No
+C100148,2024-07-14,59,Month-to-month,None,23.64,0,Yes,No
+C100149,2021-01-28,5,Two year,Fiber,86.6,1,Yes,No
+C100150,2022-12-25,61,Month-to-month,Fiber,64.91,1,Yes,No
+C100151,2021-07-18,20,Two year,DSL,64.29,4,No,Yes
+C100152,2022-08-30,66,Month-to-month,Fiber,86.56,0,No,No
+C100153,2021-02-15,21,Month-to-month,Fiber,90.02,3,No,Yes
+C100154,2021-07-16,31,Month-to-month,Fiber,79.58,2,Yes,Yes
+C100155,2022-07-18,47,Month-to-month,Fiber,88.11,4,Yes,No
+C100156,2021-03-26,9,Month-to-month,Fiber,68.23,1,No,Yes
+C100157,2024-01-22,40,Month-to-month,Fiber,85.7,3,No,No
+C100158,2023-03-21,36,Month-to-month,None,18.83,2,Yes,No
+C100159,2022-09-23,56,One year,Fiber,66.79,0,No,No
+C100160,2022-10-24,71,Month-to-month,None,16.01,2,Yes,No
+C100161,2024-03-20,48,One year,None,25.04,0,Yes,No
+C100162,2024-03-29,30,Two year,Fiber,73.41,1,No,No
+C100163,2021-03-08,29,Month-to-month,DSL,58.01,2,Yes,Yes
+C100164,2023-08-18,30,Month-to-month,DSL,40.53,2,No,Yes
+C100165,2022-10-20,58,Two year,DSL,37.98,3,No,No
+C100166,2024-01-02,23,Two year,Fiber,90.98,1,No,No
+C100167,2024-01-07,12,Month-to-month,Fiber,87.23,2,Yes,Yes
+C100168,2023-09-19,24,Two year,Fiber,71.61,0,No,No
+C100169,2023-08-03,2,Month-to-month,DSL,54.98,0,No,Yes
+C100170,2021-10-24,8,Month-to-month,None,33.16,3,Yes,Yes
+C100171,2024-04-08,7,One year,DSL,58.35,2,Yes,No
+C100172,2023-09-09,55,Month-to-month,DSL,56.19,2,Yes,No
+C100173,2022-01-19,52,One year,None,33.76,1,Yes,No
+C100174,2021-11-22,50,Month-to-month,DSL,49.15,1,No,No
+C100175,2022-12-03,33,One year,Fiber,80.25,3,Yes,No
+C100176,2022-04-25,51,Month-to-month,None,24.86,4,No,No
+C100177,2023-08-06,12,Month-to-month,Fiber,77.82,5,Yes,Yes
+C100178,2022-07-24,64,Month-to-month,Fiber,76.88,0,Yes,No
+C100179,2021-08-24,36,Month-to-month,DSL,55.58,0,No,No
+C100180,2022-07-08,67,One year,None,25.28,0,Yes,No
+C100181,2024-02-17,11,Month-to-month,Fiber,71.61,1,Yes,Yes
+C100182,2024-03-08,36,Month-to-month,DSL,61.41,1,Yes,No
+C100183,2022-03-13,50,Month-to-month,Fiber,72.19,3,Yes,Yes
+C100184,2024-01-20,36,Month-to-month,Fiber,78.25,1,Yes,Yes
+C100185,2021-05-11,32,Two year,Fiber,77.64,1,No,No
+C100186,2024-10-09,12,Month-to-month,DSL,57.86,4,Yes,Yes
+C100187,2023-12-08,28,Two year,None,8.05,0,No,No
+C100188,2021-02-27,17,Month-to-month,Fiber,87.13,5,No,Yes
+C100189,2023-09-15,22,One year,Fiber,74.58,1,Yes,Yes
+C100190,2022-11-23,49,Month-to-month,Fiber,89.76,1,Yes,No
+C100191,2024-05-22,45,Month-to-month,Fiber,76.17,3,Yes,No
+C100192,2021-12-02,44,Two year,DSL,54.61,2,No,No
+C100193,2024-06-02,26,Two year,DSL,70.31,0,Yes,No
+C100194,2024-05-03,69,Two year,DSL,52.78,3,Yes,No
+C100195,2022-01-25,7,Month-to-month,Fiber,89.91,1,Yes,No
+C100196,2022-08-29,25,Month-to-month,DSL,55.31,2,Yes,Yes
+C100197,2023-06-17,9,One year,Fiber,83.32,3,No,No
+C100198,2021-12-03,25,Month-to-month,Fiber,80.56,1,Yes,No
+C100199,2024-10-30,69,One year,None,31.78,0,Yes,No
+C100200,2021-09-25,27,One year,DSL,49.52,0,Yes,No
+C100201,2021-12-08,65,One year,None,17.13,2,No,No
+C100202,2022-12-02,36,Two year,None,19.89,0,No,No
+C100203,2022-10-25,50,One year,DSL,55.8,0,Yes,No
+C100204,2021-03-12,33,Month-to-month,None,23.23,2,Yes,No
+C100205,2024-06-28,19,Month-to-month,Fiber,85.68,3,No,No
+C100206,2021-12-03,55,One year,Fiber,90.44,2,Yes,No
+C100207,2021-05-25,69,Month-to-month,Fiber,72.19,6,Yes,Yes
+C100208,2022-12-28,19,Month-to-month,Fiber,,5,Yes,Yes
+C100209,2024-07-23,56,Month-to-month,Fiber,68.51,4,Yes,No
+C100210,2021-01-04,19,One year,Fiber,96.24,0,Yes,No
+C100211,2022-11-15,51,Two year,DSL,57.44,3,Yes,No
+C100212,2024-06-29,57,One year,DSL,58.84,1,Yes,No
+C100213,2024-06-04,32,Month-to-month,DSL,44.28,4,Yes,No
+C100214,2021-08-28,53,Month-to-month,Fiber,79.99,2,Yes,Yes
+C100215,2023-05-20,20,Month-to-month,DSL,59.07,1,Yes,Yes
+C100216,2024-03-16,6,Month-to-month,Fiber,77.98,0,Yes,No
+C100217,2023-07-30,7,One year,Fiber,88.61,2,No,Yes
+C100218,2023-07-10,32,One year,Fiber,98.49,2,No,No
+C100219,2023-12-19,65,Month-to-month,Fiber,72.42,2,No,No
+C100220,2022-09-27,10,Month-to-month,Fiber,71.82,0,Yes,Yes
+C100221,2021-04-04,33,Month-to-month,None,17.98,3,Yes,Yes
+C100222,2023-06-15,50,Two year,DSL,67.85,0,Yes,No
+C100223,2023-05-29,15,One year,DSL,63.34,1,No,No
+C100224,2024-04-07,52,Month-to-month,Fiber,78.92,3,Yes,No
+C100225,2024-07-17,22,Two year,None,,1,Yes,No
+C100226,2022-04-18,58,Month-to-month,DSL,48.47,3,No,No
+C100227,2024-08-31,42,Month-to-month,Fiber,87.12,0,Yes,No
+C100228,2021-01-14,39,Two year,DSL,51.96,0,Yes,No
+C100229,2024-09-17,13,Month-to-month,DSL,52.92,3,Yes,Yes
+C100230,2021-07-12,33,Month-to-month,Fiber,84.87,5,No,Yes
+C100231,2023-06-24,61,One year,Fiber,78.5,1,No,No
+C100232,2023-08-15,2,Month-to-month,DSL,53.12,4,Yes,Yes
+C100233,2023-06-06,54,One year,Fiber,80.08,2,No,No
+C100234,2024-10-19,35,Month-to-month,Fiber,86.36,6,Yes,Yes
+C100235,2023-02-13,52,Month-to-month,Fiber,93.17,2,Yes,No
+C100236,2021-07-04,48,Month-to-month,None,29.68,3,No,No
+C100237,2023-05-01,31,Month-to-month,Fiber,86.43,1,No,Yes
+C100238,2022-02-12,22,Month-to-month,Fiber,78.4,2,No,No
+C100239,2023-05-07,45,Month-to-month,Fiber,74.34,2,No,Yes
+C100240,2022-06-17,10,Two year,None,30.23,1,Yes,No
+C100241,2021-03-01,42,Month-to-month,DSL,56.37,1,Yes,No
+C100242,2023-06-12,7,Month-to-month,None,13.62,3,Yes,Yes
+C100243,2021-05-05,47,Month-to-month,Fiber,77.38,1,Yes,No
+C100244,2022-04-05,45,Month-to-month,Fiber,79.34,3,Yes,No
+C100245,2023-05-18,6,Month-to-month,DSL,50.92,2,Yes,Yes
+C100246,2024-05-18,54,One year,Fiber,91.85,0,Yes,No
+C100247,2022-03-16,30,Month-to-month,None,28.84,0,No,No
+C100248,2022-02-22,56,Two year,None,35.99,2,Yes,No
+C100249,2022-02-26,3,Two year,DSL,57.11,1,Yes,Yes
+C100250,2023-03-17,13,Month-to-month,None,25.65,1,No,Yes
+C100251,2021-09-28,36,Month-to-month,DSL,47.51,3,No,Yes
+C100252,2023-01-08,14,Month-to-month,Fiber,80.1,2,Yes,Yes
+C100253,2024-01-27,24,One year,DSL,55.1,1,No,Yes
+C100254,2021-04-24,47,Month-to-month,Fiber,69.06,1,No,No
+C100255,2024-09-12,11,Two year,None,20.68,1,No,No
+C100256,2023-01-15,49,One year,Fiber,77.41,1,Yes,No
+C100257,2023-05-29,8,Two year,Fiber,83.31,0,Yes,No
+C100258,2023-05-15,13,Month-to-month,DSL,58.69,2,No,Yes
+C100259,2024-08-16,42,Two year,Fiber,75.35,3,Yes,No
+C100260,2023-07-20,57,Month-to-month,Fiber,83.75,2,No,No
+C100261,2024-05-22,13,Month-to-month,DSL,53.54,5,No,No
+C100262,2022-02-05,22,Month-to-month,Fiber,57.04,1,No,Yes
+C100263,2021-11-02,66,Two year,DSL,51.12,0,No,No
+C100264,2023-06-21,71,One year,Fiber,88.63,0,Yes,No
+C100265,2021-08-03,42,Two year,Fiber,66.55,1,No,No
+C100266,2021-06-05,32,Month-to-month,Fiber,80.9,2,No,No
+C100267,2021-10-24,25,Two year,DSL,67.68,1,Yes,No
+C100268,2022-01-15,44,Month-to-month,None,18.92,4,No,No
+C100269,2021-05-15,42,Month-to-month,Fiber,80.02,0,No,Yes
+C100270,2023-10-18,21,Two year,None,14.57,0,No,No
+C100271,2023-03-28,2,Month-to-month,DSL,68.02,3,Yes,Yes
+C100272,2021-10-08,11,Month-to-month,DSL,54.33,3,Yes,No
+C100273,2022-01-31,69,One year,DSL,55.37,0,No,No
+C100274,2024-07-25,30,Month-to-month,DSL,65.83,2,Yes,No
+C100275,2024-07-02,35,Month-to-month,None,30.29,4,No,Yes
+C100276,2021-06-22,34,Month-to-month,DSL,47.99,2,Yes,No
+C100277,2023-05-09,56,Month-to-month,DSL,49.82,3,Yes,No
+C100278,2022-03-29,5,Two year,Fiber,83.96,1,Yes,Yes
+C100279,2022-05-19,6,One year,Fiber,75.01,0,No,Yes
+C100280,2023-04-20,20,Month-to-month,DSL,38.06,2,Yes,No
+C100281,2024-10-10,35,Month-to-month,Fiber,79.57,1,No,Yes
+C100282,2023-03-27,48,Month-to-month,Fiber,68.16,4,No,No
+C100283,2024-08-27,35,One year,Fiber,92.93,0,No,No
+C100284,2024-02-23,32,Two year,Fiber,81.41,2,Yes,No
+C100285,2023-12-27,67,Two year,DSL,47.76,1,Yes,No
+C100286,2024-01-12,12,Month-to-month,DSL,49.41,4,No,Yes
+C100287,2024-01-14,41,Month-to-month,Fiber,64.88,2,Yes,Yes
+C100288,2021-12-24,39,Month-to-month,Fiber,71.2,3,Yes,Yes
+C100289,2024-09-30,34,One year,Fiber,88.13,1,No,No
+C100290,2024-07-09,58,Month-to-month,Fiber,97.85,2,Yes,Yes
+C100291,2023-04-21,19,One year,DSL,60.81,2,Yes,Yes
+C100292,2023-09-23,68,One year,DSL,54.26,0,No,No
+C100293,2024-05-17,24,Month-to-month,DSL,51.54,4,Yes,Yes
+C100294,2021-08-02,39,Month-to-month,DSL,47.35,0,Yes,No
+C100295,2021-04-01,37,Month-to-month,None,41.48,1,Yes,No
+C100296,2024-10-25,61,Month-to-month,DSL,53.49,2,No,No
+C100297,2023-02-15,32,Month-to-month,DSL,71.93,2,No,No
+C100298,2023-10-08,21,One year,DSL,66.15,2,No,No
+C100299,2022-12-05,2,Month-to-month,Fiber,66.07,2,No,Yes
+C100300,2022-12-26,26,Month-to-month,None,19.67,3,Yes,No
+C100301,2021-02-22,59,One year,Fiber,74.65,0,No,No
+C100302,2022-02-10,1,One year,Fiber,79.36,0,Yes,No
+C100303,2021-05-02,64,Month-to-month,None,24.52,3,No,No
+C100304,2022-08-29,39,Two year,DSL,78.97,0,No,No
+C100305,2021-01-31,10,Two year,Fiber,71.38,2,Yes,No
+C100306,2024-01-29,22,One year,Fiber,81.83,0,No,No
+C100307,2022-02-16,40,One year,Fiber,84.93,0,No,No
+C100308,2023-11-04,23,Month-to-month,DSL,54.99,0,Yes,No
+C100309,2021-03-16,8,Two year,Fiber,80.88,1,No,No
+C100310,2021-02-16,48,Month-to-month,None,16.64,5,No,Yes
+C100311,2022-08-16,48,Two year,None,25.85,0,Yes,No
+C100312,2024-01-09,9,One year,DSL,59.09,1,Yes,No
+C100313,2024-02-12,20,Month-to-month,DSL,57.62,1,No,No
+C100314,2023-02-02,18,Month-to-month,Fiber,84.56,2,Yes,Yes
+C100315,2023-05-10,47,One year,Fiber,91.3,2,Yes,No
+C100316,2023-08-23,52,One year,DSL,62.5,0,No,No
+C100317,2023-08-02,52,Month-to-month,Fiber,80.57,3,No,Yes
+C100318,2023-11-04,67,One year,Fiber,70.63,1,Yes,No
+C100319,2021-02-14,55,Two year,Fiber,75.2,0,Yes,No
+C100320,2022-08-24,23,Month-to-month,Fiber,78.24,4,No,Yes
+C100321,2024-03-21,8,Month-to-month,Fiber,82.02,3,Yes,Yes
+C100322,2022-09-08,44,Month-to-month,DSL,51.17,2,No,Yes
+C100323,2021-07-24,66,One year,None,17.51,4,No,No
+C100324,2023-07-21,70,Month-to-month,DSL,45.49,3,Yes,Yes
+C100325,2022-02-28,17,Two year,None,11.79,3,No,Yes
+C100326,2022-12-17,17,Month-to-month,Fiber,78.12,1,No,No
+C100327,2022-12-25,3,One year,None,13.24,0,No,Yes
+C100328,2023-09-02,11,Month-to-month,DSL,47.0,3,Yes,Yes
+C100329,2024-07-25,40,Month-to-month,Fiber,76.85,1,Yes,No
+C100330,2023-08-30,39,One year,None,14.31,0,No,No
+C100331,2024-10-29,27,Month-to-month,Fiber,83.04,1,No,Yes
+C100332,2021-01-27,23,Month-to-month,Fiber,85.92,2,No,No
+C100333,2024-01-01,59,Two year,Fiber,75.6,0,Yes,No
+C100334,2022-08-07,33,Two year,Fiber,76.5,1,Yes,No
+C100335,2023-10-19,58,Two year,Fiber,84.3,1,Yes,No
+C100336,2021-04-30,69,Month-to-month,DSL,49.29,2,No,No
+C100337,2023-01-09,23,One year,None,18.74,2,No,No
+C100338,2021-02-11,15,Two year,Fiber,89.57,1,No,No
+C100339,2023-07-21,68,Month-to-month,DSL,62.07,3,Yes,No
+C100340,2021-10-31,46,Month-to-month,Fiber,84.81,0,No,No
+C100341,2021-07-22,21,Two year,None,32.41,1,Yes,No
+C100342,2021-04-21,45,Month-to-month,Fiber,64.18,3,Yes,No
+C100343,2022-01-12,37,One year,Fiber,90.83,2,Yes,No
+C100344,2024-09-05,65,Two year,DSL,58.14,0,Yes,No
+C100345,2024-10-10,19,One year,DSL,63.09,0,No,No
+C100346,2021-04-23,71,Month-to-month,DSL,58.1,1,No,No
+C100347,2024-10-03,67,Month-to-month,DSL,55.39,1,Yes,No
+C100348,2023-04-03,13,Month-to-month,DSL,52.8,6,Yes,Yes
+C100349,2022-03-29,12,Month-to-month,Fiber,82.94,7,Yes,Yes
+C100350,2024-08-12,38,One year,Fiber,77.51,3,No,No
+C100351,2021-12-04,4,Two year,Fiber,86.94,1,Yes,No
+C100352,2021-09-12,22,Month-to-month,Fiber,67.31,1,Yes,Yes
+C100353,2021-11-18,31,Month-to-month,Fiber,75.67,2,Yes,No
+C100354,2021-07-24,69,Two year,DSL,71.36,2,No,No
+C100355,2022-11-10,71,Month-to-month,Fiber,74.99,0,Yes,No
+C100356,2021-07-16,11,Month-to-month,DSL,53.09,7,Yes,Yes
+C100357,2021-11-10,64,Month-to-month,DSL,47.94,2,Yes,No
+C100358,2022-06-04,7,One year,DSL,57.69,0,Yes,No
+C100359,2023-06-27,54,Month-to-month,DSL,49.11,4,Yes,Yes
+C100360,2024-04-16,61,One year,Fiber,78.52,0,Yes,No
+C100361,2021-04-15,64,Month-to-month,Fiber,86.79,2,No,No
+C100362,2023-06-02,16,One year,DSL,49.41,1,Yes,No
+C100363,2021-05-26,64,Month-to-month,DSL,61.31,4,Yes,No
+C100364,2024-10-19,9,Month-to-month,Fiber,86.58,2,No,Yes
+C100365,2022-01-23,37,Month-to-month,Fiber,88.44,3,Yes,Yes
+C100366,2024-04-14,34,Month-to-month,DSL,56.12,2,Yes,No
+C100367,2023-12-25,23,Month-to-month,DSL,80.93,3,Yes,Yes
+C100368,2022-03-31,2,Month-to-month,Fiber,88.44,4,Yes,Yes
+C100369,2022-03-29,55,Month-to-month,Fiber,82.6,6,Yes,Yes
+C100370,2022-03-20,24,Month-to-month,None,17.99,3,No,Yes
+C100371,2022-10-22,47,Two year,Fiber,79.22,3,Yes,No
+C100372,2022-09-11,30,Month-to-month,None,36.41,1,No,Yes
+C100373,2023-07-09,27,Two year,Fiber,93.68,0,No,No
+C100374,2022-10-13,63,Two year,DSL,66.83,2,Yes,No
+C100375,2024-01-09,7,Month-to-month,Fiber,86.28,1,No,Yes
+C100376,2022-10-16,53,One year,Fiber,69.95,2,Yes,Yes
+C100377,2022-03-06,54,Two year,None,28.9,0,Yes,No
+C100378,2022-04-03,27,One year,DSL,45.07,2,No,Yes
+C100379,2023-10-21,19,Month-to-month,None,,1,Yes,No
+C100380,2021-07-16,1,Month-to-month,Fiber,81.91,1,No,Yes
+C100381,2022-02-05,67,Month-to-month,None,29.19,3,Yes,No
+C100382,2022-03-13,68,Month-to-month,None,32.23,0,Yes,No
+C100383,2023-06-22,18,Two year,DSL,58.98,0,Yes,No
+C100384,2021-06-30,3,Two year,Fiber,84.25,0,Yes,No
+C100385,2022-09-24,9,Month-to-month,DSL,47.12,2,Yes,Yes
+C100386,2023-08-03,5,One year,DSL,54.16,1,Yes,No
+C100387,2024-07-21,60,Month-to-month,None,12.94,3,Yes,No
+C100388,2022-09-05,64,Two year,Fiber,63.97,0,Yes,No
+C100389,2024-10-06,11,Month-to-month,Fiber,85.93,3,No,Yes
+C100390,2023-05-01,54,Two year,Fiber,73.98,0,Yes,No
+C100391,2023-12-20,13,Two year,DSL,61.98,2,Yes,No
+C100392,2021-12-07,27,Month-to-month,None,33.87,1,No,Yes
+C100393,2024-07-05,43,Month-to-month,Fiber,75.05,2,No,No
+C100394,2021-12-29,52,Two year,DSL,59.72,2,No,No
+C100395,2021-07-11,63,Month-to-month,None,19.71,2,No,No
+C100396,2021-04-21,4,Month-to-month,Fiber,65.23,2,Yes,Yes
+C100397,2023-07-06,14,Two year,Fiber,80.99,1,Yes,No
+C100398,2023-05-30,20,One year,DSL,51.23,1,No,No
+C100399,2021-10-05,23,Month-to-month,DSL,51.48,5,Yes,No
+C100400,2024-05-15,71,Month-to-month,Fiber,95.8,1,No,Yes
+C100401,2022-01-23,56,Month-to-month,None,12.79,1,Yes,No
+C100402,2023-05-04,23,Two year,DSL,58.06,1,No,No
+C100403,2023-01-02,69,Month-to-month,None,17.04,1,No,No
+C100404,2023-04-10,36,Month-to-month,None,32.27,1,Yes,No
+C100405,2023-11-05,36,Month-to-month,None,27.39,2,Yes,Yes
+C100406,2024-07-22,31,Two year,DSL,58.03,0,No,No
+C100407,2023-10-08,11,Month-to-month,Fiber,72.44,1,No,No
+C100408,2024-06-24,67,Two year,DSL,48.88,1,No,No
+C100409,2024-05-02,1,One year,Fiber,87.42,2,No,No
+C100410,2022-05-18,13,Two year,DSL,69.17,2,Yes,No
+C100411,2023-02-22,17,Two year,Fiber,83.84,0,Yes,No
+C100412,2021-10-05,20,Two year,DSL,47.82,0,Yes,No
+C100413,2024-07-20,10,Two year,Fiber,82.71,1,No,No
+C100414,2024-09-15,2,Month-to-month,Fiber,99.42,1,No,Yes
+C100415,2024-05-28,49,One year,Fiber,80.82,1,Yes,Yes
+C100416,2023-11-06,69,Month-to-month,DSL,66.69,3,No,No
+C100417,2024-04-03,9,Month-to-month,DSL,49.08,4,Yes,Yes
+C100418,2024-01-17,22,Two year,Fiber,79.66,2,No,No
+C100419,2021-11-18,36,Two year,None,,1,Yes,No
+C100420,2022-01-05,66,One year,None,28.18,0,Yes,No
+C100421,2023-01-15,50,Month-to-month,Fiber,73.87,2,Yes,No
+C100422,2022-08-12,55,Month-to-month,DSL,48.52,3,No,No
+C100423,2023-10-28,42,Month-to-month,Fiber,87.91,4,No,Yes
+C100424,2023-10-28,30,Month-to-month,Fiber,89.53,4,Yes,Yes
+C100425,2024-09-28,15,Month-to-month,DSL,67.1,1,Yes,Yes
+C100426,2024-01-09,62,Month-to-month,Fiber,94.43,0,No,No
+C100427,2021-01-17,58,Month-to-month,None,26.08,3,Yes,No
+C100428,2022-04-22,2,One year,None,22.51,1,No,No
+C100429,2022-04-03,51,Month-to-month,None,35.81,3,Yes,No
+C100430,2023-06-06,6,Two year,DSL,60.7,3,No,Yes
+C100431,2022-04-25,53,One year,DSL,47.14,0,No,No
+C100432,2024-10-01,59,Month-to-month,None,16.73,4,Yes,Yes
+C100433,2022-02-08,10,Month-to-month,Fiber,83.94,3,No,Yes
+C100434,2022-09-05,31,Month-to-month,Fiber,78.58,1,Yes,No
+C100435,2024-02-19,9,Two year,DSL,54.79,0,No,Yes
+C100436,2022-05-30,41,Month-to-month,Fiber,88.58,3,No,Yes
+C100437,2021-03-05,66,Month-to-month,Fiber,86.07,3,Yes,No
+C100438,2022-04-11,6,Two year,Fiber,90.64,2,No,Yes
+C100439,2022-05-19,29,Two year,DSL,39.55,1,Yes,No
+C100440,2023-05-07,70,Month-to-month,Fiber,82.03,4,No,No
+C100441,2023-09-24,22,Month-to-month,Fiber,85.56,1,No,Yes
+C100442,2023-02-08,10,Month-to-month,Fiber,67.79,1,No,No
+C100443,2022-07-24,35,Month-to-month,Fiber,74.76,1,Yes,No
+C100444,2022-12-05,37,Month-to-month,None,18.28,3,No,No
+C100445,2021-07-21,48,One year,Fiber,80.17,1,Yes,No
+C100446,2021-09-11,23,Two year,DSL,68.02,2,Yes,No
+C100447,2023-05-06,68,Month-to-month,DSL,71.18,0,No,No
+C100448,2024-04-26,37,One year,Fiber,73.49,5,Yes,No
+C100449,2023-01-02,21,Month-to-month,None,29.21,3,Yes,Yes
+C100450,2021-03-26,69,Two year,DSL,59.47,2,Yes,No
+C100451,2024-10-06,66,One year,DSL,58.1,1,No,No
+C100452,2022-03-30,36,Two year,Fiber,83.19,2,No,No
+C100453,2023-11-14,2,Two year,Fiber,82.43,1,Yes,No
+C100454,2024-06-10,43,Month-to-month,None,38.5,2,Yes,No
+C100455,2024-10-12,40,Month-to-month,DSL,63.82,1,No,Yes
+C100456,2021-06-13,11,Month-to-month,None,16.52,2,Yes,Yes
+C100457,2021-09-18,46,Month-to-month,None,31.37,3,No,No
+C100458,2023-06-23,60,Two year,Fiber,87.14,1,No,No
+C100459,2023-12-03,8,Month-to-month,DSL,57.52,2,No,Yes
+C100460,2024-03-14,52,One year,DSL,64.05,0,Yes,No
+C100461,2023-02-12,10,Month-to-month,DSL,56.5,2,No,No
+C100462,2021-08-10,54,Month-to-month,Fiber,81.6,2,No,No
+C100463,2023-09-25,30,Month-to-month,Fiber,80.97,5,Yes,Yes
+C100464,2023-07-25,1,One year,DSL,38.85,0,No,No
+C100465,2022-10-17,69,One year,DSL,54.36,0,Yes,No
+C100466,2023-06-12,12,Month-to-month,DSL,49.65,2,No,Yes
+C100467,2021-10-25,43,Month-to-month,Fiber,70.51,3,No,No
+C100468,2024-02-10,13,One year,Fiber,91.47,1,Yes,No
+C100469,2021-03-06,67,Month-to-month,None,29.03,4,Yes,No
+C100470,2024-03-20,53,Two year,Fiber,79.76,2,Yes,No
+C100471,2024-03-19,58,Month-to-month,Fiber,75.48,1,Yes,Yes
+C100472,2023-08-21,31,Month-to-month,DSL,57.37,2,No,Yes
+C100473,2024-02-15,34,Month-to-month,Fiber,87.93,1,Yes,No
+C100474,2024-07-02,46,Month-to-month,DSL,48.38,2,No,Yes
+C100475,2021-08-16,56,Month-to-month,Fiber,79.96,4,Yes,Yes
+C100476,2023-02-02,61,Month-to-month,None,31.94,1,No,No
+C100477,2023-06-23,2,Two year,None,9.51,0,No,No
+C100478,2024-08-12,48,Month-to-month,None,24.54,0,No,No
+C100479,2023-10-30,8,Month-to-month,DSL,51.57,4,No,No
+C100480,2023-04-13,21,Month-to-month,Fiber,78.93,2,No,Yes
+C100481,2023-02-20,59,Month-to-month,DSL,50.99,2,No,No
+C100482,2021-07-21,18,One year,None,26.1,2,No,No
+C100483,2022-03-21,57,Month-to-month,DSL,70.39,2,Yes,Yes
+C100484,2022-08-30,33,One year,DSL,,1,Yes,No
+C100485,2024-05-18,17,Month-to-month,DSL,57.33,1,Yes,Yes
+C100486,2024-04-21,24,Two year,DSL,70.96,1,No,No
+C100487,2023-06-19,38,Month-to-month,DSL,,3,No,No
+C100488,2021-05-29,55,Two year,Fiber,94.52,1,No,No
+C100489,2023-10-06,44,Month-to-month,DSL,55.04,3,No,Yes
+C100490,2022-10-05,67,Month-to-month,DSL,69.26,1,Yes,No
+C100491,2023-07-02,62,Two year,Fiber,86.0,2,No,No
+C100492,2022-08-30,54,One year,None,27.46,1,Yes,No
+C100493,2023-10-07,43,One year,DSL,54.47,1,Yes,No
+C100494,2021-11-01,21,Month-to-month,Fiber,75.01,2,No,No
+C100495,2021-07-23,30,One year,None,25.61,1,Yes,No
+C100496,2021-11-04,9,Two year,DSL,62.18,3,No,Yes
+C100497,2024-07-15,27,One year,DSL,54.9,0,No,No
+C100498,2021-04-16,66,Month-to-month,Fiber,77.47,4,No,No
+C100499,2022-02-05,31,One year,None,22.99,3,Yes,No
+C100500,2022-04-25,9,One year,Fiber,87.94,1,Yes,No
+C100501,2024-03-17,47,Two year,DSL,64.8,0,Yes,No
+C100502,2022-05-18,69,Month-to-month,Fiber,74.66,0,Yes,No
+C100503,2024-06-04,62,Month-to-month,DSL,49.65,4,Yes,No
+C100504,2024-10-15,20,Two year,DSL,58.03,0,Yes,No
+C100505,2023-07-01,33,Month-to-month,DSL,67.22,4,No,No
+C100506,2022-04-26,38,One year,DSL,64.17,1,No,No
+C100507,2023-04-18,18,Month-to-month,None,14.99,2,No,Yes
+C100508,2023-07-26,20,Month-to-month,DSL,52.89,0,Yes,No
+C100509,2021-06-02,17,One year,Fiber,72.56,3,Yes,No
+C100510,2024-03-12,71,Month-to-month,None,22.86,3,Yes,No
+C100511,2022-09-03,53,Month-to-month,DSL,67.84,2,Yes,No
+C100512,2024-03-30,60,One year,None,13.62,1,Yes,No
+C100513,2023-05-07,58,One year,None,12.05,0,No,No
+C100514,2024-04-20,69,Two year,None,18.37,1,No,No
+C100515,2021-04-25,8,Month-to-month,DSL,57.3,0,Yes,Yes
+C100516,2021-03-01,63,Month-to-month,DSL,59.97,2,No,No
+C100517,2021-06-06,5,Two year,Fiber,83.5,0,No,No
+C100518,2024-05-09,34,Month-to-month,DSL,64.41,2,Yes,No
+C100519,2024-10-22,43,Month-to-month,DSL,40.9,7,No,Yes
+C100520,2024-10-30,26,Month-to-month,DSL,64.51,3,Yes,No
+C100521,2022-04-11,11,Month-to-month,None,22.5,2,Yes,Yes
+C100522,2022-01-05,14,Two year,Fiber,85.85,1,No,No
+C100523,2022-05-05,59,One year,Fiber,69.41,0,Yes,No
+C100524,2024-02-19,23,One year,DSL,55.04,0,No,No
+C100525,2021-12-19,23,Month-to-month,Fiber,81.89,2,Yes,Yes
+C100526,2023-02-06,66,Month-to-month,Fiber,89.25,2,No,Yes
+C100527,2023-06-24,11,Month-to-month,Fiber,67.32,2,No,No
+C100528,2022-05-21,65,Month-to-month,None,25.25,3,No,Yes
+C100529,2022-10-25,66,Month-to-month,DSL,46.32,3,No,No
+C100530,2023-07-21,43,Month-to-month,Fiber,84.04,4,No,Yes
+C100531,2024-01-12,12,Month-to-month,Fiber,86.22,2,Yes,Yes
+C100532,2021-09-23,12,One year,DSL,65.3,0,Yes,No
+C100533,2022-12-19,21,One year,Fiber,75.72,1,No,No
+C100534,2021-08-05,41,Month-to-month,DSL,62.42,3,Yes,No
+C100535,2021-01-22,11,Month-to-month,DSL,65.89,3,Yes,Yes
+C100536,2023-06-23,33,One year,Fiber,66.85,1,No,No
+C100537,2022-11-07,9,One year,DSL,59.9,2,Yes,No
+C100538,2021-12-30,39,Two year,Fiber,87.67,1,Yes,No
+C100539,2021-03-19,2,Month-to-month,Fiber,77.93,1,No,Yes
+C100540,2024-08-17,51,Two year,None,15.31,1,Yes,No
+C100541,2024-03-03,4,Month-to-month,DSL,62.54,2,No,No
+C100542,2024-08-02,14,Month-to-month,None,15.4,4,Yes,Yes
+C100543,2021-06-09,13,Month-to-month,Fiber,78.57,1,Yes,No
+C100544,2021-01-20,60,Month-to-month,Fiber,79.68,3,No,No
+C100545,2021-10-31,4,Month-to-month,DSL,60.72,1,Yes,Yes
+C100546,2021-05-21,31,Month-to-month,DSL,49.99,1,No,No
+C100547,2022-10-06,42,One year,None,19.52,0,Yes,No
+C100548,2023-06-23,37,Month-to-month,Fiber,80.79,0,Yes,No
+C100549,2021-10-01,49,Month-to-month,None,33.05,2,Yes,No
+C100550,2022-07-10,58,Month-to-month,None,43.3,4,Yes,No
+C100551,2023-01-25,28,Month-to-month,DSL,42.94,5,Yes,Yes
+C100552,2022-03-21,59,Month-to-month,Fiber,82.52,4,No,No
+C100553,2022-10-07,23,Month-to-month,DSL,46.31,2,Yes,Yes
+C100554,2023-04-07,70,Month-to-month,Fiber,88.15,3,Yes,Yes
+C100555,2024-08-26,36,One year,DSL,47.49,2,Yes,No
+C100556,2022-03-11,53,Two year,DSL,49.6,2,Yes,No
+C100557,2021-05-04,63,Month-to-month,None,20.29,2,Yes,No
+C100558,2024-04-30,57,One year,DSL,54.39,0,No,No
+C100559,2023-03-19,61,Two year,DSL,57.59,1,No,No
+C100560,2022-10-23,39,Two year,DSL,58.87,1,No,No
+C100561,2023-10-06,4,One year,DSL,54.95,1,Yes,No
+C100562,2024-10-05,36,Two year,None,14.36,1,Yes,No
+C100563,2021-06-28,13,Two year,Fiber,85.82,0,No,No
+C100564,2024-04-19,64,One year,None,24.58,1,Yes,No
+C100565,2023-06-11,17,Month-to-month,None,34.29,2,No,No
+C100566,2023-03-31,17,Month-to-month,None,19.34,2,No,No
+C100567,2024-04-24,18,Month-to-month,DSL,42.18,4,Yes,Yes
+C100568,2022-03-02,46,Month-to-month,None,24.73,1,No,No
+C100569,2024-01-08,41,Month-to-month,Fiber,,3,Yes,No
+C100570,2023-03-10,68,Month-to-month,DSL,56.29,2,Yes,No
+C100571,2024-08-02,30,One year,Fiber,78.4,0,Yes,Yes
+C100572,2022-10-17,21,One year,Fiber,73.04,0,No,No
+C100573,2023-10-06,4,Two year,Fiber,94.06,2,Yes,Yes
+C100574,2022-11-28,1,Month-to-month,Fiber,71.76,1,No,Yes
+C100575,2022-07-06,27,Month-to-month,Fiber,74.2,2,No,No
+C100576,2022-06-10,66,One year,None,29.56,3,Yes,No
+C100577,2024-07-12,38,Two year,Fiber,65.15,1,Yes,Yes
+C100578,2024-03-18,64,Two year,DSL,65.2,0,No,No
+C100579,2021-11-12,8,Two year,Fiber,84.99,0,Yes,No
+C100580,2024-04-26,7,Two year,DSL,62.19,2,No,No
+C100581,2023-03-29,60,Month-to-month,DSL,59.46,2,Yes,Yes
+C100582,2021-05-26,8,Month-to-month,Fiber,78.71,1,No,No
+C100583,2023-12-08,4,Month-to-month,DSL,46.49,2,Yes,Yes
+C100584,2021-08-16,29,One year,None,23.88,1,Yes,No
+C100585,2024-05-06,66,Two year,None,17.2,0,No,No
+C100586,2022-09-29,49,Month-to-month,Fiber,83.89,1,Yes,No
+C100587,2024-07-07,8,One year,DSL,61.45,0,Yes,No
+C100588,2022-11-08,60,Month-to-month,DSL,66.81,2,Yes,No
+C100589,2021-04-29,60,Month-to-month,Fiber,82.97,2,No,No
+C100590,2023-12-10,57,Month-to-month,None,32.4,3,Yes,Yes
+C100591,2023-10-14,65,Month-to-month,Fiber,77.62,1,Yes,No
+C100592,2022-02-28,18,Two year,None,21.17,0,Yes,No
+C100593,2021-10-13,70,Month-to-month,Fiber,83.79,3,Yes,No
+C100594,2024-04-24,23,Two year,Fiber,76.91,0,No,No
+C100595,2023-12-27,57,One year,None,27.15,2,Yes,No
+C100596,2022-02-22,42,Month-to-month,None,16.51,4,Yes,Yes
+C100597,2023-09-08,56,Month-to-month,None,17.95,0,Yes,No
+C100598,2021-12-04,45,Two year,None,30.08,0,Yes,No
+C100599,2021-09-11,46,Month-to-month,Fiber,87.09,2,No,No
+C100600,2023-07-19,44,Two year,Fiber,72.11,3,Yes,No
+C100601,2024-03-11,56,Month-to-month,Fiber,85.36,1,No,No
+C100602,2024-07-10,53,One year,DSL,50.74,3,Yes,No
+C100603,2022-10-09,10,Two year,Fiber,80.13,0,No,No
+C100604,2021-07-20,59,Month-to-month,None,36.34,2,Yes,No
+C100605,2023-02-01,39,Month-to-month,Fiber,86.46,3,Yes,No
+C100606,2023-08-12,23,Two year,Fiber,86.37,0,Yes,No
+C100607,2024-09-21,37,Month-to-month,Fiber,95.27,2,Yes,Yes
+C100608,2021-06-07,69,Month-to-month,Fiber,74.37,1,No,No
+C100609,2023-07-09,61,Month-to-month,Fiber,72.11,1,No,No
+C100610,2022-12-19,60,Month-to-month,DSL,49.22,2,Yes,No
+C100611,2023-04-04,33,One year,Fiber,77.96,1,Yes,No
+C100612,2021-05-10,56,One year,DSL,36.16,0,No,No
+C100613,2021-01-24,28,Month-to-month,None,23.34,0,Yes,No
+C100614,2023-04-30,49,Two year,DSL,50.64,0,Yes,No
+C100615,2021-10-06,46,Month-to-month,DSL,61.27,2,No,No
+C100616,2023-05-10,18,Month-to-month,Fiber,82.82,2,Yes,Yes
+C100617,2021-02-07,19,One year,Fiber,75.19,0,Yes,No
+C100618,2024-01-27,5,Two year,Fiber,84.72,0,Yes,No
+C100619,2022-04-12,10,Month-to-month,None,30.79,0,Yes,No
+C100620,2022-09-24,31,Month-to-month,DSL,48.85,1,No,No
+C100621,2022-04-28,34,Month-to-month,Fiber,76.06,4,No,Yes
+C100622,2022-08-09,12,Two year,DSL,37.2,2,No,No
+C100623,2023-01-13,30,Month-to-month,None,16.27,1,Yes,No
+C100624,2023-06-23,43,Month-to-month,DSL,49.06,2,No,No
+C100625,2023-08-24,17,One year,DSL,55.59,1,No,No
+C100626,2024-10-18,25,Month-to-month,None,17.44,2,No,Yes
+C100627,2021-09-09,27,Month-to-month,DSL,50.89,2,No,Yes
+C100628,2024-05-05,36,Month-to-month,DSL,45.2,2,No,Yes
+C100629,2023-04-23,27,Month-to-month,Fiber,81.37,4,No,Yes
+C100630,2022-03-10,53,Month-to-month,Fiber,83.41,4,No,No
+C100631,2024-07-07,24,Two year,None,28.22,0,No,No
+C100632,2023-09-17,31,One year,DSL,55.1,0,Yes,No
+C100633,2021-09-17,27,One year,Fiber,67.67,0,No,Yes
+C100634,2021-09-02,13,Two year,DSL,50.04,0,No,No
+C100635,2023-07-12,49,Month-to-month,Fiber,76.74,1,Yes,Yes
+C100636,2023-10-19,17,Month-to-month,None,21.77,1,Yes,Yes
+C100637,2021-03-05,22,Two year,Fiber,80.6,0,Yes,Yes
+C100638,2023-05-30,57,Month-to-month,None,36.4,3,No,No
+C100639,2023-01-14,68,One year,DSL,61.5,2,Yes,No
+C100640,2024-09-19,48,One year,Fiber,72.1,0,Yes,No
+C100641,2023-11-05,66,Month-to-month,Fiber,85.43,4,Yes,Yes
+C100642,2024-06-26,61,Month-to-month,None,30.12,3,Yes,No
+C100643,2021-02-17,35,Month-to-month,Fiber,73.55,1,No,No
+C100644,2023-12-06,55,Month-to-month,Fiber,,3,Yes,No
+C100645,2022-04-13,24,Month-to-month,DSL,53.72,3,Yes,Yes
+C100646,2023-02-14,33,Month-to-month,Fiber,68.72,4,Yes,No
+C100647,2024-05-14,39,One year,Fiber,83.64,1,No,No
+C100648,2024-05-02,69,Two year,Fiber,81.74,1,No,No
+C100649,2021-11-12,61,Two year,None,23.18,1,Yes,No
+C100650,2021-12-03,35,Month-to-month,Fiber,79.7,1,Yes,No
+C100651,2023-10-10,47,Month-to-month,Fiber,74.25,2,No,No
+C100652,2024-05-14,15,Month-to-month,Fiber,84.88,0,No,Yes
+C100653,2023-05-08,58,Month-to-month,Fiber,79.65,8,No,Yes
+C100654,2021-03-18,40,Two year,Fiber,81.33,4,Yes,No
+C100655,2021-08-18,38,Month-to-month,Fiber,82.86,5,No,Yes
+C100656,2023-11-16,55,Month-to-month,Fiber,70.76,3,No,No
+C100657,2023-11-05,45,Two year,Fiber,72.85,1,Yes,No
+C100658,2024-06-09,6,Month-to-month,None,7.32,2,No,Yes
+C100659,2023-01-15,21,Month-to-month,Fiber,84.52,2,No,Yes
+C100660,2022-08-22,13,Month-to-month,Fiber,70.3,2,No,Yes
+C100661,2021-06-06,53,One year,None,26.06,0,No,No
+C100662,2023-12-31,3,One year,None,27.97,2,Yes,No
+C100663,2024-08-22,15,Month-to-month,DSL,59.82,5,Yes,Yes
+C100664,2021-03-05,43,Two year,Fiber,70.37,0,Yes,No
+C100665,2022-11-20,50,Two year,Fiber,79.48,1,Yes,No
+C100666,2022-05-13,36,Two year,Fiber,93.36,0,Yes,No
+C100667,2023-11-10,62,Month-to-month,Fiber,93.71,3,Yes,No
+C100668,2023-12-05,66,Month-to-month,Fiber,87.9,1,No,Yes
+C100669,2021-11-01,10,Two year,DSL,57.7,2,Yes,No
+C100670,2024-08-25,68,Month-to-month,Fiber,,1,No,No
+C100671,2021-07-12,44,One year,DSL,60.75,1,Yes,Yes
+C100672,2023-12-30,46,One year,Fiber,78.74,1,Yes,No
+C100673,2023-11-04,7,Month-to-month,Fiber,84.48,1,Yes,Yes
+C100674,2021-08-16,45,One year,DSL,49.94,1,Yes,No
+C100675,2023-08-02,52,Two year,None,23.62,0,Yes,No
+C100676,2022-01-14,42,One year,Fiber,81.31,2,Yes,No
+C100677,2022-01-19,6,Month-to-month,DSL,56.97,4,No,Yes
+C100678,2021-05-02,38,Two year,Fiber,83.95,1,Yes,No
+C100679,2023-11-11,67,Month-to-month,Fiber,75.37,0,Yes,No
+C100680,2024-02-05,52,One year,DSL,44.25,2,Yes,No
+C100681,2022-12-08,10,Two year,Fiber,93.0,3,Yes,No
+C100682,2023-12-23,69,One year,Fiber,99.91,1,Yes,No
+C100683,2022-05-04,69,Month-to-month,DSL,58.58,1,Yes,No
+C100684,2023-03-03,13,Month-to-month,Fiber,69.41,1,No,Yes
+C100685,2024-01-07,57,Month-to-month,Fiber,73.81,3,No,Yes
+C100686,2022-08-27,29,Month-to-month,Fiber,84.07,2,No,No
+C100687,2023-05-14,43,Month-to-month,None,35.73,2,No,No
+C100688,2021-07-23,32,One year,DSL,45.3,1,Yes,No
+C100689,2022-12-12,56,Month-to-month,Fiber,79.01,2,Yes,No
+C100690,2024-04-06,71,One year,Fiber,81.57,0,Yes,No
+C100691,2023-12-19,57,Two year,DSL,61.92,1,No,No
+C100692,2022-02-25,67,Month-to-month,Fiber,77.25,4,Yes,No
+C100693,2023-02-02,68,One year,DSL,42.49,0,Yes,No
+C100694,2023-05-18,7,One year,DSL,59.97,1,No,No
+C100695,2024-08-06,18,Month-to-month,Fiber,89.0,3,Yes,Yes
+C100696,2024-03-06,52,Month-to-month,Fiber,79.34,2,Yes,No
+C100697,2024-02-20,42,One year,Fiber,83.24,3,No,No
+C100698,2023-11-20,4,Two year,Fiber,76.2,0,Yes,No
+C100699,2022-05-17,7,One year,Fiber,73.23,2,Yes,Yes
+C100700,2022-06-12,37,Two year,None,33.21,0,Yes,No
+C100701,2022-10-13,44,Two year,Fiber,83.1,0,Yes,No
+C100702,2022-08-20,12,Month-to-month,DSL,58.92,3,No,Yes
+C100703,2024-09-02,13,One year,DSL,67.02,1,No,Yes
+C100704,2024-05-10,10,Month-to-month,Fiber,71.56,1,Yes,Yes
+C100705,2024-06-07,41,Two year,Fiber,75.58,1,Yes,No
+C100706,2023-05-01,1,Month-to-month,Fiber,81.26,4,Yes,Yes
+C100707,2021-09-25,41,Month-to-month,DSL,50.49,0,No,No
+C100708,2021-07-21,34,Two year,Fiber,86.27,1,Yes,No
+C100709,2022-01-20,34,Month-to-month,DSL,53.5,3,Yes,No
+C100710,2023-07-01,49,One year,None,17.06,0,No,No
+C100711,2022-05-26,38,Month-to-month,DSL,55.53,3,No,No
+C100712,2023-07-07,52,Two year,None,26.36,1,No,No
+C100713,2024-05-16,55,Two year,DSL,62.48,1,No,No
+C100714,2022-04-14,66,Month-to-month,None,28.15,1,Yes,No
+C100715,2024-07-22,57,One year,None,28.69,0,No,No
+C100716,2022-12-18,37,Month-to-month,DSL,57.56,5,No,Yes
+C100717,2024-01-29,35,One year,None,23.49,3,Yes,No
+C100718,2021-03-25,17,One year,None,19.27,1,Yes,No
+C100719,2022-01-21,43,Two year,DSL,57.31,1,Yes,No
+C100720,2024-07-27,10,Month-to-month,DSL,52.34,1,No,No
+C100721,2024-05-26,67,Month-to-month,DSL,68.52,4,No,No
+C100722,2023-03-11,60,One year,None,35.74,3,No,No
+C100723,2021-02-16,9,One year,Fiber,85.06,1,Yes,Yes
+C100724,2021-03-25,56,Month-to-month,None,28.03,0,No,No
+C100725,2022-08-15,9,Month-to-month,DSL,54.3,1,Yes,Yes
+C100726,2024-06-11,52,Month-to-month,None,14.91,2,Yes,No
+C100727,2022-06-13,7,Two year,Fiber,78.27,1,No,No
+C100728,2024-05-22,35,Month-to-month,DSL,55.81,5,No,Yes
+C100729,2023-01-20,47,Month-to-month,DSL,56.84,5,No,No
+C100730,2021-07-08,52,Two year,None,28.76,2,Yes,No
+C100731,2023-02-24,30,Month-to-month,None,32.37,1,Yes,No
+C100732,2022-05-26,66,One year,DSL,49.46,0,Yes,No
+C100733,2021-11-12,55,Month-to-month,DSL,49.54,3,Yes,No
+C100734,2023-08-04,15,Two year,Fiber,91.61,1,No,No
+C100735,2021-10-14,48,One year,None,31.17,2,Yes,No
+C100736,2024-06-21,52,Two year,Fiber,76.87,0,Yes,No
+C100737,2024-01-30,24,Month-to-month,DSL,54.14,1,Yes,Yes
+C100738,2023-12-31,53,Month-to-month,DSL,54.18,2,No,No
+C100739,2021-04-17,64,One year,Fiber,80.25,0,No,No
+C100740,2024-09-06,59,Month-to-month,Fiber,83.78,1,Yes,No
+C100741,2022-11-22,55,Month-to-month,Fiber,100.28,2,Yes,Yes
+C100742,2023-10-24,46,Month-to-month,None,26.52,7,No,No
+C100743,2021-09-26,20,Two year,DSL,60.3,3,Yes,No
+C100744,2023-12-12,57,One year,Fiber,66.51,1,Yes,Yes
+C100745,2022-03-24,26,One year,DSL,51.12,1,Yes,No
+C100746,2023-09-17,38,One year,Fiber,89.83,2,No,No
+C100747,2022-01-24,23,Month-to-month,None,28.22,1,No,No
+C100748,2024-07-29,23,Month-to-month,Fiber,44.89,3,Yes,Yes
+C100749,2023-09-19,12,Month-to-month,Fiber,85.39,2,Yes,No
+C100750,2022-09-26,69,One year,Fiber,95.35,0,Yes,No
+C100751,2022-10-01,11,Month-to-month,DSL,39.03,2,Yes,Yes
+C100752,2021-01-01,7,Two year,DSL,67.16,0,Yes,No
+C100753,2022-02-24,67,Two year,DSL,32.82,0,Yes,No
+C100754,2024-01-10,40,Month-to-month,DSL,62.5,0,Yes,No
+C100755,2024-03-09,32,One year,Fiber,79.93,0,Yes,No
+C100756,2024-10-31,53,Month-to-month,Fiber,61.2,4,Yes,No
+C100757,2021-05-01,28,Two year,Fiber,83.57,0,Yes,No
+C100758,2021-12-18,10,Two year,None,34.21,0,No,No
+C100759,2023-12-09,52,Two year,Fiber,82.91,0,Yes,No
+C100760,2022-05-21,13,Month-to-month,None,29.68,2,No,Yes
+C100761,2021-12-14,40,Month-to-month,Fiber,76.71,3,No,No
+C100762,2022-01-29,68,Month-to-month,Fiber,65.11,4,No,Yes
+C100763,2024-07-09,67,Month-to-month,Fiber,85.53,4,Yes,Yes
+C100764,2024-04-16,26,Month-to-month,Fiber,94.0,2,Yes,Yes
+C100765,2021-01-08,56,Month-to-month,DSL,64.04,2,No,No
+C100766,2024-03-22,44,Two year,DSL,39.1,2,Yes,No
+C100767,2023-02-19,35,Month-to-month,Fiber,67.88,5,Yes,Yes
+C100768,2024-03-28,10,Month-to-month,DSL,48.23,3,Yes,Yes
+C100769,2023-05-22,27,Two year,DSL,42.26,1,No,No
+C100770,2023-08-22,47,One year,None,25.35,1,No,No
+C100771,2023-03-20,71,One year,None,28.15,1,Yes,No
+C100772,2023-10-26,1,One year,DSL,43.56,1,No,Yes
+C100773,2024-02-16,51,Two year,None,31.22,0,No,No
+C100774,2022-12-13,61,One year,DSL,59.81,2,Yes,No
+C100775,2021-06-07,68,Month-to-month,DSL,50.61,1,Yes,No
+C100776,2021-05-11,31,One year,DSL,53.62,1,Yes,No
+C100777,2022-08-05,9,Month-to-month,Fiber,64.4,2,No,Yes
+C100778,2022-10-25,20,Month-to-month,DSL,52.34,2,No,Yes
+C100779,2024-04-24,61,Month-to-month,None,25.06,4,No,No
+C100780,2021-02-16,63,Month-to-month,Fiber,81.35,1,No,No
+C100781,2024-05-29,46,One year,None,28.03,0,Yes,No
+C100782,2021-03-19,9,Month-to-month,None,26.95,4,No,No
+C100783,2022-11-29,9,Month-to-month,Fiber,77.89,1,No,Yes
+C100784,2022-08-15,34,Month-to-month,DSL,57.29,1,No,No
+C100785,2023-02-21,42,Two year,None,33.02,0,Yes,No
+C100786,2021-03-01,3,Month-to-month,None,24.24,1,Yes,Yes
+C100787,2023-12-06,49,One year,Fiber,82.54,0,Yes,No
+C100788,2021-07-08,39,Two year,Fiber,78.51,3,Yes,No
+C100789,2023-12-28,1,Month-to-month,DSL,49.83,1,Yes,Yes
+C100790,2023-03-05,7,One year,Fiber,84.18,1,No,Yes
+C100791,2024-05-28,33,Month-to-month,Fiber,75.56,6,No,Yes
+C100792,2024-10-02,52,Month-to-month,Fiber,83.09,2,Yes,No
+C100793,2024-03-27,59,One year,Fiber,80.23,1,Yes,No
+C100794,2022-09-25,31,Two year,DSL,52.57,1,Yes,No
+C100795,2022-08-04,21,Month-to-month,DSL,52.37,2,No,Yes
+C100796,2023-07-18,69,One year,DSL,50.94,1,No,No
+C100797,2023-06-29,33,Month-to-month,DSL,41.83,3,Yes,Yes
+C100798,2024-01-12,23,One year,Fiber,83.06,2,Yes,No
+C100799,2022-11-08,32,One year,Fiber,81.85,0,Yes,No
+C100800,2022-10-10,1,One year,Fiber,86.8,2,Yes,No
+C100801,2021-06-15,22,One year,Fiber,75.75,0,Yes,Yes
+C100802,2021-08-25,37,Month-to-month,Fiber,95.16,0,Yes,No
+C100803,2024-02-25,66,One year,Fiber,76.96,0,Yes,No
+C100804,2024-10-16,53,One year,Fiber,73.0,4,Yes,Yes
+C100805,2023-04-23,56,One year,Fiber,72.05,1,Yes,No
+C100806,2022-04-27,39,Month-to-month,DSL,41.13,2,No,Yes
+C100807,2021-03-23,8,Month-to-month,DSL,67.26,5,Yes,Yes
+C100808,2021-03-02,28,Month-to-month,None,35.97,3,Yes,Yes
+C100809,2023-08-06,71,Month-to-month,DSL,59.81,1,No,No
+C100810,2023-06-18,4,Month-to-month,DSL,47.83,4,Yes,No
+C100811,2022-02-01,63,Month-to-month,Fiber,94.49,0,No,No
+C100812,2021-09-22,49,One year,DSL,52.19,0,Yes,No
+C100813,2021-04-07,21,Month-to-month,Fiber,77.85,2,No,No
+C100814,2023-08-14,56,Two year,Fiber,91.5,0,Yes,No
+C100815,2023-04-30,60,Month-to-month,Fiber,85.27,3,Yes,No
+C100816,2022-04-12,4,One year,Fiber,97.61,3,Yes,Yes
+C100817,2023-10-23,8,Month-to-month,Fiber,81.99,3,No,No
+C100818,2024-03-29,48,Month-to-month,DSL,51.82,2,No,Yes
+C100819,2022-12-26,71,One year,None,20.11,1,No,No
+C100820,2022-01-03,2,Two year,DSL,40.22,1,Yes,No
+C100821,2021-01-08,48,Month-to-month,DSL,52.77,3,No,No
+C100822,2024-01-19,10,Month-to-month,DSL,64.16,4,Yes,Yes
+C100823,2023-03-19,47,One year,Fiber,84.79,1,Yes,No
+C100824,2022-05-02,45,One year,DSL,55.16,0,Yes,No
+C100825,2021-01-10,7,Month-to-month,DSL,47.04,4,Yes,Yes
+C100826,2024-02-14,49,Month-to-month,Fiber,81.81,1,No,Yes
+C100827,2024-07-20,64,Month-to-month,Fiber,88.1,3,Yes,No
+C100828,2022-11-05,62,Two year,None,28.45,1,Yes,No
+C100829,2022-01-10,3,Month-to-month,DSL,56.33,1,No,No
+C100830,2023-05-18,18,Month-to-month,DSL,48.62,1,No,No
+C100831,2024-05-04,18,Two year,DSL,61.94,0,Yes,No
+C100832,2023-04-03,33,Month-to-month,Fiber,54.94,2,No,No
+C100833,2021-01-17,11,Month-to-month,DSL,58.06,2,Yes,Yes
+C100834,2021-10-01,61,Month-to-month,Fiber,100.56,1,No,No
+C100835,2021-05-17,56,Month-to-month,Fiber,67.93,4,Yes,No
+C100836,2022-07-30,58,Month-to-month,DSL,53.07,2,Yes,No
+C100837,2022-09-24,15,Month-to-month,Fiber,79.94,1,No,No
+C100838,2023-01-20,2,One year,DSL,51.3,2,Yes,Yes
+C100839,2023-11-29,65,One year,Fiber,88.29,1,No,No
+C100840,2021-06-07,21,Month-to-month,DSL,58.78,2,Yes,No
+C100841,2024-08-12,47,One year,DSL,56.22,1,Yes,No
+C100842,2022-01-04,65,Month-to-month,DSL,61.38,2,No,Yes
+C100843,2022-12-31,3,Two year,DSL,55.13,0,Yes,No
+C100844,2021-10-23,1,Month-to-month,None,50.44,2,No,Yes
+C100845,2022-05-13,1,One year,DSL,56.21,1,No,No
+C100846,2024-03-11,12,Month-to-month,DSL,56.56,4,Yes,Yes
+C100847,2021-03-04,4,One year,DSL,41.32,0,Yes,No
+C100848,2022-11-08,59,Month-to-month,Fiber,75.65,0,Yes,No
+C100849,2023-03-29,44,One year,Fiber,89.18,0,Yes,No
+C100850,2023-03-09,70,Month-to-month,Fiber,69.32,2,Yes,No
+C100851,2022-06-17,57,Two year,Fiber,62.74,1,Yes,No
+C100852,2022-06-13,69,Month-to-month,Fiber,80.26,2,No,Yes
+C100853,2024-06-26,17,One year,Fiber,90.97,2,Yes,No
+C100854,2021-12-04,21,Two year,DSL,55.34,2,No,Yes
+C100855,2022-11-04,61,Two year,Fiber,77.31,3,Yes,No
+C100856,2022-05-25,18,Month-to-month,None,10.13,2,Yes,Yes
+C100857,2023-12-08,5,Month-to-month,Fiber,83.62,2,Yes,Yes
+C100858,2024-02-03,48,Month-to-month,DSL,60.29,5,Yes,Yes
+C100859,2024-04-02,57,Month-to-month,Fiber,65.75,3,No,No
+C100860,2021-04-29,69,One year,DSL,64.08,1,Yes,No
+C100861,2021-05-18,66,Two year,Fiber,86.13,0,No,No
+C100862,2022-06-10,9,Two year,DSL,64.06,0,No,No
+C100863,2022-09-10,55,Month-to-month,Fiber,84.67,2,Yes,No
+C100864,2021-03-30,61,One year,None,30.23,2,No,No
+C100865,2024-06-05,50,Two year,Fiber,84.17,2,No,No
+C100866,2024-06-09,59,Two year,DSL,61.95,0,Yes,No
+C100867,2022-08-18,60,Month-to-month,Fiber,65.45,3,No,Yes
+C100868,2023-12-14,32,Month-to-month,DSL,42.99,6,Yes,Yes
+C100869,2023-03-03,3,Two year,DSL,49.11,1,No,No
+C100870,2023-07-09,33,Month-to-month,Fiber,78.96,3,Yes,Yes
+C100871,2024-05-07,15,Month-to-month,Fiber,83.11,1,No,Yes
+C100872,2021-05-09,9,Two year,Fiber,82.6,1,No,No
+C100873,2021-11-22,9,Two year,Fiber,88.94,0,No,No
+C100874,2022-08-23,50,Two year,None,34.19,0,No,No
+C100875,2024-06-06,36,One year,Fiber,,3,Yes,No
+C100876,2023-04-09,39,Month-to-month,Fiber,81.91,3,No,Yes
+C100877,2022-07-10,53,Month-to-month,None,18.22,0,Yes,No
+C100878,2021-02-10,39,Month-to-month,Fiber,78.49,2,Yes,No
+C100879,2023-04-11,45,One year,Fiber,82.57,1,Yes,No
+C100880,2022-01-13,7,Month-to-month,DSL,27.73,4,No,No
+C100881,2022-04-05,61,One year,None,44.29,1,No,No
+C100882,2024-10-26,32,Month-to-month,DSL,59.53,3,Yes,No
+C100883,2023-01-08,12,One year,DSL,50.23,1,No,No
+C100884,2021-07-14,58,Month-to-month,None,40.42,4,No,Yes
+C100885,2021-03-11,53,Month-to-month,Fiber,77.22,2,Yes,No
+C100886,2022-06-28,4,Month-to-month,None,26.06,1,Yes,Yes
+C100887,2021-04-02,14,Month-to-month,None,21.1,4,No,No
+C100888,2022-08-24,2,Two year,None,38.22,0,No,No
+C100889,2022-08-04,20,Month-to-month,Fiber,79.16,1,Yes,No
+C100890,2024-05-16,8,Month-to-month,Fiber,81.2,3,Yes,No
+C100891,2022-04-14,51,One year,DSL,64.63,0,Yes,No
+C100892,2022-01-22,38,One year,DSL,59.68,0,Yes,No
+C100893,2023-05-13,70,Month-to-month,DSL,54.57,2,Yes,No
+C100894,2023-06-14,54,Month-to-month,None,33.88,2,Yes,No
+C100895,2021-02-23,44,Month-to-month,DSL,75.31,1,Yes,No
+C100896,2021-04-28,37,One year,Fiber,82.54,0,No,No
+C100897,2021-08-23,4,Month-to-month,Fiber,80.93,0,Yes,Yes
+C100898,2023-12-24,5,Month-to-month,Fiber,81.37,4,Yes,Yes
+C100899,2021-10-21,44,Month-to-month,Fiber,90.48,6,Yes,Yes
+C100900,2024-10-21,1,One year,Fiber,75.21,1,No,Yes
+C100901,2022-09-09,4,Month-to-month,None,22.77,6,Yes,Yes
+C100902,2024-07-30,16,Two year,DSL,42.7,0,Yes,No
+C100903,2021-12-12,63,Month-to-month,DSL,45.53,0,Yes,No
+C100904,2022-08-17,33,One year,Fiber,75.86,0,No,No
+C100905,2021-07-12,51,Month-to-month,DSL,54.55,3,Yes,No
+C100906,2024-03-30,30,Month-to-month,None,39.15,2,Yes,No
+C100907,2023-04-17,13,Month-to-month,None,29.29,2,No,No
+C100908,2021-04-16,27,Two year,DSL,47.7,1,No,No
+C100909,2023-11-08,7,Two year,None,19.18,1,Yes,No
+C100910,2024-05-27,55,Month-to-month,DSL,66.0,2,Yes,Yes
+C100911,2023-08-18,14,Month-to-month,DSL,64.01,3,No,Yes
+C100912,2024-02-06,27,Two year,None,25.23,0,No,No
+C100913,2022-01-22,70,Month-to-month,Fiber,76.46,2,No,No
+C100914,2022-08-29,43,Month-to-month,Fiber,89.0,1,No,No
+C100915,2024-04-11,33,Month-to-month,Fiber,72.05,2,No,Yes
+C100916,2023-05-02,39,One year,DSL,58.14,1,No,No
+C100917,2023-05-07,56,One year,DSL,73.18,1,Yes,No
+C100918,2023-12-10,19,One year,DSL,56.64,3,No,No
+C100919,2023-05-11,46,Two year,Fiber,73.8,1,No,No
+C100920,2021-06-26,62,Month-to-month,Fiber,83.28,1,Yes,No
+C100921,2021-10-25,41,Month-to-month,None,21.24,5,Yes,No
+C100922,2023-12-26,32,Month-to-month,Fiber,68.85,3,Yes,Yes
+C100923,2021-12-06,11,Month-to-month,None,30.61,1,No,Yes
+C100924,2023-07-21,18,Month-to-month,Fiber,88.94,1,No,Yes
+C100925,2022-10-27,68,Month-to-month,DSL,52.51,1,Yes,No
+C100926,2023-05-19,39,Month-to-month,DSL,51.98,3,No,No
+C100927,2021-11-29,22,One year,None,17.31,1,Yes,No
+C100928,2022-03-11,30,Month-to-month,Fiber,78.8,0,Yes,No
+C100929,2023-08-22,42,Month-to-month,None,20.5,3,Yes,No
+C100930,2021-08-29,39,One year,DSL,46.91,1,No,No
+C100931,2022-03-08,50,One year,DSL,70.14,1,Yes,No
+C100932,2024-10-29,19,One year,DSL,58.73,1,Yes,No
+C100933,2021-08-01,47,Two year,Fiber,84.58,1,Yes,No
+C100934,2023-03-20,32,One year,DSL,62.07,1,No,No
+C100935,2021-08-01,67,Month-to-month,Fiber,86.17,1,No,No
+C100936,2023-09-18,12,Month-to-month,Fiber,76.7,0,No,Yes
+C100937,2021-06-28,11,One year,DSL,57.18,1,No,No
+C100938,2023-03-15,33,Month-to-month,DSL,,4,Yes,Yes
+C100939,2022-09-08,37,Month-to-month,Fiber,83.51,2,Yes,Yes
+C100940,2023-08-27,50,Month-to-month,Fiber,82.73,1,No,No
+C100941,2021-01-05,29,Month-to-month,Fiber,76.94,4,Yes,No
+C100942,2022-12-24,65,Month-to-month,Fiber,69.37,3,Yes,Yes
+C100943,2023-01-30,34,Month-to-month,DSL,56.17,2,Yes,Yes
+C100944,2021-12-03,10,Two year,Fiber,78.37,0,No,Yes
+C100945,2022-02-22,9,Two year,None,9.88,2,Yes,Yes
+C100946,2023-09-17,70,Month-to-month,Fiber,84.06,5,Yes,Yes
+C100947,2023-02-13,10,Two year,Fiber,87.72,0,No,No
+C100948,2023-03-22,68,Month-to-month,None,45.23,1,Yes,No
+C100949,2024-08-02,20,Two year,Fiber,76.87,0,Yes,No
+C100950,2022-07-22,7,Two year,Fiber,75.69,2,No,No
+C100951,2024-05-01,22,Month-to-month,None,16.12,5,No,No
+C100952,2024-09-25,44,One year,None,26.67,0,Yes,No
+C100953,2023-03-19,31,Two year,DSL,56.62,4,Yes,No
+C100954,2021-10-24,56,Two year,Fiber,73.51,0,Yes,No
+C100955,2022-08-09,44,Two year,DSL,53.6,1,Yes,No
+C100956,2021-03-07,29,One year,None,9.17,2,No,No
+C100957,2023-09-05,46,Month-to-month,None,32.41,2,No,No
+C100958,2022-01-19,69,Two year,Fiber,73.83,1,Yes,No
+C100959,2024-07-16,30,One year,Fiber,,2,No,Yes
+C100960,2023-07-04,11,One year,Fiber,68.59,1,Yes,Yes
+C100961,2022-11-17,30,Month-to-month,Fiber,75.34,3,Yes,Yes
+C100962,2021-09-19,60,One year,DSL,52.76,3,No,No
+C100963,2021-05-20,16,Month-to-month,Fiber,79.91,0,Yes,Yes
+C100964,2023-07-31,68,One year,Fiber,83.84,2,Yes,Yes
+C100965,2023-12-09,42,Month-to-month,Fiber,91.51,3,No,Yes
+C100966,2022-01-08,43,One year,DSL,60.86,5,Yes,No
+C100967,2021-01-15,23,Two year,Fiber,87.7,3,Yes,No
+C100968,2022-03-24,66,Month-to-month,Fiber,,0,Yes,No
+C100969,2023-12-07,3,Month-to-month,Fiber,84.56,3,Yes,Yes
+C100970,2023-03-24,22,Month-to-month,None,24.71,1,Yes,No
+C100971,2021-04-29,30,Two year,Fiber,88.07,1,Yes,No
+C100972,2021-06-10,34,One year,DSL,63.58,0,Yes,No
+C100973,2021-05-30,34,Month-to-month,Fiber,85.19,0,Yes,Yes
+C100974,2023-11-28,11,Month-to-month,Fiber,68.36,2,No,Yes
+C100975,2023-12-31,17,Month-to-month,Fiber,73.27,1,No,Yes
+C100976,2022-07-26,7,Month-to-month,Fiber,77.8,2,No,Yes
+C100977,2023-08-24,41,Two year,Fiber,86.24,1,No,No
+C100978,2021-01-30,25,One year,DSL,54.83,1,No,No
+C100979,2023-02-26,41,Month-to-month,DSL,64.09,1,Yes,Yes
+C100980,2022-01-16,42,Two year,Fiber,90.52,0,Yes,No
+C100981,2024-02-23,50,Month-to-month,Fiber,89.59,2,Yes,No
+C100982,2022-11-16,39,Two year,DSL,64.64,0,Yes,No
+C100983,2024-04-06,47,Month-to-month,Fiber,71.7,1,No,No
+C100984,2023-02-28,42,One year,Fiber,83.86,3,Yes,No
+C100985,2022-10-03,47,Two year,Fiber,75.14,1,No,No
+C100986,2024-08-18,44,Month-to-month,Fiber,66.81,1,Yes,Yes
+C100987,2024-10-26,23,One year,DSL,52.7,1,Yes,No
+C100988,2022-09-30,18,Two year,None,35.6,0,Yes,No
+C100989,2022-05-16,56,Month-to-month,None,28.69,1,Yes,No
+C100990,2023-06-24,25,Month-to-month,None,41.14,4,Yes,No
+C100991,2021-08-29,39,One year,Fiber,81.42,1,No,No
+C100992,2022-06-25,14,Month-to-month,Fiber,99.58,3,Yes,No
+C100993,2024-03-30,31,Month-to-month,Fiber,81.42,2,No,No
+C100994,2024-06-09,38,Month-to-month,Fiber,80.18,0,No,No
+C100995,2022-08-05,45,One year,Fiber,69.76,1,Yes,No
+C100996,2022-07-01,38,Month-to-month,Fiber,88.88,2,No,Yes
+C100997,2024-05-09,26,Month-to-month,DSL,50.98,3,Yes,Yes
+C100998,2021-10-11,69,Two year,Fiber,74.82,4,Yes,No
+C100999,2021-03-27,37,Month-to-month,Fiber,90.25,3,Yes,Yes
+C101000,2021-04-12,58,Two year,DSL,64.27,0,Yes,No
+C101001,2021-06-05,53,Month-to-month,Fiber,89.06,3,Yes,No
+C101002,2024-05-16,40,Two year,None,22.1,0,Yes,No
+C101003,2021-02-26,63,One year,Fiber,79.59,0,No,No
+C101004,2022-04-11,10,Month-to-month,DSL,54.52,1,Yes,Yes
+C101005,2023-04-23,66,Two year,Fiber,86.26,1,No,No
+C101006,2023-05-03,61,Month-to-month,DSL,67.43,2,Yes,No
+C101007,2024-03-10,36,Month-to-month,Fiber,82.95,2,Yes,Yes
+C101008,2024-10-05,53,Month-to-month,Fiber,95.8,3,Yes,No
+C101009,2022-07-18,37,One year,DSL,62.18,1,Yes,No
+C101010,2021-11-23,20,Month-to-month,Fiber,78.12,1,Yes,No
+C101011,2021-05-07,57,Month-to-month,Fiber,86.63,2,No,Yes
+C101012,2024-06-01,18,Month-to-month,None,38.65,2,Yes,Yes
+C101013,2022-06-07,23,Month-to-month,Fiber,95.99,2,Yes,No
+C101014,2024-06-11,37,Month-to-month,DSL,64.5,1,No,Yes
+C101015,2022-05-03,60,Month-to-month,DSL,55.21,2,No,No
+C101016,2023-11-25,28,Month-to-month,Fiber,78.27,0,No,Yes
+C101017,2023-06-20,36,Month-to-month,DSL,59.61,0,Yes,No
+C101018,2023-09-26,3,One year,Fiber,93.39,0,No,Yes
+C101019,2023-07-03,9,Month-to-month,DSL,58.47,1,Yes,No
+C101020,2022-03-06,4,One year,Fiber,83.64,0,No,No
+C101021,2021-05-25,6,Month-to-month,Fiber,80.41,0,Yes,Yes
+C101022,2021-01-16,62,Month-to-month,Fiber,77.38,1,Yes,No
+C101023,2022-08-12,60,Month-to-month,None,23.7,3,No,No
+C101024,2024-06-02,59,Month-to-month,DSL,56.08,2,No,No
+C101025,2023-06-19,4,Month-to-month,None,38.74,2,No,No
+C101026,2023-08-02,6,Two year,DSL,53.08,1,Yes,No
+C101027,2021-12-29,20,Month-to-month,DSL,55.42,0,No,No
+C101028,2022-11-12,41,Month-to-month,DSL,48.08,2,Yes,No
+C101029,2022-07-24,24,One year,None,30.73,0,Yes,No
+C101030,2021-07-10,35,Month-to-month,DSL,65.93,5,Yes,Yes
+C101031,2023-05-10,13,Month-to-month,Fiber,93.0,1,Yes,Yes
+C101032,2022-05-24,52,Month-to-month,DSL,56.63,3,Yes,No
+C101033,2022-07-19,23,Month-to-month,DSL,59.59,3,No,No
+C101034,2023-04-16,5,Month-to-month,Fiber,78.77,1,Yes,Yes
+C101035,2021-02-13,53,One year,Fiber,84.22,0,No,No
+C101036,2024-08-03,65,Two year,Fiber,82.51,3,No,No
+C101037,2021-11-08,2,Month-to-month,None,25.47,1,Yes,No
+C101038,2023-08-09,32,One year,Fiber,81.1,1,No,No
+C101039,2023-12-23,59,One year,None,28.62,2,Yes,No
+C101040,2021-08-04,51,Month-to-month,Fiber,77.65,1,No,No
+C101041,2021-12-14,61,One year,DSL,53.06,0,Yes,No
+C101042,2022-08-01,30,One year,Fiber,93.66,1,Yes,Yes
+C101043,2024-02-19,27,Two year,None,46.68,0,Yes,No
+C101044,2023-06-10,51,Two year,DSL,45.37,0,No,No
+C101045,2022-10-16,11,Month-to-month,Fiber,69.92,0,Yes,Yes
+C101046,2024-04-04,17,Month-to-month,Fiber,72.34,3,No,No
+C101047,2022-10-25,43,Month-to-month,Fiber,79.17,1,Yes,No
+C101048,2024-05-25,48,Month-to-month,Fiber,87.17,0,No,No
+C101049,2023-12-15,9,Month-to-month,DSL,59.73,1,Yes,No
+C101050,2021-08-30,37,Two year,None,26.38,1,Yes,No
+C101051,2022-06-21,26,Month-to-month,DSL,59.23,3,Yes,No
+C101052,2021-02-05,36,Month-to-month,DSL,49.46,3,Yes,Yes
+C101053,2021-11-30,69,Two year,Fiber,78.05,0,No,No
+C101054,2021-02-01,6,Month-to-month,None,24.84,3,No,No
+C101055,2021-05-28,71,Month-to-month,None,12.33,1,Yes,No
+C101056,2021-01-06,32,Two year,Fiber,70.71,1,Yes,No
+C101057,2023-07-30,55,Month-to-month,None,16.03,4,Yes,No
+C101058,2022-07-28,31,Month-to-month,Fiber,86.11,3,No,Yes
+C101059,2022-10-20,23,Month-to-month,None,26.96,7,No,Yes
+C101060,2023-12-07,55,Two year,None,29.89,0,No,No
+C101061,2024-02-08,49,Month-to-month,DSL,40.28,4,No,No
+C101062,2023-01-17,11,Month-to-month,Fiber,68.13,3,Yes,Yes
+C101063,2022-10-03,51,Month-to-month,DSL,60.31,3,Yes,Yes
+C101064,2023-06-29,54,Month-to-month,Fiber,57.77,2,No,No
+C101065,2022-08-04,28,Two year,DSL,64.8,0,Yes,No
+C101066,2022-09-12,66,Month-to-month,Fiber,,2,Yes,No
+C101067,2022-02-23,46,Two year,DSL,61.75,1,Yes,No
+C101068,2021-09-23,24,Month-to-month,None,17.89,0,No,Yes
+C101069,2021-10-07,1,Month-to-month,Fiber,88.39,2,No,Yes
+C101070,2023-07-07,48,Two year,Fiber,105.67,2,No,No
+C101071,2024-03-08,15,Month-to-month,DSL,36.81,2,Yes,Yes
+C101072,2022-08-17,54,Month-to-month,Fiber,85.56,2,Yes,Yes
+C101073,2021-05-14,38,Two year,Fiber,65.53,0,Yes,No
+C101074,2023-05-05,34,Month-to-month,Fiber,83.41,4,No,No
+C101075,2024-06-16,12,Month-to-month,Fiber,78.35,2,Yes,Yes
+C101076,2023-01-09,51,Two year,DSL,56.04,1,No,No
+C101077,2021-02-07,12,Month-to-month,DSL,47.71,2,Yes,Yes
+C101078,2021-04-25,30,Month-to-month,Fiber,86.24,5,No,Yes
+C101079,2023-01-02,60,Month-to-month,DSL,43.41,1,No,No
+C101080,2024-04-21,66,Month-to-month,Fiber,89.93,2,Yes,No
+C101081,2021-03-23,71,Month-to-month,Fiber,76.73,2,No,No
+C101082,2023-11-22,69,One year,DSL,43.78,0,Yes,No
+C101083,2023-12-28,40,Month-to-month,Fiber,92.76,2,No,Yes
+C101084,2021-03-14,15,One year,DSL,54.46,2,No,Yes
+C101085,2021-10-24,60,Month-to-month,None,40.26,3,Yes,No
+C101086,2021-01-06,57,Month-to-month,DSL,64.77,2,Yes,Yes
+C101087,2023-03-04,71,Month-to-month,DSL,48.61,1,No,No
+C101088,2021-09-02,47,One year,Fiber,79.32,0,No,No
+C101089,2024-07-07,11,Month-to-month,Fiber,80.97,6,No,Yes
+C101090,2021-05-08,36,Month-to-month,Fiber,92.21,1,No,Yes
+C101091,2023-06-28,32,Two year,DSL,58.5,0,Yes,No
+C101092,2024-01-07,60,One year,None,26.41,1,Yes,No
+C101093,2021-09-07,28,Month-to-month,Fiber,78.4,2,Yes,Yes
+C101094,2021-12-20,24,Two year,Fiber,79.6,0,Yes,No
+C101095,2024-01-21,6,Month-to-month,Fiber,90.44,3,Yes,Yes
+C101096,2021-05-10,60,Month-to-month,DSL,55.03,1,No,No
+C101097,2022-09-11,54,Month-to-month,DSL,51.84,1,Yes,No
+C101098,2021-12-17,3,Month-to-month,DSL,50.48,2,Yes,Yes
+C101099,2021-01-19,31,Month-to-month,None,20.57,3,No,Yes
+C101100,2022-09-25,35,One year,Fiber,68.78,0,No,No
+C101101,2022-11-13,34,Month-to-month,DSL,49.0,1,No,Yes
+C101102,2022-05-02,66,Two year,DSL,66.99,2,Yes,No
+C101103,2024-02-12,11,Two year,Fiber,78.35,1,No,No
+C101104,2021-05-15,22,One year,None,30.64,0,Yes,No
+C101105,2022-08-25,13,One year,Fiber,60.17,0,Yes,No
+C101106,2021-09-10,18,One year,DSL,59.55,1,No,No
+C101107,2023-11-28,65,Two year,DSL,53.71,0,Yes,No
+C101108,2023-02-19,67,Month-to-month,None,21.15,3,No,No
+C101109,2023-09-15,4,Month-to-month,DSL,56.45,3,Yes,Yes
+C101110,2021-05-31,45,Month-to-month,Fiber,76.03,6,Yes,No
+C101111,2022-10-02,17,Month-to-month,None,8.01,3,Yes,Yes
+C101112,2021-03-12,14,Month-to-month,DSL,62.38,4,Yes,No
+C101113,2022-03-29,21,One year,DSL,56.94,0,Yes,No
+C101114,2024-08-16,14,Month-to-month,DSL,52.49,0,Yes,Yes
+C101115,2023-10-15,35,Two year,Fiber,72.27,1,Yes,No
+C101116,2021-04-20,71,Month-to-month,DSL,43.24,2,No,No
+C101117,2022-06-01,42,Month-to-month,None,26.79,5,Yes,Yes
+C101118,2024-05-04,52,Month-to-month,Fiber,92.91,0,No,No
+C101119,2021-08-27,36,Month-to-month,DSL,56.63,4,Yes,Yes
+C101120,2023-11-26,1,Month-to-month,None,13.94,0,Yes,Yes
+C101121,2022-03-26,6,Month-to-month,DSL,56.8,4,Yes,Yes
+C101122,2022-10-30,20,Month-to-month,None,24.57,2,No,No
+C101123,2024-05-12,18,Month-to-month,Fiber,86.91,3,No,Yes
+C101124,2023-07-31,60,Month-to-month,None,29.85,2,Yes,No
+C101125,2022-02-01,60,Month-to-month,Fiber,56.11,3,No,No
+C101126,2021-01-13,61,Month-to-month,DSL,59.36,2,Yes,No
+C101127,2021-11-25,46,Month-to-month,DSL,46.97,1,Yes,No
+C101128,2022-08-08,40,Month-to-month,DSL,,2,Yes,Yes
+C101129,2021-07-06,47,Month-to-month,None,23.49,2,Yes,No
+C101130,2024-05-20,29,Month-to-month,DSL,58.29,5,Yes,Yes
+C101131,2021-03-19,48,One year,DSL,41.87,0,Yes,No
+C101132,2023-01-27,57,Two year,Fiber,85.64,2,Yes,No
+C101133,2024-09-29,55,Two year,DSL,61.11,1,Yes,No
+C101134,2022-04-14,44,Month-to-month,DSL,55.38,2,Yes,Yes
+C101135,2023-01-22,5,Month-to-month,Fiber,73.06,3,No,Yes
+C101136,2021-04-13,52,Month-to-month,DSL,47.16,1,No,No
+C101137,2023-10-19,27,One year,None,33.21,0,Yes,No
+C101138,2024-09-30,53,One year,DSL,42.91,0,Yes,No
+C101139,2023-12-19,39,Two year,DSL,63.52,0,Yes,No
+C101140,2021-07-29,63,Two year,Fiber,78.68,0,No,No
+C101141,2022-05-09,25,Month-to-month,DSL,54.23,1,Yes,Yes
+C101142,2023-10-10,67,One year,Fiber,66.34,1,Yes,No
+C101143,2024-01-24,60,Two year,Fiber,78.83,1,No,No
+C101144,2022-07-19,24,Month-to-month,DSL,59.91,0,Yes,No
+C101145,2024-09-08,35,Two year,Fiber,69.31,2,Yes,No
+C101146,2021-10-12,38,Month-to-month,Fiber,83.99,2,No,Yes
+C101147,2023-11-05,55,Two year,DSL,55.71,0,No,No
+C101148,2022-11-27,49,One year,Fiber,74.85,0,Yes,No
+C101149,2023-09-24,61,Month-to-month,Fiber,86.84,0,Yes,No
+C101150,2023-04-15,27,One year,Fiber,62.38,1,Yes,No
+C101151,2022-08-29,36,Month-to-month,DSL,57.77,1,Yes,No
+C101152,2024-02-16,31,One year,Fiber,92.96,1,Yes,No
+C101153,2024-03-23,65,One year,DSL,66.52,0,Yes,No
+C101154,2024-02-19,22,One year,DSL,58.12,1,No,No
+C101155,2021-05-05,42,Two year,Fiber,77.59,2,No,No
+C101156,2022-08-16,9,Month-to-month,None,19.91,2,No,No
+C101157,2023-11-16,61,Month-to-month,Fiber,77.58,3,No,No
+C101158,2024-04-28,28,Month-to-month,DSL,59.35,1,Yes,Yes
+C101159,2022-05-22,25,Month-to-month,Fiber,73.54,2,Yes,Yes
+C101160,2023-11-03,42,Month-to-month,DSL,61.06,4,Yes,No
+C101161,2023-03-04,36,Month-to-month,Fiber,97.07,3,Yes,No
+C101162,2021-11-05,61,Month-to-month,None,24.5,2,Yes,No
+C101163,2024-06-04,38,Month-to-month,Fiber,69.24,4,No,Yes
+C101164,2022-09-15,37,Two year,DSL,,0,Yes,No
+C101165,2023-04-28,8,Month-to-month,Fiber,86.21,0,Yes,No
+C101166,2022-02-08,2,Two year,Fiber,79.52,0,Yes,No
+C101167,2021-02-05,29,Month-to-month,Fiber,87.01,0,No,No
+C101168,2022-09-26,71,Month-to-month,DSL,50.73,2,No,No
+C101169,2023-10-09,66,Month-to-month,DSL,61.64,2,Yes,No
+C101170,2022-04-04,45,Month-to-month,None,23.73,2,Yes,Yes
+C101171,2024-07-24,45,Month-to-month,DSL,49.14,1,No,No
+C101172,2023-11-17,28,Month-to-month,None,21.79,5,Yes,No
+C101173,2023-06-18,13,Month-to-month,Fiber,70.42,3,No,Yes
+C101174,2024-02-04,1,Month-to-month,DSL,70.91,1,No,Yes
+C101175,2024-04-20,25,One year,DSL,54.23,0,No,No
+C101176,2023-10-07,23,Month-to-month,DSL,60.16,0,Yes,No
+C101177,2024-03-01,14,Two year,None,20.71,1,No,No
+C101178,2023-09-26,19,Month-to-month,DSL,46.58,4,Yes,No
+C101179,2024-04-20,2,Two year,None,23.13,0,Yes,No
+C101180,2021-05-26,44,One year,DSL,63.81,3,Yes,No
+C101181,2022-04-27,66,Two year,Fiber,75.83,3,Yes,No
+C101182,2024-05-27,50,Two year,DSL,48.04,0,Yes,No
+C101183,2022-10-26,32,Month-to-month,DSL,56.24,0,No,No
+C101184,2021-01-21,30,Month-to-month,None,28.99,3,No,Yes
+C101185,2024-04-02,22,Month-to-month,None,38.14,2,Yes,No
+C101186,2023-07-07,11,Two year,Fiber,82.83,1,No,No
+C101187,2024-06-28,43,One year,Fiber,85.15,0,No,No
+C101188,2021-01-23,41,Month-to-month,Fiber,85.75,2,Yes,No
+C101189,2021-07-25,1,Two year,DSL,45.78,0,No,No
+C101190,2022-12-16,30,Month-to-month,Fiber,72.29,1,No,No
+C101191,2021-09-12,20,One year,DSL,46.33,1,No,No
+C101192,2022-12-30,13,One year,DSL,44.34,1,Yes,No
+C101193,2022-05-01,50,Month-to-month,None,31.36,6,No,Yes
+C101194,2021-10-22,38,One year,Fiber,82.32,1,No,No
+C101195,2023-12-15,45,Two year,DSL,55.64,1,Yes,No
+C101196,2021-02-24,51,Month-to-month,Fiber,59.26,2,Yes,Yes
+C101197,2024-05-09,70,Month-to-month,None,41.44,1,Yes,No
+C101198,2021-08-04,57,Month-to-month,Fiber,72.85,2,Yes,No
+C101199,2023-03-24,45,One year,Fiber,96.41,1,Yes,No
+C101200,2024-10-20,63,Month-to-month,Fiber,68.41,4,Yes,No
+C101201,2021-06-08,34,Two year,None,18.5,0,No,No
+C101202,2024-07-21,70,Two year,Fiber,62.38,1,No,No
+C101203,2022-03-02,55,Month-to-month,DSL,57.9,0,Yes,No
+C101204,2023-11-04,47,Month-to-month,DSL,46.19,5,Yes,Yes
+C101205,2024-04-14,65,One year,DSL,46.42,0,Yes,No
+C101206,2021-11-21,37,One year,Fiber,69.02,3,Yes,No
+C101207,2022-05-02,52,Month-to-month,Fiber,86.22,3,No,Yes
+C101208,2024-04-20,21,Month-to-month,Fiber,85.69,0,Yes,No
+C101209,2021-05-24,69,Month-to-month,Fiber,94.5,5,No,Yes
+C101210,2021-06-01,45,Two year,DSL,49.51,1,Yes,No
+C101211,2022-02-27,56,Month-to-month,Fiber,,4,Yes,Yes
+C101212,2023-04-25,33,Two year,Fiber,69.69,1,No,No
+C101213,2024-02-04,62,Month-to-month,Fiber,77.32,0,Yes,No
+C101214,2023-02-27,6,Two year,DSL,50.85,1,Yes,No
+C101215,2022-11-22,9,Month-to-month,Fiber,83.72,4,Yes,Yes
+C101216,2024-05-04,37,Month-to-month,DSL,63.14,4,No,No
+C101217,2021-08-29,53,Two year,Fiber,87.93,1,Yes,No
+C101218,2024-06-16,58,Two year,None,18.26,0,No,No
+C101219,2022-03-14,32,Month-to-month,DSL,62.99,1,No,Yes
+C101220,2022-01-22,47,Month-to-month,Fiber,79.65,3,No,No
+C101221,2024-08-28,40,Month-to-month,Fiber,77.4,1,No,Yes
+C101222,2023-06-24,69,Month-to-month,Fiber,74.33,2,No,No
+C101223,2022-08-28,47,Month-to-month,Fiber,75.52,5,No,No
+C101224,2022-04-08,30,Two year,Fiber,93.94,2,Yes,No
+C101225,2022-09-11,69,Month-to-month,None,27.46,2,No,No
+C101226,2024-01-14,8,One year,DSL,56.4,1,No,No
+C101227,2021-08-03,70,Month-to-month,Fiber,77.9,3,Yes,Yes
+C101228,2021-09-02,11,Month-to-month,DSL,74.57,4,No,Yes
+C101229,2022-03-03,21,One year,Fiber,90.44,2,Yes,No
+C101230,2022-11-07,59,Month-to-month,None,19.23,1,Yes,No
+C101231,2024-02-15,53,One year,Fiber,77.81,0,Yes,No
+C101232,2021-10-23,69,Month-to-month,DSL,53.29,4,Yes,No
+C101233,2024-01-06,54,Two year,DSL,56.17,0,Yes,No
+C101234,2024-06-24,46,One year,Fiber,74.39,0,Yes,No
+C101235,2022-09-02,25,Two year,Fiber,83.51,0,Yes,No
+C101236,2024-09-07,1,Month-to-month,Fiber,,3,Yes,Yes
+C101237,2024-06-05,9,Month-to-month,None,14.49,1,Yes,No
+C101238,2024-01-22,22,Month-to-month,DSL,45.97,2,Yes,Yes
+C101239,2022-06-17,3,Month-to-month,DSL,51.13,4,No,Yes
+C101240,2022-02-25,37,Month-to-month,DSL,51.51,1,No,No
+C101241,2024-04-25,56,Month-to-month,None,40.99,5,Yes,No
+C101242,2022-09-11,69,Month-to-month,DSL,63.01,0,Yes,No
+C101243,2021-02-14,35,Month-to-month,DSL,62.55,4,Yes,Yes
+C101244,2023-10-02,63,Month-to-month,DSL,52.89,2,Yes,No
+C101245,2022-05-02,70,Month-to-month,Fiber,77.71,2,Yes,No
+C101246,2024-08-02,62,Month-to-month,None,13.39,2,No,No
+C101247,2024-04-12,34,One year,Fiber,86.25,0,No,No
+C101248,2021-05-27,24,Month-to-month,Fiber,83.93,1,Yes,No
+C101249,2024-06-15,70,Month-to-month,None,35.29,3,No,No
+C101250,2024-08-22,18,Month-to-month,Fiber,78.31,0,Yes,No
+C101251,2023-11-25,30,One year,Fiber,78.87,1,No,Yes
+C101252,2022-01-21,6,Month-to-month,Fiber,81.36,1,No,Yes
+C101253,2023-07-27,57,One year,DSL,62.14,0,Yes,No
+C101254,2024-04-30,47,Two year,None,13.24,1,No,No
+C101255,2024-02-16,7,Month-to-month,Fiber,85.89,1,No,Yes
+C101256,2022-08-27,16,Two year,Fiber,79.84,1,Yes,No
+C101257,2023-09-18,40,One year,DSL,46.53,0,Yes,No
+C101258,2022-06-25,39,Month-to-month,None,8.32,2,No,No
+C101259,2021-12-22,57,Month-to-month,Fiber,78.91,2,Yes,No
+C101260,2023-07-31,19,One year,None,36.58,2,Yes,No
+C101261,2022-10-15,66,Two year,None,38.4,0,No,No
+C101262,2021-11-11,32,Month-to-month,Fiber,82.84,4,Yes,Yes
+C101263,2023-07-14,59,Month-to-month,None,40.7,1,Yes,No
+C101264,2022-03-27,17,One year,DSL,54.66,0,No,No
+C101265,2023-04-03,3,Month-to-month,DSL,62.63,3,Yes,No
+C101266,2022-05-21,4,One year,Fiber,76.39,0,Yes,No
+C101267,2024-05-24,27,Month-to-month,None,20.88,3,No,No
+C101268,2024-04-05,68,One year,DSL,49.58,1,Yes,No
+C101269,2022-10-26,4,Two year,DSL,38.52,2,No,No
+C101270,2023-09-22,27,One year,None,35.3,1,No,No
+C101271,2021-09-07,8,One year,DSL,49.87,1,Yes,No
+C101272,2024-10-28,67,One year,None,18.59,0,Yes,No
+C101273,2021-10-28,48,Two year,None,15.56,1,No,No
+C101274,2024-04-28,55,Two year,Fiber,78.37,0,No,No
+C101275,2024-03-30,51,Month-to-month,Fiber,94.11,4,Yes,Yes
+C101276,2021-09-07,47,One year,Fiber,96.75,1,Yes,No
+C101277,2021-01-13,55,Month-to-month,None,11.71,3,Yes,No
+C101278,2023-10-29,1,Two year,Fiber,77.16,2,No,No
+C101279,2024-05-01,62,One year,DSL,46.73,1,No,No
+C101280,2023-09-30,53,Month-to-month,Fiber,87.91,0,Yes,No
+C101281,2021-03-19,53,Month-to-month,Fiber,82.29,3,No,No
+C101282,2023-06-23,28,Month-to-month,DSL,49.91,5,Yes,Yes
+C101283,2022-07-03,57,One year,Fiber,80.58,2,Yes,No
+C101284,2024-07-05,28,Month-to-month,None,21.18,0,No,Yes
+C101285,2024-01-26,4,Month-to-month,Fiber,92.91,1,Yes,Yes
+C101286,2024-01-24,65,Two year,None,29.38,2,No,No
+C101287,2022-07-25,17,One year,Fiber,85.36,0,Yes,No
+C101288,2022-03-27,8,Month-to-month,None,3.66,0,No,Yes
+C101289,2024-02-26,45,Month-to-month,DSL,,3,No,No
+C101290,2021-06-11,17,Two year,Fiber,96.67,2,Yes,No
+C101291,2021-05-21,61,One year,Fiber,90.61,0,Yes,No
+C101292,2021-03-29,32,One year,Fiber,65.22,3,No,No
+C101293,2022-12-18,1,Month-to-month,DSL,52.49,1,Yes,Yes
+C101294,2021-04-16,68,Month-to-month,None,15.39,5,No,No
+C101295,2023-03-27,37,Month-to-month,Fiber,93.69,2,Yes,Yes
+C101296,2021-08-23,19,One year,Fiber,81.95,0,Yes,No
+C101297,2024-06-01,49,Month-to-month,DSL,48.86,2,No,Yes
+C101298,2022-08-29,38,Month-to-month,DSL,55.27,6,Yes,Yes
+C101299,2021-05-12,3,One year,DSL,34.14,1,Yes,Yes
+C101300,2023-08-30,54,Two year,DSL,46.32,2,Yes,No
+C101301,2022-04-20,29,One year,DSL,55.29,1,No,No
+C101302,2022-01-02,50,Month-to-month,None,31.77,3,No,Yes
+C101303,2023-07-13,64,Month-to-month,Fiber,64.47,3,Yes,No
+C101304,2024-08-30,44,Month-to-month,Fiber,76.95,4,Yes,Yes
+C101305,2024-10-03,48,Month-to-month,Fiber,88.08,2,Yes,Yes
+C101306,2022-09-02,19,Month-to-month,DSL,43.39,2,No,No
+C101307,2024-04-02,17,Month-to-month,Fiber,81.83,4,Yes,Yes
+C101308,2021-10-21,30,One year,None,25.53,3,Yes,No
+C101309,2024-03-31,61,Two year,DSL,68.72,0,Yes,No
+C101310,2024-08-11,38,Two year,DSL,53.16,0,Yes,No
+C101311,2022-12-26,25,Month-to-month,DSL,53.63,3,No,No
+C101312,2023-01-03,56,Month-to-month,Fiber,86.84,4,Yes,Yes
+C101313,2023-03-02,61,Month-to-month,None,,1,Yes,No
+C101314,2021-04-13,65,Month-to-month,Fiber,78.23,4,Yes,No
+C101315,2024-04-17,22,Month-to-month,DSL,51.35,1,Yes,No
+C101316,2023-10-30,51,Month-to-month,None,23.89,0,Yes,No
+C101317,2024-05-02,42,One year,DSL,61.79,4,Yes,No
+C101318,2021-06-11,32,Month-to-month,None,29.43,1,Yes,Yes
+C101319,2024-01-29,29,Two year,Fiber,74.01,1,Yes,No
+C101320,2022-05-23,9,Month-to-month,None,26.09,3,Yes,Yes
+C101321,2024-02-20,20,Month-to-month,DSL,66.92,2,No,No
+C101322,2024-10-23,40,Month-to-month,DSL,48.35,2,Yes,Yes
+C101323,2024-05-16,63,Month-to-month,Fiber,81.16,5,Yes,No
+C101324,2024-07-05,62,Month-to-month,Fiber,78.45,2,No,No
+C101325,2021-06-09,14,Two year,DSL,54.5,0,Yes,No
+C101326,2022-04-06,49,Month-to-month,Fiber,66.95,2,Yes,No
+C101327,2022-02-14,7,Month-to-month,DSL,66.29,4,No,No
+C101328,2022-12-21,48,One year,None,18.81,3,Yes,No
+C101329,2024-09-28,25,Month-to-month,None,33.21,5,No,Yes
+C101330,2023-08-19,32,One year,Fiber,75.03,2,Yes,No
+C101331,2023-02-02,51,Month-to-month,None,20.0,2,No,Yes
+C101332,2024-02-01,31,Two year,Fiber,89.7,1,No,No
+C101333,2021-09-05,58,Month-to-month,DSL,62.95,1,Yes,No
+C101334,2023-07-14,38,Month-to-month,None,26.67,4,Yes,No
+C101335,2022-12-06,71,One year,Fiber,86.09,3,No,No
+C101336,2021-10-12,46,Two year,Fiber,77.69,1,Yes,No
+C101337,2023-06-24,22,Month-to-month,Fiber,79.93,0,Yes,No
+C101338,2024-03-22,56,One year,DSL,49.71,0,No,No
+C101339,2024-03-05,29,Month-to-month,None,32.23,0,No,No
+C101340,2024-03-26,38,Month-to-month,Fiber,74.45,2,No,Yes
+C101341,2024-02-12,10,Month-to-month,Fiber,91.88,5,No,No
+C101342,2022-10-19,9,One year,DSL,52.47,1,No,No
+C101343,2021-03-10,41,Month-to-month,Fiber,80.16,7,No,Yes
+C101344,2024-09-13,14,One year,DSL,61.07,3,No,No
+C101345,2022-09-27,71,Month-to-month,None,25.19,2,No,No
+C101346,2023-06-05,61,Two year,DSL,52.62,1,No,No
+C101347,2021-01-29,50,Two year,None,24.76,3,Yes,No
+C101348,2024-05-29,53,Month-to-month,DSL,62.15,1,Yes,No
+C101349,2024-05-28,43,Month-to-month,None,19.7,1,Yes,No
+C101350,2024-07-23,5,Month-to-month,Fiber,78.99,5,No,Yes
+C101351,2021-09-01,28,Two year,Fiber,80.08,1,No,No
+C101352,2024-03-26,36,Month-to-month,DSL,61.92,2,Yes,No
+C101353,2023-05-25,65,Month-to-month,Fiber,79.2,1,Yes,No
+C101354,2021-07-24,16,Month-to-month,None,39.47,1,Yes,No
+C101355,2023-03-10,36,One year,DSL,53.75,0,Yes,No
+C101356,2022-10-30,25,Month-to-month,None,23.1,0,No,Yes
+C101357,2023-05-26,10,Month-to-month,Fiber,78.63,4,No,Yes
+C101358,2021-04-28,8,Two year,DSL,44.47,2,Yes,No
+C101359,2023-02-28,26,Month-to-month,DSL,46.71,0,Yes,No
+C101360,2023-08-07,6,Two year,Fiber,75.75,2,Yes,No
+C101361,2023-09-29,5,Month-to-month,DSL,64.09,2,Yes,Yes
+C101362,2023-12-13,25,Month-to-month,DSL,54.73,4,No,Yes
+C101363,2023-05-27,15,Two year,None,21.12,2,No,No
+C101364,2023-09-09,40,One year,DSL,64.81,2,No,No
+C101365,2021-05-07,2,One year,Fiber,92.41,0,Yes,Yes
+C101366,2024-01-23,22,Month-to-month,DSL,65.04,1,Yes,Yes
+C101367,2022-05-29,33,Month-to-month,DSL,48.18,2,No,No
+C101368,2023-02-06,69,Month-to-month,Fiber,76.04,5,No,No
+C101369,2023-02-05,46,Month-to-month,Fiber,94.51,3,Yes,No
+C101370,2024-09-28,63,Month-to-month,Fiber,81.93,1,No,No
+C101371,2022-04-01,25,Month-to-month,Fiber,77.86,3,Yes,Yes
+C101372,2022-06-23,32,Month-to-month,DSL,60.75,2,Yes,Yes
+C101373,2023-12-01,30,Month-to-month,Fiber,88.06,1,No,No
+C101374,2023-06-08,64,Month-to-month,DSL,50.43,4,No,No
+C101375,2022-03-22,69,Month-to-month,Fiber,81.76,2,No,No
+C101376,2022-04-28,69,Two year,DSL,62.41,3,Yes,No
+C101377,2024-03-06,54,One year,Fiber,70.72,0,Yes,No
+C101378,2024-03-16,36,Month-to-month,None,25.1,3,No,No
+C101379,2021-07-25,39,One year,Fiber,71.08,1,No,No
+C101380,2022-07-14,70,Two year,DSL,47.13,1,Yes,No
+C101381,2023-12-14,21,Month-to-month,Fiber,75.5,3,Yes,Yes
+C101382,2021-06-16,25,Month-to-month,Fiber,83.82,2,Yes,Yes
+C101383,2021-09-14,64,Month-to-month,DSL,52.42,2,No,No
+C101384,2021-08-10,28,Month-to-month,None,19.81,1,No,No
+C101385,2023-01-10,17,One year,None,25.41,1,Yes,No
+C101386,2022-09-24,40,Two year,Fiber,70.82,1,Yes,Yes
+C101387,2022-03-25,24,Month-to-month,Fiber,83.43,1,Yes,No
+C101388,2021-07-10,64,One year,DSL,64.05,0,Yes,No
+C101389,2023-06-12,65,Month-to-month,DSL,54.37,3,Yes,No
+C101390,2024-02-05,22,One year,Fiber,78.38,1,Yes,No
+C101391,2021-10-25,38,One year,DSL,57.99,0,No,No
+C101392,2023-07-23,70,Month-to-month,DSL,38.77,2,Yes,No
+C101393,2024-01-19,53,Month-to-month,DSL,59.29,3,No,No
+C101394,2023-02-19,16,One year,Fiber,104.82,1,Yes,No
+C101395,2023-03-15,42,Two year,Fiber,79.02,0,Yes,No
+C101396,2021-08-22,45,Month-to-month,Fiber,79.05,2,Yes,No
+C101397,2024-09-02,47,Month-to-month,DSL,60.95,2,No,Yes
+C101398,2024-09-01,2,Month-to-month,Fiber,93.16,3,Yes,Yes
+C101399,2023-09-24,22,One year,DSL,62.8,1,Yes,Yes
+C101400,2024-06-17,61,One year,DSL,37.76,2,Yes,No
+C101401,2023-05-01,18,One year,DSL,59.51,2,Yes,Yes
+C101402,2023-07-15,22,One year,Fiber,100.58,1,Yes,No
+C101403,2024-03-06,23,Two year,Fiber,84.98,2,Yes,No
+C101404,2021-02-23,13,Two year,DSL,45.76,2,Yes,No
+C101405,2021-11-04,12,Month-to-month,DSL,57.25,3,Yes,Yes
+C101406,2021-10-12,25,One year,None,14.75,0,No,No
+C101407,2023-06-05,63,Month-to-month,Fiber,89.86,2,Yes,No
+C101408,2021-12-06,1,Month-to-month,None,17.35,0,No,Yes
+C101409,2022-07-01,21,Two year,Fiber,80.59,2,No,Yes
+C101410,2022-11-23,5,One year,Fiber,73.14,0,Yes,No
+C101411,2023-11-08,40,Two year,Fiber,75.63,1,No,No
+C101412,2022-12-26,18,Month-to-month,DSL,66.89,3,Yes,No
+C101413,2021-02-04,57,Month-to-month,Fiber,80.83,2,No,Yes
+C101414,2023-08-20,42,Month-to-month,Fiber,75.53,5,No,No
+C101415,2022-08-22,56,Month-to-month,DSL,45.84,2,No,No
+C101416,2021-06-08,46,Month-to-month,DSL,40.03,1,Yes,No
+C101417,2023-07-02,32,Month-to-month,Fiber,69.99,4,No,Yes
+C101418,2022-01-14,62,Month-to-month,Fiber,80.9,1,No,No
+C101419,2022-10-07,34,Two year,DSL,62.84,0,No,No
+C101420,2024-09-16,68,Month-to-month,Fiber,75.52,1,Yes,No
+C101421,2021-11-30,71,Month-to-month,Fiber,92.56,2,No,No
+C101422,2024-05-24,42,One year,DSL,49.26,0,No,No
+C101423,2022-10-13,48,Month-to-month,Fiber,78.1,1,Yes,No
+C101424,2024-07-29,19,Two year,DSL,46.36,3,No,No
+C101425,2024-04-04,58,One year,Fiber,87.93,4,No,No
+C101426,2024-03-11,48,Month-to-month,Fiber,96.78,2,No,No
+C101427,2021-10-17,65,One year,Fiber,65.91,1,Yes,No
+C101428,2024-01-13,19,One year,Fiber,77.23,1,Yes,No
+C101429,2022-05-30,56,One year,Fiber,90.12,0,No,No
+C101430,2024-06-28,34,Two year,Fiber,68.42,0,Yes,No
+C101431,2024-10-18,14,One year,None,29.53,3,No,No
+C101432,2023-05-07,13,One year,None,34.77,0,No,Yes
+C101433,2024-07-01,40,Month-to-month,Fiber,80.63,4,Yes,Yes
+C101434,2023-01-17,23,One year,DSL,59.4,2,No,Yes
+C101435,2021-02-17,8,Two year,DSL,69.09,3,Yes,No
+C101436,2024-05-08,31,One year,None,40.59,4,No,No
+C101437,2023-01-13,47,One year,Fiber,79.5,1,No,No
+C101438,2021-03-03,23,Month-to-month,Fiber,75.74,3,Yes,No
+C101439,2021-04-02,68,One year,Fiber,72.64,4,Yes,No
+C101440,2023-10-10,56,Two year,Fiber,87.82,1,Yes,No
+C101441,2024-07-17,37,Month-to-month,Fiber,69.03,3,Yes,No
+C101442,2023-09-04,67,Month-to-month,None,22.98,1,No,No
+C101443,2022-09-11,31,Month-to-month,None,25.82,5,Yes,Yes
+C101444,2022-03-06,10,Month-to-month,Fiber,75.98,2,Yes,Yes
+C101445,2022-08-09,3,One year,DSL,57.24,1,Yes,No
+C101446,2022-03-28,67,Month-to-month,Fiber,100.52,2,No,No
+C101447,2022-01-18,69,Month-to-month,DSL,54.03,1,No,No
+C101448,2021-06-29,53,One year,DSL,,0,Yes,No
+C101449,2023-03-08,8,One year,Fiber,88.12,1,Yes,No
+C101450,2021-11-02,21,One year,None,26.92,0,Yes,No
+C101451,2021-07-22,3,One year,None,36.51,1,Yes,No
+C101452,2022-01-22,4,One year,DSL,56.32,3,Yes,Yes
+C101453,2024-01-24,18,One year,DSL,53.01,0,No,No
+C101454,2023-03-14,41,One year,DSL,40.73,2,Yes,No
+C101455,2022-11-19,5,Month-to-month,Fiber,67.04,4,Yes,Yes
+C101456,2023-04-09,70,One year,Fiber,65.31,3,No,No
+C101457,2023-03-05,33,Month-to-month,DSL,58.03,4,No,Yes
+C101458,2022-11-28,19,Month-to-month,Fiber,69.1,4,Yes,Yes
+C101459,2024-03-23,37,Month-to-month,None,35.04,2,Yes,No
+C101460,2023-10-20,57,Two year,Fiber,80.24,1,No,No
+C101461,2021-09-17,23,One year,Fiber,78.05,3,Yes,No
+C101462,2024-02-19,4,Month-to-month,Fiber,73.25,1,No,No
+C101463,2021-09-03,4,One year,None,,3,No,No
+C101464,2021-04-20,61,Month-to-month,Fiber,73.56,4,No,No
+C101465,2022-08-13,8,One year,Fiber,72.12,1,Yes,No
+C101466,2022-07-04,46,Two year,Fiber,89.51,3,Yes,No
+C101467,2024-01-06,28,One year,DSL,57.84,1,No,No
+C101468,2023-09-01,56,One year,None,23.12,3,Yes,No
+C101469,2021-03-23,5,Month-to-month,Fiber,85.13,1,Yes,Yes
+C101470,2022-11-30,64,Month-to-month,None,25.07,1,Yes,No
+C101471,2024-01-19,50,Two year,Fiber,83.06,1,Yes,No
+C101472,2023-10-24,32,One year,DSL,48.47,0,No,No
+C101473,2022-12-03,15,Month-to-month,Fiber,96.56,2,No,Yes
+C101474,2023-05-13,70,Month-to-month,DSL,50.36,1,No,No
+C101475,2023-02-26,22,Month-to-month,DSL,67.45,2,Yes,No
+C101476,2021-11-20,35,Month-to-month,DSL,53.49,1,No,No
+C101477,2023-03-02,28,Month-to-month,Fiber,86.46,3,No,Yes
+C101478,2023-08-04,17,Month-to-month,None,30.87,2,Yes,Yes
+C101479,2021-03-20,30,Two year,None,34.17,1,No,No
+C101480,2023-09-01,11,Month-to-month,DSL,48.28,2,Yes,Yes
+C101481,2021-12-16,1,Month-to-month,DSL,63.61,2,Yes,No
+C101482,2021-01-11,21,Month-to-month,DSL,69.77,2,No,Yes
+C101483,2023-11-24,8,Month-to-month,Fiber,77.93,4,Yes,Yes
+C101484,2022-06-30,30,Two year,None,25.28,2,Yes,No
+C101485,2022-08-01,62,Month-to-month,Fiber,75.81,2,No,No
+C101486,2023-05-25,12,One year,DSL,52.23,0,Yes,No
+C101487,2023-02-24,1,Two year,Fiber,93.69,1,Yes,No
+C101488,2023-05-19,8,Month-to-month,Fiber,71.97,1,Yes,Yes
+C101489,2024-08-15,37,One year,DSL,47.46,2,No,No
+C101490,2023-07-01,20,Two year,DSL,67.89,2,No,No
+C101491,2021-03-06,35,Month-to-month,None,30.0,2,Yes,No
+C101492,2021-11-08,3,Month-to-month,None,41.96,2,No,Yes
+C101493,2022-09-22,24,Two year,Fiber,76.4,1,Yes,No
+C101494,2022-10-24,30,Two year,Fiber,81.01,1,Yes,No
+C101495,2022-05-21,31,Month-to-month,Fiber,74.71,1,Yes,No
+C101496,2021-09-16,40,One year,DSL,56.15,0,Yes,No
+C101497,2021-05-30,56,Month-to-month,DSL,40.81,4,Yes,Yes
+C101498,2021-07-22,34,Two year,None,30.48,0,No,No
+C101499,2024-08-24,60,Month-to-month,DSL,57.59,2,No,No
+C101500,2022-07-08,38,Month-to-month,Fiber,79.54,1,No,Yes
+C101501,2024-09-08,19,One year,DSL,51.88,1,No,No
+C101502,2022-04-14,17,Two year,DSL,47.84,0,Yes,No
+C101503,2022-03-13,23,Two year,DSL,60.82,0,Yes,No
+C101504,2022-11-17,43,Month-to-month,Fiber,,6,Yes,No
+C101505,2024-08-18,18,Month-to-month,Fiber,84.1,1,Yes,No
+C101506,2023-02-28,65,Two year,Fiber,96.6,1,No,No
+C101507,2021-02-19,35,Two year,Fiber,91.88,0,Yes,No
+C101508,2022-01-16,62,Month-to-month,DSL,42.96,1,Yes,No
+C101509,2024-10-05,49,One year,Fiber,75.71,0,Yes,No
+C101510,2021-08-05,24,Month-to-month,DSL,58.37,0,No,No
+C101511,2024-03-16,17,Month-to-month,DSL,54.44,1,Yes,Yes
+C101512,2024-07-24,53,Month-to-month,None,13.8,1,No,No
+C101513,2021-10-28,24,Month-to-month,Fiber,83.08,2,Yes,No
+C101514,2023-02-22,18,Month-to-month,Fiber,79.92,3,Yes,Yes
+C101515,2023-04-20,67,Two year,Fiber,95.31,0,Yes,No
+C101516,2024-01-17,35,Month-to-month,Fiber,77.97,4,No,Yes
+C101517,2024-01-23,4,Month-to-month,Fiber,89.34,0,No,No
+C101518,2021-03-26,36,Month-to-month,DSL,44.86,3,Yes,No
+C101519,2022-03-24,33,Month-to-month,Fiber,71.78,5,Yes,Yes
+C101520,2024-08-09,62,Month-to-month,Fiber,85.77,3,Yes,No
+C101521,2022-05-11,51,One year,Fiber,88.67,0,Yes,No
+C101522,2021-12-11,14,Month-to-month,DSL,47.34,2,Yes,No
+C101523,2023-05-31,11,One year,None,25.19,2,Yes,No
+C101524,2021-10-01,43,Two year,DSL,43.95,0,No,No
+C101525,2021-07-25,4,Month-to-month,DSL,53.55,2,No,Yes
+C101526,2024-01-23,23,Two year,DSL,61.7,2,No,No
+C101527,2021-06-15,10,Two year,DSL,51.52,1,No,No
+C101528,2024-06-01,2,Two year,Fiber,78.01,0,No,No
+C101529,2021-12-16,66,One year,DSL,45.96,0,No,No
+C101530,2021-05-30,7,One year,DSL,49.81,0,Yes,No
+C101531,2023-11-04,1,One year,Fiber,94.06,1,Yes,No
+C101532,2021-09-05,67,One year,DSL,55.58,1,Yes,No
+C101533,2022-05-29,14,Month-to-month,DSL,46.98,1,No,No
+C101534,2022-05-07,58,Two year,DSL,52.48,1,Yes,No
+C101535,2022-12-12,3,One year,Fiber,67.22,1,Yes,No
+C101536,2022-10-25,11,One year,DSL,46.89,2,Yes,No
+C101537,2021-10-01,8,Month-to-month,None,35.88,0,No,No
+C101538,2021-11-25,51,Month-to-month,Fiber,78.86,1,Yes,No
+C101539,2021-09-29,45,Month-to-month,Fiber,95.13,4,No,No
+C101540,2021-03-19,34,Month-to-month,Fiber,79.24,1,Yes,Yes
+C101541,2023-06-30,18,Month-to-month,Fiber,79.71,1,No,No
+C101542,2022-10-22,7,Month-to-month,None,30.13,1,Yes,No
+C101543,2021-06-01,41,Month-to-month,DSL,33.62,3,No,No
+C101544,2022-04-09,17,Month-to-month,Fiber,81.64,1,Yes,Yes
+C101545,2023-07-24,42,Month-to-month,Fiber,79.61,5,Yes,No
+C101546,2022-02-04,49,Two year,None,36.89,0,No,No
+C101547,2022-07-15,61,Month-to-month,Fiber,87.72,1,No,Yes
+C101548,2023-11-08,36,Month-to-month,DSL,45.93,4,No,No
+C101549,2023-07-29,1,Month-to-month,Fiber,89.94,2,No,Yes
+C101550,2023-09-08,20,Month-to-month,Fiber,77.9,2,Yes,Yes
+C101551,2022-06-19,61,Month-to-month,DSL,47.76,1,Yes,No
+C101552,2022-11-09,38,One year,Fiber,81.58,0,Yes,No
+C101553,2024-03-30,44,Two year,DSL,53.38,0,No,No
+C101554,2024-05-06,33,Month-to-month,Fiber,92.31,2,No,No
+C101555,2021-03-19,12,One year,DSL,57.72,2,No,No
+C101556,2024-03-19,64,Month-to-month,DSL,56.65,1,No,No
+C101557,2024-06-04,55,Month-to-month,DSL,62.21,1,No,No
+C101558,2024-08-12,71,Month-to-month,Fiber,88.74,1,Yes,No
+C101559,2022-01-12,61,Month-to-month,DSL,61.27,1,Yes,No
+C101560,2022-12-03,21,One year,None,36.36,0,Yes,No
+C101561,2021-03-01,19,One year,Fiber,84.87,1,No,No
+C101562,2021-06-03,18,One year,Fiber,81.34,0,Yes,Yes
+C101563,2023-02-27,66,Month-to-month,None,34.91,1,No,No
+C101564,2021-10-16,40,One year,Fiber,79.27,0,No,No
+C101565,2021-11-11,33,Month-to-month,DSL,55.27,2,Yes,No
+C101566,2022-02-20,69,Month-to-month,DSL,68.77,2,No,No
+C101567,2022-10-05,43,Month-to-month,Fiber,92.98,4,Yes,No
+C101568,2021-08-03,65,One year,DSL,54.93,0,No,No
+C101569,2024-01-29,70,Two year,DSL,51.37,1,Yes,No
+C101570,2023-07-25,6,Month-to-month,Fiber,91.71,1,Yes,Yes
+C101571,2024-01-14,26,One year,None,31.4,2,Yes,No
+C101572,2024-07-20,53,One year,Fiber,82.52,3,Yes,No
+C101573,2023-04-21,58,Two year,Fiber,77.43,4,No,No
+C101574,2022-05-22,11,Month-to-month,None,,2,No,Yes
+C101575,2024-10-01,23,One year,Fiber,79.83,0,No,Yes
+C101576,2023-03-04,39,One year,None,19.69,1,Yes,No
+C101577,2022-10-12,57,Two year,Fiber,81.03,1,No,No
+C101578,2022-08-06,9,Month-to-month,DSL,57.12,0,Yes,No
+C101579,2021-02-25,43,Two year,Fiber,77.0,0,Yes,No
+C101580,2024-08-31,22,Month-to-month,DSL,62.23,1,No,No
+C101581,2024-02-22,16,Two year,DSL,65.31,1,No,No
+C101582,2023-09-07,37,Month-to-month,None,32.76,2,No,No
+C101583,2021-11-06,30,Month-to-month,None,22.79,2,No,No
+C101584,2024-07-23,46,Month-to-month,DSL,61.05,1,Yes,No
+C101585,2021-09-04,23,Month-to-month,DSL,55.62,5,Yes,No
+C101586,2021-12-05,59,Month-to-month,DSL,45.11,0,Yes,No
+C101587,2021-04-09,6,Month-to-month,None,30.38,0,Yes,No
+C101588,2022-02-08,62,Month-to-month,DSL,56.17,2,Yes,No
+C101589,2022-04-05,3,Month-to-month,None,45.75,2,Yes,Yes
+C101590,2024-01-18,53,One year,Fiber,91.66,0,Yes,No
+C101591,2022-04-02,25,Two year,DSL,60.69,0,Yes,No
+C101592,2024-08-31,28,One year,DSL,56.99,1,No,No
+C101593,2022-02-28,2,Month-to-month,Fiber,81.31,1,Yes,Yes
+C101594,2023-01-05,50,Month-to-month,Fiber,71.97,2,Yes,Yes
+C101595,2023-04-11,12,Two year,None,11.09,1,No,No
+C101596,2024-03-06,47,Month-to-month,Fiber,73.02,1,No,No
+C101597,2023-11-19,52,Month-to-month,Fiber,79.62,1,Yes,No
+C101598,2024-04-29,61,Two year,Fiber,63.16,1,Yes,No
+C101599,2024-08-05,51,Two year,Fiber,75.65,0,No,No
+C101600,2021-06-14,22,Month-to-month,DSL,53.02,3,No,Yes
+C101601,2021-05-12,53,One year,None,23.28,2,Yes,No
+C101602,2022-09-21,59,Month-to-month,None,19.71,3,Yes,No
+C101603,2021-07-30,23,One year,DSL,52.27,1,Yes,No
+C101604,2022-11-22,9,Month-to-month,DSL,68.79,1,Yes,No
+C101605,2023-04-06,64,Month-to-month,Fiber,85.3,0,Yes,No
+C101606,2022-01-22,11,One year,None,20.52,1,No,No
+C101607,2021-05-18,43,Month-to-month,Fiber,79.45,3,Yes,Yes
+C101608,2024-09-12,17,One year,Fiber,79.77,1,Yes,No
+C101609,2022-06-04,9,Month-to-month,None,18.86,1,No,No
+C101610,2024-03-20,56,Two year,None,18.85,0,Yes,No
+C101611,2023-05-25,11,Two year,Fiber,88.08,1,No,No
+C101612,2023-07-17,48,Month-to-month,DSL,51.64,1,Yes,No
+C101613,2023-12-29,50,One year,DSL,46.24,1,Yes,No
+C101614,2022-01-07,5,Month-to-month,Fiber,79.65,5,Yes,Yes
+C101615,2021-11-01,13,Month-to-month,Fiber,80.94,3,No,No
+C101616,2024-10-27,57,Month-to-month,Fiber,64.22,1,No,No
+C101617,2023-07-25,37,Two year,DSL,54.67,1,No,No
+C101618,2022-02-14,9,Two year,Fiber,86.94,1,Yes,No
+C101619,2023-06-24,71,Two year,DSL,58.61,0,No,No
+C101620,2022-07-06,19,Two year,Fiber,97.84,0,Yes,No
+C101621,2024-04-18,1,Two year,None,35.01,0,No,No
+C101622,2022-12-13,66,Month-to-month,DSL,66.59,6,Yes,No
+C101623,2022-03-16,2,Two year,None,47.4,2,No,No
+C101624,2023-08-25,40,One year,Fiber,86.07,1,Yes,No
+C101625,2023-11-17,71,Month-to-month,DSL,56.3,0,Yes,No
+C101626,2022-06-06,42,One year,None,32.79,2,No,No
+C101627,2023-11-19,42,Month-to-month,Fiber,75.53,0,Yes,No
+C101628,2021-11-24,28,Month-to-month,Fiber,80.86,2,Yes,Yes
+C101629,2021-12-01,10,Month-to-month,Fiber,74.82,4,No,Yes
+C101630,2024-03-03,41,Month-to-month,Fiber,83.18,3,Yes,No
+C101631,2023-05-20,64,Month-to-month,Fiber,74.78,1,Yes,No
+C101632,2021-02-19,7,Two year,Fiber,74.5,0,No,No
+C101633,2023-08-04,63,One year,Fiber,83.31,0,No,No
+C101634,2022-03-05,30,Month-to-month,DSL,53.9,0,Yes,No
+C101635,2022-01-20,39,Month-to-month,Fiber,64.58,3,Yes,Yes
+C101636,2022-08-17,12,Month-to-month,Fiber,68.36,3,Yes,Yes
+C101637,2022-09-25,45,Month-to-month,DSL,45.82,1,Yes,No
+C101638,2024-06-02,13,Two year,Fiber,72.94,0,No,No
+C101639,2022-09-03,20,Month-to-month,Fiber,83.32,0,No,No
+C101640,2022-02-20,52,One year,Fiber,81.75,1,Yes,No
+C101641,2023-12-19,4,One year,Fiber,88.52,1,Yes,No
+C101642,2023-01-30,32,One year,DSL,61.02,1,No,No
+C101643,2021-01-01,43,Two year,Fiber,88.58,2,Yes,No
+C101644,2023-06-05,10,Month-to-month,Fiber,84.87,3,No,No
+C101645,2022-12-03,21,Two year,None,26.68,0,Yes,No
+C101646,2023-03-16,25,One year,None,33.79,0,Yes,No
+C101647,2021-09-16,48,One year,Fiber,87.36,0,No,No
+C101648,2022-11-01,70,One year,Fiber,83.01,0,No,No
+C101649,2023-06-25,60,Two year,DSL,65.17,0,Yes,No
+C101650,2023-08-06,14,Two year,None,6.23,0,No,No
+C101651,2023-08-11,2,Month-to-month,None,22.68,5,Yes,Yes
+C101652,2024-10-28,4,Two year,Fiber,77.55,1,Yes,Yes
+C101653,2022-12-03,43,One year,Fiber,89.22,3,Yes,No
+C101654,2022-08-25,12,Month-to-month,Fiber,92.57,1,Yes,No
+C101655,2023-01-29,17,Two year,None,13.4,0,No,No
+C101656,2022-04-06,61,Month-to-month,None,36.29,0,Yes,No
+C101657,2022-03-18,63,One year,Fiber,70.63,0,Yes,No
+C101658,2023-08-25,60,Month-to-month,DSL,,2,Yes,Yes
+C101659,2022-03-15,19,Month-to-month,Fiber,78.13,3,No,Yes
+C101660,2023-11-15,44,Two year,DSL,52.45,1,No,No
+C101661,2023-11-10,44,Month-to-month,None,12.53,3,Yes,Yes
+C101662,2024-08-27,14,Month-to-month,DSL,60.2,0,Yes,Yes
+C101663,2021-07-04,40,Month-to-month,Fiber,85.44,2,No,Yes
+C101664,2022-05-24,38,Month-to-month,DSL,63.43,2,Yes,Yes
+C101665,2023-12-17,29,Two year,Fiber,76.53,0,No,No
+C101666,2022-08-24,54,Two year,None,,0,Yes,No
+C101667,2023-07-07,49,Month-to-month,Fiber,79.76,2,No,No
+C101668,2023-10-27,38,One year,None,38.5,1,Yes,No
+C101669,2024-05-23,52,Month-to-month,Fiber,57.33,0,Yes,No
+C101670,2021-11-13,55,One year,Fiber,72.34,1,Yes,No
+C101671,2021-12-31,41,Month-to-month,Fiber,80.04,2,Yes,No
+C101672,2022-10-22,20,Month-to-month,Fiber,71.32,4,Yes,Yes
+C101673,2022-12-10,54,Month-to-month,Fiber,77.93,0,No,No
+C101674,2024-06-21,51,One year,DSL,53.99,1,Yes,No
+C101675,2021-02-24,70,Month-to-month,Fiber,74.74,2,Yes,No
+C101676,2021-12-10,11,Month-to-month,Fiber,80.52,3,Yes,Yes
+C101677,2024-07-01,30,Two year,Fiber,85.03,1,Yes,No
+C101678,2023-05-11,66,One year,Fiber,78.11,0,Yes,No
+C101679,2023-08-04,37,Month-to-month,None,21.37,3,Yes,Yes
+C101680,2021-12-16,67,Two year,None,23.67,1,No,No
+C101681,2023-05-23,1,Two year,Fiber,79.94,2,No,No
+C101682,2022-06-02,3,Month-to-month,DSL,41.08,2,Yes,Yes
+C101683,2023-10-23,57,One year,DSL,58.69,3,No,No
+C101684,2021-05-07,26,Month-to-month,None,21.39,2,Yes,Yes
+C101685,2022-02-03,37,One year,Fiber,90.09,0,Yes,No
+C101686,2023-06-22,31,Month-to-month,Fiber,84.73,3,No,Yes
+C101687,2023-04-26,29,One year,DSL,64.36,3,No,No
+C101688,2024-03-22,67,Month-to-month,None,16.91,2,Yes,No
+C101689,2024-01-27,7,Month-to-month,DSL,52.03,1,Yes,Yes
+C101690,2021-01-21,55,Two year,DSL,45.06,2,Yes,No
+C101691,2021-05-07,64,Month-to-month,Fiber,74.36,2,Yes,No
+C101692,2022-05-12,47,Two year,DSL,65.02,3,No,No
+C101693,2024-09-04,29,Two year,None,36.9,0,Yes,No
+C101694,2022-10-31,12,Two year,Fiber,70.81,0,No,No
+C101695,2024-06-02,49,Month-to-month,DSL,51.33,1,No,No
+C101696,2021-03-24,34,Two year,Fiber,79.39,2,Yes,No
+C101697,2024-09-10,11,Month-to-month,DSL,59.68,1,No,Yes
+C101698,2021-03-27,26,Month-to-month,DSL,40.92,2,No,Yes
+C101699,2024-02-06,69,Two year,DSL,42.18,1,Yes,No
+C101700,2024-05-12,19,One year,None,28.92,0,Yes,No
+C101701,2022-02-17,13,Month-to-month,Fiber,64.41,2,No,No
+C101702,2022-02-26,49,Month-to-month,Fiber,76.43,2,No,No
+C101703,2023-03-26,15,Two year,Fiber,81.3,0,Yes,Yes
+C101704,2023-10-08,66,One year,Fiber,83.33,0,No,No
+C101705,2021-06-18,61,Month-to-month,Fiber,78.87,2,No,No
+C101706,2021-11-28,70,Two year,Fiber,77.07,1,No,No
+C101707,2023-11-22,65,Month-to-month,Fiber,86.76,1,Yes,No
+C101708,2024-02-05,18,Month-to-month,Fiber,82.28,1,Yes,Yes
+C101709,2021-08-04,16,One year,Fiber,74.82,1,No,No
+C101710,2024-05-30,25,Two year,DSL,55.3,1,Yes,No
+C101711,2024-04-28,34,Month-to-month,Fiber,83.07,2,Yes,Yes
+C101712,2024-04-30,63,Month-to-month,DSL,68.75,4,Yes,No
+C101713,2021-12-03,53,Month-to-month,None,,1,Yes,No
+C101714,2023-07-26,46,Two year,DSL,64.72,1,No,No
+C101715,2021-08-13,63,Month-to-month,Fiber,75.12,5,Yes,No
+C101716,2021-10-02,46,Month-to-month,Fiber,75.81,3,No,Yes
+C101717,2021-04-10,27,Two year,DSL,53.12,1,Yes,No
+C101718,2022-11-22,30,Month-to-month,DSL,53.85,3,No,Yes
+C101719,2023-09-23,37,One year,Fiber,71.94,1,Yes,No
+C101720,2021-10-06,7,Month-to-month,Fiber,90.13,2,Yes,Yes
+C101721,2021-09-18,53,Two year,DSL,62.07,1,No,No
+C101722,2022-01-23,47,Month-to-month,Fiber,77.55,3,No,Yes
+C101723,2021-10-04,52,Month-to-month,DSL,60.13,5,Yes,No
+C101724,2024-03-12,38,Month-to-month,Fiber,81.78,3,Yes,Yes
+C101725,2021-08-26,56,One year,Fiber,85.76,1,Yes,No
+C101726,2022-01-25,68,One year,None,14.25,0,No,No
+C101727,2022-03-05,41,Month-to-month,Fiber,78.83,3,Yes,No
+C101728,2021-10-11,32,Month-to-month,DSL,54.54,5,No,No
+C101729,2024-08-10,8,Two year,Fiber,84.99,0,Yes,No
+C101730,2021-10-21,56,Month-to-month,Fiber,74.97,2,No,No
+C101731,2022-11-13,65,Month-to-month,None,5.0,2,Yes,No
+C101732,2023-03-04,50,One year,Fiber,71.35,0,Yes,No
+C101733,2022-01-01,62,Month-to-month,Fiber,79.51,3,No,No
+C101734,2022-10-22,62,Month-to-month,None,25.51,4,Yes,No
+C101735,2021-08-27,57,Month-to-month,DSL,68.47,1,No,No
+C101736,2022-11-07,36,Month-to-month,DSL,59.66,2,Yes,No
+C101737,2021-01-27,8,Month-to-month,Fiber,80.65,3,Yes,Yes
+C101738,2022-09-07,1,One year,Fiber,79.74,0,No,No
+C101739,2022-05-26,15,One year,DSL,63.83,0,No,No
+C101740,2022-05-06,31,Month-to-month,Fiber,75.28,4,Yes,No
+C101741,2021-06-04,53,Two year,Fiber,78.88,1,Yes,No
+C101742,2024-10-30,33,Month-to-month,DSL,46.29,2,Yes,No
+C101743,2021-02-07,2,One year,Fiber,91.35,0,No,No
+C101744,2021-07-24,15,Month-to-month,Fiber,83.14,0,Yes,Yes
+C101745,2021-05-25,70,One year,Fiber,74.34,1,Yes,No
+C101746,2024-09-30,71,Month-to-month,Fiber,79.08,2,Yes,No
+C101747,2022-03-22,27,Month-to-month,DSL,59.08,2,No,No
+C101748,2022-08-27,58,Month-to-month,None,22.99,6,No,No
+C101749,2023-11-18,52,Month-to-month,Fiber,75.72,3,No,No
+C101750,2021-03-12,67,Month-to-month,Fiber,74.77,2,Yes,No
+C101751,2021-04-04,64,One year,DSL,57.71,0,Yes,No
+C101752,2021-09-13,45,Two year,Fiber,77.14,2,Yes,No
+C101753,2023-08-09,29,Month-to-month,DSL,51.37,5,No,Yes
+C101754,2024-10-01,45,Two year,None,14.31,0,Yes,No
+C101755,2023-05-19,23,One year,DSL,55.62,1,No,No
+C101756,2024-05-06,25,Two year,Fiber,78.55,1,Yes,Yes
+C101757,2024-05-19,44,One year,None,22.43,0,No,No
+C101758,2022-01-22,41,One year,Fiber,81.59,1,Yes,No
+C101759,2021-09-15,42,Month-to-month,None,30.98,2,Yes,No
+C101760,2021-08-13,28,One year,DSL,60.61,0,No,No
+C101761,2024-01-17,30,Two year,DSL,59.42,1,No,No
+C101762,2023-07-27,1,Month-to-month,None,23.07,2,Yes,No
+C101763,2024-04-25,43,Month-to-month,DSL,50.46,0,No,No
+C101764,2022-12-12,41,Month-to-month,Fiber,71.65,0,No,No
+C101765,2024-09-29,67,Two year,Fiber,75.25,0,Yes,No
+C101766,2024-06-05,36,Month-to-month,DSL,55.16,2,Yes,No
+C101767,2024-02-06,34,One year,DSL,48.71,1,No,No
+C101768,2024-01-30,5,Two year,Fiber,80.77,2,No,No
+C101769,2021-06-23,14,Two year,DSL,47.28,1,Yes,No
+C101770,2023-11-09,25,Month-to-month,DSL,41.71,2,Yes,No
+C101771,2024-08-18,27,One year,Fiber,86.56,2,No,No
+C101772,2022-02-14,26,Two year,Fiber,76.2,2,Yes,No
+C101773,2024-02-15,28,Month-to-month,Fiber,73.3,1,No,No
+C101774,2022-05-06,55,One year,Fiber,71.25,0,No,No
+C101775,2021-10-25,10,Month-to-month,Fiber,83.38,4,Yes,Yes
+C101776,2023-10-20,24,One year,Fiber,91.0,2,Yes,No
+C101777,2021-08-20,12,Month-to-month,Fiber,76.78,3,Yes,Yes
+C101778,2022-11-05,22,Month-to-month,Fiber,78.28,5,Yes,Yes
+C101779,2024-08-03,49,Month-to-month,DSL,63.57,0,No,No
+C101780,2021-08-08,4,Month-to-month,Fiber,65.52,3,No,No
+C101781,2021-08-06,25,Month-to-month,None,40.73,3,No,Yes
+C101782,2024-08-13,2,One year,None,44.55,0,Yes,Yes
+C101783,2023-12-24,68,Month-to-month,DSL,33.35,1,No,No
+C101784,2022-10-09,52,Month-to-month,None,24.22,1,Yes,No
+C101785,2022-07-22,18,One year,None,19.25,1,No,No
+C101786,2024-09-11,15,One year,Fiber,77.88,0,Yes,No
+C101787,2023-10-11,8,Month-to-month,DSL,51.65,4,Yes,No
+C101788,2024-06-25,34,Two year,Fiber,86.49,3,Yes,No
+C101789,2021-05-09,54,Month-to-month,DSL,54.1,3,Yes,No
+C101790,2023-01-13,42,Two year,DSL,47.71,0,No,No
+C101791,2023-10-13,63,Month-to-month,Fiber,78.62,0,Yes,No
+C101792,2021-02-20,25,One year,Fiber,84.12,0,Yes,No
+C101793,2022-12-18,20,Two year,None,15.53,0,No,No
+C101794,2021-03-19,34,Two year,Fiber,66.83,0,Yes,No
+C101795,2024-06-14,15,One year,Fiber,95.94,1,Yes,No
+C101796,2023-08-12,70,One year,Fiber,74.86,0,Yes,No
+C101797,2021-09-21,14,Month-to-month,DSL,53.9,2,Yes,No
+C101798,2023-01-01,34,One year,None,21.82,4,No,No
+C101799,2021-06-03,38,One year,DSL,59.38,0,Yes,No
+C101800,2024-01-31,5,Two year,Fiber,94.18,1,Yes,No
+C101801,2021-10-02,34,Month-to-month,Fiber,84.64,2,Yes,No
+C101802,2023-05-01,33,Month-to-month,Fiber,67.85,0,No,No
+C101803,2021-04-21,19,One year,DSL,43.93,2,No,No
+C101804,2021-08-10,10,Month-to-month,None,21.81,3,Yes,No
+C101805,2024-10-04,4,Month-to-month,DSL,52.85,0,No,No
+C101806,2022-06-25,1,Month-to-month,Fiber,66.22,5,Yes,Yes
+C101807,2021-06-21,35,One year,DSL,61.55,2,Yes,No
+C101808,2023-09-07,7,Month-to-month,Fiber,71.31,1,No,Yes
+C101809,2021-10-09,69,Month-to-month,DSL,66.95,1,No,No
+C101810,2023-04-06,18,Month-to-month,DSL,69.57,2,Yes,No
+C101811,2024-02-08,47,Two year,DSL,53.01,0,No,No
+C101812,2023-08-15,48,One year,DSL,58.51,0,No,No
+C101813,2021-12-12,36,Month-to-month,None,15.14,1,No,No
+C101814,2021-11-28,63,Month-to-month,Fiber,84.99,1,No,No
+C101815,2021-11-08,8,One year,Fiber,76.01,1,Yes,Yes
+C101816,2023-06-04,17,Month-to-month,Fiber,71.3,1,No,Yes
+C101817,2023-07-31,18,One year,DSL,52.69,2,Yes,No
+C101818,2022-12-31,10,Month-to-month,DSL,51.27,5,Yes,Yes
+C101819,2022-07-13,21,Two year,DSL,52.4,5,Yes,No
+C101820,2021-03-28,23,Month-to-month,DSL,62.6,4,No,Yes
+C101821,2024-03-15,55,One year,Fiber,73.72,0,Yes,No
+C101822,2023-07-14,22,Month-to-month,DSL,68.88,5,Yes,Yes
+C101823,2023-06-13,63,Two year,DSL,44.4,0,No,No
+C101824,2021-05-26,55,Two year,Fiber,92.92,2,Yes,No
+C101825,2022-02-08,65,One year,Fiber,71.87,2,Yes,No
+C101826,2022-03-02,8,Month-to-month,Fiber,79.99,3,Yes,No
+C101827,2023-04-18,70,Month-to-month,Fiber,76.08,1,No,No
+C101828,2024-01-08,44,Two year,DSL,52.25,1,Yes,No
+C101829,2024-04-28,70,One year,None,31.41,1,Yes,No
+C101830,2023-01-01,26,Month-to-month,DSL,67.0,3,Yes,Yes
+C101831,2022-05-26,68,Month-to-month,Fiber,89.52,4,No,No
+C101832,2022-07-26,42,Month-to-month,DSL,51.76,2,No,No
+C101833,2023-10-29,6,Two year,DSL,56.47,0,Yes,No
+C101834,2022-03-22,30,One year,Fiber,73.74,1,No,No
+C101835,2022-08-06,10,One year,None,17.07,0,No,No
+C101836,2024-01-06,67,One year,Fiber,70.83,0,No,No
+C101837,2023-01-31,22,Month-to-month,Fiber,76.5,2,Yes,Yes
+C101838,2022-10-17,16,Month-to-month,Fiber,82.0,2,Yes,Yes
+C101839,2023-10-25,40,Month-to-month,Fiber,64.71,2,No,No
+C101840,2022-02-09,31,One year,None,24.63,0,Yes,No
+C101841,2021-03-26,7,Month-to-month,Fiber,92.13,0,Yes,Yes
+C101842,2024-01-09,58,Month-to-month,Fiber,88.98,2,Yes,Yes
+C101843,2022-09-29,61,Month-to-month,Fiber,75.32,2,Yes,Yes
+C101844,2022-04-01,53,Month-to-month,Fiber,68.83,1,No,Yes
+C101845,2021-05-14,44,One year,Fiber,83.68,0,Yes,No
+C101846,2024-07-20,29,Month-to-month,Fiber,,0,No,Yes
+C101847,2023-10-13,39,Month-to-month,DSL,63.88,3,No,Yes
+C101848,2022-01-19,37,One year,Fiber,,0,Yes,No
+C101849,2023-05-01,12,Month-to-month,DSL,69.65,2,Yes,Yes
+C101850,2022-10-13,6,Month-to-month,Fiber,66.18,1,Yes,Yes
+C101851,2022-04-03,18,Month-to-month,DSL,62.35,3,Yes,Yes
+C101852,2022-03-13,33,Two year,None,24.2,0,No,No
+C101853,2021-04-17,12,Month-to-month,Fiber,77.35,0,No,No
+C101854,2024-09-26,8,One year,Fiber,69.04,1,No,Yes
+C101855,2024-07-20,61,Two year,None,29.77,0,No,No
+C101856,2024-05-03,27,One year,DSL,60.41,0,Yes,Yes
+C101857,2022-03-18,42,Month-to-month,DSL,69.28,4,No,No
+C101858,2024-10-27,38,One year,Fiber,88.06,1,Yes,No
+C101859,2022-01-21,53,Month-to-month,Fiber,75.25,1,Yes,Yes
+C101860,2024-02-29,53,Month-to-month,DSL,46.97,4,Yes,No
+C101861,2021-05-22,22,Month-to-month,None,14.05,2,Yes,No
+C101862,2022-03-11,61,Month-to-month,Fiber,91.79,4,No,No
+C101863,2023-03-20,27,Month-to-month,DSL,48.77,1,No,No
+C101864,2024-09-16,60,Month-to-month,DSL,66.84,2,Yes,No
+C101865,2022-01-07,29,Month-to-month,Fiber,84.2,3,Yes,Yes
+C101866,2022-08-29,8,Month-to-month,Fiber,82.64,2,Yes,Yes
+C101867,2024-03-25,54,One year,Fiber,77.55,2,No,No
+C101868,2022-10-24,3,Two year,Fiber,85.29,0,Yes,No
+C101869,2023-08-14,55,Month-to-month,DSL,54.88,3,Yes,No
+C101870,2022-08-09,4,One year,Fiber,77.05,1,Yes,No
+C101871,2021-01-06,15,Month-to-month,Fiber,85.57,1,No,No
+C101872,2022-02-01,43,Month-to-month,DSL,53.85,3,No,No
+C101873,2023-03-03,67,Month-to-month,DSL,48.61,3,Yes,No
+C101874,2021-01-28,30,Month-to-month,DSL,59.8,4,Yes,No
+C101875,2021-11-21,9,Month-to-month,DSL,,2,Yes,No
+C101876,2024-08-27,17,Month-to-month,Fiber,83.91,2,No,No
+C101877,2021-01-22,64,Month-to-month,DSL,51.37,1,Yes,No
+C101878,2021-12-13,52,Month-to-month,Fiber,70.33,4,No,No
+C101879,2023-05-18,8,Month-to-month,Fiber,93.88,3,No,Yes
+C101880,2023-02-28,28,Month-to-month,Fiber,92.37,4,Yes,Yes
+C101881,2021-10-14,19,Month-to-month,DSL,62.07,0,Yes,No
+C101882,2021-03-25,13,Month-to-month,DSL,51.9,2,Yes,Yes
+C101883,2024-06-13,61,Month-to-month,Fiber,77.6,2,Yes,No
+C101884,2023-02-11,44,Month-to-month,None,36.06,2,No,Yes
+C101885,2023-03-14,13,Month-to-month,None,22.17,2,No,No
+C101886,2021-03-22,47,Month-to-month,Fiber,74.94,2,Yes,No
+C101887,2021-10-20,30,Two year,DSL,69.98,2,No,No
+C101888,2021-04-13,5,Month-to-month,Fiber,79.62,0,Yes,Yes
+C101889,2024-10-02,32,Month-to-month,None,39.15,1,Yes,No
+C101890,2023-12-14,14,Month-to-month,Fiber,68.81,3,No,Yes
+C101891,2023-02-05,18,Two year,Fiber,84.15,1,Yes,No
+C101892,2023-08-12,63,One year,Fiber,96.57,1,Yes,No
+C101893,2021-08-20,51,One year,Fiber,80.24,0,No,No
+C101894,2024-10-15,10,Two year,DSL,52.89,0,Yes,No
+C101895,2022-12-26,61,Month-to-month,DSL,45.66,2,No,No
+C101896,2022-12-25,41,Two year,Fiber,88.66,3,Yes,No
+C101897,2024-09-05,63,Month-to-month,DSL,48.84,1,Yes,No
+C101898,2021-05-15,54,One year,None,24.24,2,No,No
+C101899,2022-08-17,25,Month-to-month,DSL,45.12,4,Yes,Yes
+C101900,2021-05-04,38,Month-to-month,DSL,67.46,5,Yes,Yes
+C101901,2022-08-19,38,Two year,Fiber,89.24,0,Yes,No
+C101902,2022-01-10,52,Month-to-month,Fiber,,1,Yes,No
+C101903,2022-10-08,18,Two year,None,15.77,1,Yes,No
+C101904,2023-09-10,24,Month-to-month,DSL,67.29,1,Yes,No
+C101905,2022-01-28,18,One year,DSL,52.07,0,Yes,No
+C101906,2021-03-13,22,Two year,None,16.16,3,Yes,No
+C101907,2021-08-15,12,Month-to-month,Fiber,65.9,0,No,No
+C101908,2023-09-30,3,Two year,DSL,49.83,2,No,No
+C101909,2023-03-22,67,One year,Fiber,68.36,1,Yes,No
+C101910,2024-10-02,6,One year,Fiber,75.02,1,No,No
+C101911,2024-06-05,64,Month-to-month,DSL,60.96,1,No,No
+C101912,2021-08-14,1,Month-to-month,Fiber,77.0,0,No,Yes
+C101913,2023-10-28,56,One year,None,27.85,2,No,No
+C101914,2021-05-07,24,Month-to-month,Fiber,74.21,3,Yes,Yes
+C101915,2021-05-15,37,Month-to-month,None,25.52,3,Yes,No
+C101916,2024-01-16,21,Month-to-month,DSL,70.37,3,No,Yes
+C101917,2022-07-16,35,Two year,DSL,52.21,3,Yes,No
+C101918,2024-10-28,33,Month-to-month,None,28.08,1,No,Yes
+C101919,2021-01-08,38,One year,Fiber,67.48,0,No,No
+C101920,2022-12-05,28,Two year,Fiber,92.16,0,Yes,No
+C101921,2022-03-08,39,Month-to-month,Fiber,76.18,1,Yes,No
+C101922,2024-10-11,59,Month-to-month,Fiber,88.4,1,No,No
+C101923,2023-07-27,31,One year,None,24.01,1,Yes,No
+C101924,2023-12-17,26,Month-to-month,DSL,,1,No,No
+C101925,2022-02-11,10,One year,Fiber,85.37,0,No,No
+C101926,2024-06-06,26,One year,Fiber,76.38,2,Yes,No
+C101927,2024-03-22,9,One year,DSL,63.74,3,Yes,No
+C101928,2024-01-03,13,Month-to-month,DSL,48.93,2,Yes,No
+C101929,2022-10-31,68,One year,Fiber,86.22,0,No,No
+C101930,2024-07-14,7,One year,DSL,51.88,0,Yes,Yes
+C101931,2023-07-26,35,Month-to-month,DSL,57.8,1,Yes,No
+C101932,2021-04-02,60,One year,DSL,51.3,2,Yes,No
+C101933,2024-05-22,68,Two year,Fiber,80.4,0,Yes,No
+C101934,2021-01-30,11,One year,DSL,46.4,1,Yes,No
+C101935,2023-08-14,12,Month-to-month,Fiber,81.98,6,Yes,Yes
+C101936,2021-12-16,27,Month-to-month,Fiber,80.35,1,No,Yes
+C101937,2024-06-10,40,Month-to-month,DSL,50.68,5,Yes,Yes
+C101938,2023-10-19,69,Month-to-month,DSL,54.56,0,No,No
+C101939,2024-02-06,15,Month-to-month,Fiber,81.07,5,No,Yes
+C101940,2023-09-07,12,Two year,None,20.07,1,No,No
+C101941,2023-03-05,18,Month-to-month,Fiber,78.97,4,No,Yes
+C101942,2024-04-24,63,Two year,DSL,46.96,2,Yes,No
+C101943,2022-02-21,3,Month-to-month,None,43.77,0,Yes,No
+C101944,2023-01-10,27,Month-to-month,DSL,63.47,1,Yes,Yes
+C101945,2022-02-22,9,Month-to-month,None,27.18,0,Yes,No
+C101946,2021-06-09,12,Month-to-month,DSL,64.38,0,Yes,Yes
+C101947,2024-05-10,66,One year,DSL,39.17,2,Yes,No
+C101948,2022-11-27,1,Two year,DSL,34.54,0,Yes,No
+C101949,2021-03-17,23,Two year,DSL,51.81,1,No,Yes
+C101950,2024-03-01,65,Month-to-month,Fiber,68.97,2,Yes,No
+C101951,2024-08-11,44,One year,DSL,53.11,1,Yes,No
+C101952,2023-07-16,6,Month-to-month,Fiber,81.65,1,Yes,No
+C101953,2022-04-03,34,Two year,None,32.36,0,Yes,Yes
+C101954,2024-04-18,69,Month-to-month,Fiber,70.89,2,Yes,No
+C101955,2023-11-01,29,Month-to-month,Fiber,83.2,1,Yes,No
+C101956,2022-02-03,38,Month-to-month,None,25.12,4,Yes,Yes
+C101957,2022-04-08,38,Month-to-month,Fiber,82.78,1,No,No
+C101958,2024-10-14,47,Month-to-month,Fiber,75.84,4,No,No
+C101959,2024-08-27,14,Two year,DSL,66.07,3,Yes,Yes
+C101960,2023-08-06,60,One year,Fiber,79.17,2,Yes,No
+C101961,2021-02-21,71,Two year,Fiber,94.19,2,No,No
+C101962,2021-11-18,11,Month-to-month,DSL,48.68,1,No,Yes
+C101963,2022-05-10,59,One year,Fiber,85.94,0,No,No
+C101964,2023-01-21,59,Month-to-month,Fiber,79.52,1,Yes,Yes
+C101965,2024-04-29,53,Month-to-month,Fiber,77.38,4,Yes,No
+C101966,2024-04-02,27,Month-to-month,Fiber,85.06,3,Yes,Yes
+C101967,2022-01-19,34,Month-to-month,Fiber,77.61,2,No,Yes
+C101968,2021-06-02,60,One year,Fiber,58.7,1,Yes,No
+C101969,2022-01-21,11,Month-to-month,DSL,30.5,3,No,No
+C101970,2021-11-26,59,Month-to-month,DSL,65.18,3,Yes,No
+C101971,2024-06-12,66,One year,Fiber,89.84,0,No,No
+C101972,2021-01-20,49,Month-to-month,Fiber,95.1,1,Yes,No
+C101973,2024-03-08,25,Two year,None,24.86,1,Yes,No
+C101974,2023-07-09,40,Month-to-month,DSL,44.66,2,Yes,No
+C101975,2021-05-29,4,Two year,Fiber,76.64,2,No,No
+C101976,2023-08-18,67,One year,DSL,55.09,0,Yes,No
+C101977,2023-03-24,25,One year,Fiber,71.94,1,Yes,Yes
+C101978,2021-01-06,5,One year,None,38.19,2,No,No
+C101979,2021-11-09,57,Two year,None,42.92,2,No,No
+C101980,2022-05-03,47,One year,None,28.83,2,No,No
+C101981,2021-10-29,45,Month-to-month,Fiber,79.91,1,No,No
+C101982,2023-03-22,4,Month-to-month,Fiber,69.64,3,Yes,Yes
+C101983,2023-05-12,54,One year,Fiber,92.37,1,No,No
+C101984,2021-08-26,46,Month-to-month,Fiber,80.61,1,Yes,No
+C101985,2021-06-23,57,Month-to-month,Fiber,77.69,4,No,No
+C101986,2023-07-07,59,Month-to-month,DSL,58.85,1,No,Yes
+C101987,2022-10-20,16,Month-to-month,Fiber,75.31,4,Yes,Yes
+C101988,2022-01-07,15,Month-to-month,None,26.18,3,Yes,No
+C101989,2021-12-25,66,One year,Fiber,68.46,0,No,No
+C101990,2021-02-24,38,One year,Fiber,88.7,0,No,No
+C101991,2024-04-10,32,Two year,None,24.16,0,No,No
+C101992,2024-03-24,21,Month-to-month,DSL,64.27,1,No,Yes
+C101993,2023-02-16,46,Month-to-month,Fiber,,4,Yes,No
+C101994,2022-05-05,54,One year,DSL,53.91,1,Yes,No
+C101995,2021-10-29,1,Month-to-month,Fiber,70.3,2,Yes,Yes
+C101996,2022-03-07,40,One year,Fiber,86.08,2,Yes,No
+C101997,2024-07-21,71,Month-to-month,DSL,47.99,3,Yes,No
+C101998,2021-05-05,20,Two year,Fiber,76.11,0,No,No
+C101999,2024-02-27,20,Month-to-month,DSL,55.01,1,Yes,No

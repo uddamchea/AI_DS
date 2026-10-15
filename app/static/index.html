@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Data Scientist</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='8' width='3' height='6' fill='%232a78d6'/%3E%3Crect x='6.5' y='4' width='3' height='10' fill='%23eb6834'/%3E%3Crect x='11' y='6' width='3' height='8' fill='%231baf7a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="rail" id="rail" aria-label="Your data">
+      <div class="rail-head">
+        <h1>AI Data Scientist</h1>
+        <p>Chat with your data</p>
+      </div>
+      <div class="datasets" id="datasets"></div>
+      <div class="rail-actions">
+        <button type="button" id="add-file" class="btn btn-quiet btn-block">Add a data file</button>
+        <input type="file" id="file-input" class="visually-hidden" multiple tabindex="-1"
+               accept=".csv,.tsv,.txt,.xlsx,.xls,.json,.parquet" aria-label="Choose data files">
+      </div>
+      <div class="rail-foot">
+        <p class="mode" id="mode"></p>
+        <div class="rail-links">
+          <button type="button" class="link" id="clear-chat">Clear conversation</button>
+          <button type="button" class="link" id="new-session">New session</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="stage">
+      <div class="stage-bar">
+        <button type="button" class="btn btn-quiet" id="toggle-rail" aria-controls="rail" aria-expanded="false">Your data</button>
+      </div>
+      <div class="scroller" id="scroller">
+        <div class="thread" id="thread" aria-live="polite"></div>
+      </div>
+      <div class="notice" id="notice" role="alert" hidden></div>
+      <form class="composer" id="composer">
+        <div class="composer-inner">
+          <textarea id="input" rows="1" placeholder="Ask a question about your data" aria-label="Your question"></textarea>
+          <button type="submit" id="send" class="btn btn-primary">Send</button>
+        </div>
+        <p class="hint">Enter sends. Shift+Enter adds a line. You can also drop files anywhere on this page.</p>
+      </form>
+    </main>
+  </div>
+  <div class="dropveil" id="dropveil" hidden>Drop your file to load it</div>
+  <script src="/static/md.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

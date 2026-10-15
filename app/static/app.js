@@ -1,0 +1,428 @@
+/* AI Data Scientist front-end: no build step, no dependencies. */
+(() => {
+  "use strict";
+  const { markdown, highlight } = window.DSText;
+
+  const $ = (sel) => document.querySelector(sel);
+  const thread = $("#thread");
+  const scroller = $("#scroller");
+  const input = $("#input");
+  const sendBtn = $("#send");
+  const fileInput = $("#file-input");
+  const addFileBtn = $("#add-file");
+  const rail = $("#rail");
+  const nf = new Intl.NumberFormat(undefined, { maximumFractionDigits: 4 });
+
+  const state = { sid: null, datasets: [], samples: [], health: null, busy: false, stick: true };
+
+  /* ---------- tiny DOM helper ---------- */
+  function el(tag, props = {}, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (v == null || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "html") n.innerHTML = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of kids.flat()) if (kid != null && kid !== false) n.append(kid);
+    return n;
+  }
+
+  /* ---------- API ---------- */
+  async function api(path, opts) {
+    const res = await fetch(path, opts);
+    let data = null;
+    try { data = await res.json(); } catch (_) { /* non-JSON body */ }
+    if (!res.ok) throw new Error((data && data.detail) || `${res.status} ${res.statusText}`);
+    return data;
+  }
+
+  let noticeTimer = null;
+  function showNotice(message) {
+    const box = $("#notice");
+    box.textContent = message;
+    box.hidden = false;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => { box.hidden = true; }, 9000);
+  }
+
+  /* ---------- scrolling ---------- */
+  function nearBottom() {
+    return scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 180;
+  }
+  function toBottom() {
+    scroller.scrollTo({ top: scroller.scrollHeight, behavior: "instant" });
+  }
+
+  /* ---------- node builders ---------- */
+  const proseNode = (text) => el("div", { class: "prose", html: markdown(text) });
+  const askNode = (text) => el("div", { class: "ask" }, text);
+  const sysNode = (text) => el("p", { class: "sysline" }, text.replace(" x ", " × "));
+  const errorNode = (text) => el("div", { class: "error-line", role: "alert" }, text);
+
+  function statusNode(text) {
+    return el("div", { class: "status" }, el("span", { class: "dot", "aria-hidden": "true" }),
+      el("span", { class: "status-text" }, text));
+  }
+
+  function stepNode(ev) {
+    const secs = ev.duration != null ? ` · ${Number(ev.duration).toFixed(1)} s` : "";
+    const copy = el("button", { type: "button", class: "link" }, "Copy code");
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(ev.code); copy.textContent = "Copied"; }
+      catch (_) { copy.textContent = "Copy failed"; }
+      setTimeout(() => { copy.textContent = "Copy code"; }, 1500);
+    });
+    const body = el("div", { class: "step-body" },
+      el("div", { class: "step-head" }, el("span", {}, "Python code"), copy),
+      el("pre", { class: "codeblock", html: `<code>${highlight(ev.code || "")}</code>` }),
+      ev.note ? el("p", { class: "step-note" }, ev.note) : null,
+      ev.stdout && ev.stdout.trim() ? el("pre", { class: "out" }, ev.stdout) : null,
+      ev.error ? el("pre", { class: "err" }, ev.error) : null);
+    return el("details", { class: "step" + (ev.ok ? "" : " failed") },
+      el("summary", {}, ev.ok ? `Analysis step${secs}` : "This step hit an error"), body);
+  }
+
+  function cellNode(v) {
+    if (v === null || v === undefined) return el("td", { class: "null" }, "–");
+    if (typeof v === "number") return el("td", { class: "num" }, nf.format(v));
+    if (typeof v === "boolean") return el("td", {}, v ? "true" : "false");
+    return el("td", {}, String(v).replace(/T00:00:00(\.0+)?Z?$/, ""));
+  }
+
+  function tableNode(t) {
+    const head = el("thead", {}, el("tr", {}, t.columns.map((c) => el("th", { scope: "col" }, c))));
+    const body = el("tbody", {}, t.rows.map((r) => el("tr", {}, r.map(cellNode))));
+    const wrap = el("div", {
+      class: "tbl-wrap", tabindex: "0", role: "region", "aria-label": t.title || "Table",
+    }, el("table", { class: "tbl" }, head, body));
+    const note = t.total_rows > t.rows.length
+      ? el("p", { class: "tbl-note" }, `Showing the first ${nf.format(t.rows.length)} of ${nf.format(t.total_rows)} rows.`)
+      : null;
+    return el("div", { class: "table-block" },
+      t.title ? el("p", { class: "tbl-title" }, t.title) : null, wrap, note);
+  }
+
+  function figureNode(ev) {
+    const img = el("img", {
+      src: ev.url, alt: `Figure ${ev.n}: chart from the analysis`, loading: "lazy",
+    });
+    img.addEventListener("load", () => { if (state.stick) toBottom(); });
+    return el("figure", { class: "figure", id: `fig-${ev.n}` },
+      el("a", { href: ev.url, target: "_blank", rel: "noopener" }, img),
+      el("figcaption", {}, el("span", { class: "fig-n" }, `Fig. ${ev.n}`),
+        el("a", { class: "link", href: `${ev.url}?download=1` }, "Save image")));
+  }
+
+  const fileNode = (ev) =>
+    el("div", { class: "files" }, el("a", { class: "file-link", href: ev.url, download: ev.name }, `Download ${ev.name}`));
+
+  function nodesFor(ev) {
+    switch (ev.type) {
+      case "text": return [proseNode(ev.text)];
+      case "step": return [stepNode(ev)];
+      case "table": return [tableNode(ev)];
+      case "figure": return [figureNode(ev)];
+      case "file": return [fileNode(ev)];
+      case "error": return [errorNode(ev.text)];
+      default: return [];
+    }
+  }
+
+  /* ---------- rail (data dictionary) ---------- */
+  const KIND_GLYPH = { numeric: "#", categorical: "Aa", datetime: "dt", boolean: "T/F", id: "id", text: "¶", empty: "–" };
+
+  function insertText(text) {
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? input.value.length;
+    const pad = start > 0 && !/\s$/.test(input.value.slice(0, start)) ? " " : "";
+    input.setRangeText(pad + text, start, end, "end");
+    input.focus();
+    autosize();
+    closeRail();
+  }
+
+  function renderRail() {
+    const host = $("#datasets");
+    host.replaceChildren();
+    if (!state.datasets.length) {
+      host.append(el("p", { class: "rail-empty" }, "No data yet. Add a file, or drop one anywhere on the page."));
+      return;
+    }
+    state.datasets.forEach((d, i) => {
+      const bits = [`${nf.format(d.rows)} rows × ${d.cols} columns`];
+      if (d.missing_cells) bits.push(`${nf.format(d.missing_cells)} missing cells`);
+      if (d.duplicates) bits.push(`${nf.format(d.duplicates)} duplicate rows`);
+      const list = el("ul", { class: "cols" }, d.columns.map((c) => {
+        const detail = `${c.kind}, ${nf.format(c.unique)} unique` + (c.missing ? `, ${c.missing_pct}% missing` : "");
+        return el("li", {}, el("button", {
+          type: "button", class: "col", title: detail, "aria-label": `Add column ${c.name} (${detail})`,
+          onclick: () => insertText(c.name),
+        }, el("span", { class: "col-kind", "aria-hidden": "true" }, KIND_GLYPH[c.kind] || "?"),
+          el("span", { class: "col-name" }, c.name),
+          c.missing ? el("span", { class: "col-miss" }, c.missing_pct < 1 ? "<1%" : `${Math.round(c.missing_pct)}%`) : null));
+      }));
+      host.append(el("details", { class: "ds", open: i === state.datasets.length - 1 }, el("summary", {},
+        el("span", { class: "ds-name" }, d.name), el("span", { class: "ds-meta" }, bits.join(" · "))), list));
+    });
+  }
+
+  function renderMode() {
+    const h = state.health;
+    if (!h) return;
+    $("#mode").textContent = h.mode === "llm"
+      ? `Model: ${h.model}. Code runs on this computer; the model receives column summaries, a few sample rows and your results.`
+      : "Offline mode: built-in analyses only, and nothing leaves this computer. Add ANTHROPIC_API_KEY to .env for free-form questions.";
+  }
+
+  /* ---------- empty state ---------- */
+  function removeEmpty() {
+    const e = $("#empty");
+    if (e) e.remove();
+  }
+
+  function renderEmpty() {
+    removeEmpty();
+    const wrap = el("div", { class: "empty", id: "empty" });
+    if (!state.datasets.length) {
+      wrap.append(
+        el("h2", {}, "Drop a data file to start."),
+        el("p", {}, "Upload a CSV, Excel, JSON or Parquet file, then ask questions in plain language. Charts, tables, statistics and predictive models appear right here."),
+        el("div", { class: "empty-actions" },
+          el("button", { type: "button", class: "btn btn-primary", onclick: () => fileInput.click() }, "Choose a file"),
+          state.samples.map((s) => el("button", { type: "button", class: "btn btn-quiet", onclick: () => loadSample(s.name) }, `Try sample: ${s.label}`))));
+    } else {
+      const d = state.datasets[state.datasets.length - 1];
+      wrap.append(
+        el("h2", {}, `Ask about ${d.name}`),
+        el("p", {}, `${nf.format(d.rows)} rows and ${d.cols} columns are loaded. Start with one of these, or write your own question.`),
+        el("ul", { class: "suggest" }, d.suggestions.map((q) => el("li", {}, el("button", { type: "button", onclick: () => send(q) }, q)))));
+    }
+    thread.append(wrap);
+  }
+
+  function addSystemLine(text) {
+    const node = sysNode(text);
+    const empty = $("#empty");
+    if (empty) thread.insertBefore(node, empty); else thread.append(node);
+  }
+
+  function renderTranscript(items) {
+    thread.replaceChildren();
+    for (const t of items) {
+      if (t.role === "user") thread.append(askNode(t.text));
+      else if (t.role === "system") thread.append(sysNode(t.text));
+      else if (t.role === "assistant") {
+        const turn = el("section", { class: "turn" });
+        for (const ev of t.events || []) turn.append(...nodesFor(ev));
+        thread.append(turn);
+      }
+    }
+    if (!items.some((t) => t.role === "user")) renderEmpty();
+    state.stick = true;
+    toBottom();
+  }
+
+  /* ---------- uploads ---------- */
+  function applyDatasets(data) {
+    const before = new Set(state.datasets.map((d) => d.name));
+    state.datasets = data.datasets;
+    renderRail();
+    removeEmpty();
+    for (const d of state.datasets) {
+      if (!before.has(d.name)) addSystemLine(`Loaded ${d.name}: ${nf.format(d.rows)} rows x ${d.cols} columns from ${d.filename}`);
+    }
+    if (!thread.querySelector(".ask")) renderEmpty();
+    for (const msg of data.errors || []) showNotice(msg);
+    state.stick = true;
+    toBottom();
+  }
+
+  async function uploadFiles(files) {
+    if (!files.length || !state.sid) return;
+    const form = new FormData();
+    for (const f of files) form.append("files", f);
+    addFileBtn.disabled = true;
+    addFileBtn.textContent = "Uploading…";
+    try {
+      applyDatasets(await api(`/api/sessions/${state.sid}/upload`, { method: "POST", body: form }));
+    } catch (e) {
+      showNotice(`Upload failed: ${e.message}`);
+    } finally {
+      addFileBtn.disabled = false;
+      addFileBtn.textContent = "Add a data file";
+      fileInput.value = "";
+    }
+  }
+
+  async function loadSample(name) {
+    try {
+      applyDatasets(await api(`/api/sessions/${state.sid}/samples/${name}`, { method: "POST" }));
+    } catch (e) {
+      showNotice(`Could not load the sample: ${e.message}`);
+    }
+  }
+
+  /* ---------- chat ---------- */
+  function setBusy(b) {
+    state.busy = b;
+    sendBtn.disabled = b;
+    sendBtn.textContent = b ? "Working…" : "Send";
+  }
+
+  async function send(text) {
+    text = (text || "").trim();
+    if (!text || state.busy || !state.sid) return;
+    setBusy(true);
+    removeEmpty();
+    thread.append(askNode(text));
+    const turn = el("section", { class: "turn" });
+    const status = statusNode("Thinking…");
+    turn.append(status);
+    thread.append(turn);
+    state.stick = true;
+    toBottom();
+
+    const handle = (ev) => {
+      if (ev.type === "status") { status.querySelector(".status-text").textContent = ev.text; return; }
+      if (ev.type === "done") return;
+      state.stick = nearBottom();
+      for (const n of nodesFor(ev)) turn.insertBefore(n, status);
+      if (state.stick) toBottom();
+    };
+
+    try {
+      const res = await fetch(`/api/sessions/${state.sid}/chat`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: text }),
+      });
+      if (!res.ok) {
+        let detail = res.statusText;
+        try { detail = (await res.json()).detail || detail; } catch (_) { /* ignore */ }
+        throw new Error(detail);
+      }
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        let nl;
+        while ((nl = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, nl).trim();
+          buf = buf.slice(nl + 1);
+          if (line) handle(JSON.parse(line));
+        }
+      }
+    } catch (e) {
+      turn.insertBefore(errorNode(`Something went wrong: ${e.message}`), status);
+    } finally {
+      status.remove();
+      setBusy(false);
+      input.focus();
+    }
+  }
+
+  /* ---------- composer ---------- */
+  function autosize() {
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 200) + "px";
+  }
+  input.addEventListener("input", autosize);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      $("#composer").requestSubmit();
+    }
+  });
+  $("#composer").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = input.value;
+    if (!text.trim() || state.busy) return;
+    input.value = "";
+    autosize();
+    send(text);
+  });
+
+  /* ---------- rail, drag and drop ---------- */
+  function closeRail() {
+    rail.classList.remove("open");
+    $("#toggle-rail").setAttribute("aria-expanded", "false");
+  }
+  $("#toggle-rail").addEventListener("click", () => {
+    const open = rail.classList.toggle("open");
+    $("#toggle-rail").setAttribute("aria-expanded", String(open));
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeRail(); });
+  $(".stage").addEventListener("click", (e) => {
+    if (rail.classList.contains("open") && !e.target.closest("#toggle-rail")) closeRail();
+  });
+
+  addFileBtn.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", () => uploadFiles([...fileInput.files]));
+
+  const veil = $("#dropveil");
+  let depth = 0;
+  const hasFiles = (e) => [...((e.dataTransfer && e.dataTransfer.types) || [])].includes("Files");
+  window.addEventListener("dragenter", (e) => { if (hasFiles(e)) { e.preventDefault(); depth++; veil.hidden = false; } });
+  window.addEventListener("dragover", (e) => { if (hasFiles(e)) e.preventDefault(); });
+  window.addEventListener("dragleave", (e) => {
+    if (!hasFiles(e)) return;
+    depth = Math.max(0, depth - 1);
+    if (!depth) veil.hidden = true;
+  });
+  window.addEventListener("drop", (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    depth = 0;
+    veil.hidden = true;
+    uploadFiles([...e.dataTransfer.files]);
+  });
+
+  $("#clear-chat").addEventListener("click", async () => {
+    if (!state.sid || !confirm("Clear this conversation? Your loaded data stays.")) return;
+    try {
+      await api(`/api/sessions/${state.sid}/chat`, { method: "DELETE" });
+      renderTranscript([]);
+    } catch (e) { showNotice(e.message); }
+  });
+
+  $("#new-session").addEventListener("click", async () => {
+    if (!confirm("Start a new session? The current data and conversation will be closed.")) return;
+    try { await startSession(); } catch (e) { showNotice(e.message); }
+  });
+
+  /* ---------- boot ---------- */
+  async function startSession() {
+    const { session_id } = await api("/api/sessions", { method: "POST" });
+    localStorage.setItem("ds_session", session_id);
+    state.sid = session_id;
+    state.datasets = [];
+    renderRail();
+    renderTranscript([]);
+  }
+
+  async function boot() {
+    try {
+      [state.health, state.samples] = await Promise.all([api("/api/health"), api("/api/samples")]);
+    } catch (e) { showNotice(`Could not reach the server: ${e.message}`); return; }
+    renderMode();
+    let data = null;
+    const saved = localStorage.getItem("ds_session");
+    if (saved) {
+      try { data = await api(`/api/sessions/${saved}`); } catch (_) { data = null; }
+    }
+    if (data) {
+      state.sid = data.session_id;
+      state.datasets = data.datasets;
+      renderRail();
+      renderTranscript(data.transcript);
+    } else {
+      await startSession();
+    }
+    input.focus();
+  }
+
+  boot();
+})();

@@ -1,0 +1,141 @@
+"""Chat sessions: uploaded datasets, conversation history and the Python worker.
+
+State is kept in memory and mirrored to <workspace>/sessions/<id>/state.json so a browser
+refresh (or a server restart) can resume where the user left off.
+"""
+from __future__ import annotations
+
+import json
+import re
+import threading
+import uuid
+from pathlib import Path
+
+from .config import WORKSPACE
+from .executor import PythonWorker
+from .loaders import read_tables, safe_name
+from .profiler import profile_dataframe, suggest_questions
+
+SESSIONS_DIR = WORKSPACE / "sessions"
+SESSIONS_DIR.mkdir(parents=True, exist_ok=True)
+SID_RE = re.compile(r"^[a-f0-9]{12}$")
+
+
+class Session:
+    def __init__(self, sid: str):
+        self.id = sid
+        self.dir = SESSIONS_DIR / sid
+        (self.dir / "uploads").mkdir(parents=True, exist_ok=True)
+        (self.dir / "outputs").mkdir(parents=True, exist_ok=True)
+        self.datasets: list[dict] = []   # {name, filename, pkl, profile}
+        self.messages: list[dict] = []   # LLM conversation (plain dicts)
+        self.transcript: list[dict] = [] # what the UI shows
+        self.worker = PythonWorker(self.dir)
+        self.turn_lock = threading.Lock()
+
+    # ---- persistence -------------------------------------------------------
+    @property
+    def state_path(self) -> Path:
+        return self.dir / "state.json"
+
+    def save(self) -> None:
+        state = {"datasets": self.datasets, "messages": self.messages, "transcript": self.transcript}
+        tmp = self.state_path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(state, default=str), encoding="utf-8")
+        tmp.replace(self.state_path)
+
+    @classmethod
+    def load(cls, sid: str) -> "Session | None":
+        path = SESSIONS_DIR / sid / "state.json"
+        if not path.exists():
+            return None
+        state = json.loads(path.read_text(encoding="utf-8"))
+        s = cls(sid)
+        s.datasets = [d for d in state.get("datasets", []) if Path(d["pkl"]).exists()]
+        s.messages = state.get("messages", [])
+        s.transcript = state.get("transcript", [])
+        for d in s.datasets:
+            s.worker.register(d["name"], d["pkl"])
+        return s
+
+    # ---- data --------------------------------------------------------------
+    def ingest(self, path: Path) -> list[dict]:
+        """Parse an uploaded file, profile it and load it into the worker namespace."""
+        added = []
+        taken = {d["name"] for d in self.datasets}
+        for table_name, frame in read_tables(path):
+            name = safe_name(table_name, taken)
+            taken.add(name)
+            pkl = self.dir / "uploads" / f"{name}.pkl"
+            frame.to_pickle(pkl)
+            profile = profile_dataframe(frame, name)
+            profile["filename"] = path.name
+            record = {"name": name, "filename": path.name, "pkl": str(pkl), "profile": profile}
+            self.datasets.append(record)
+            self.worker.register(name, str(pkl))
+            added.append(record)
+        self.save()
+        return added
+
+    def clear_chat(self) -> None:
+        self.messages, self.transcript = [], []
+        self.save()
+
+    def figure_count(self) -> int:
+        return sum(
+            1 for t in self.transcript for e in t.get("events", []) if e.get("type") == "figure"
+        )
+
+    def close(self) -> None:
+        self.worker.kill()
+
+    # ---- API views ---------------------------------------------------------
+    def public_datasets(self) -> list[dict]:
+        out = []
+        for d in self.datasets:
+            p = d["profile"]
+            out.append(
+                {
+                    "name": d["name"],
+                    "filename": d["filename"],
+                    "rows": p["rows"],
+                    "cols": p["cols"],
+                    "missing_cells": p["missing_cells"],
+                    "duplicates": p["duplicates"],
+                    "columns": p["columns"],
+                    "suggestions": suggest_questions(p),
+                }
+            )
+        return out
+
+
+class SessionManager:
+    def __init__(self) -> None:
+        self._sessions: dict[str, Session] = {}
+        self._lock = threading.Lock()
+
+    def create(self) -> Session:
+        with self._lock:
+            sid = uuid.uuid4().hex[:12]
+            s = Session(sid)
+            s.save()
+            self._sessions[sid] = s
+            return s
+
+    def get(self, sid: str) -> Session | None:
+        if not SID_RE.match(sid or ""):
+            return None
+        with self._lock:
+            s = self._sessions.get(sid)
+            if s is None:
+                s = Session.load(sid)
+                if s is not None:
+                    self._sessions[sid] = s
+            return s
+
+    def shutdown(self) -> None:
+        for s in self._sessions.values():
+            s.close()
+
+
+manager = SessionManager()
