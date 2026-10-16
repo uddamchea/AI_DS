@@ -17,7 +17,9 @@ MARKETING_TERMS = re.compile(
     r"retention|churn|acquisition|leads?|segments?|cohorts?|email|open rate|bounce|seo|sem|ppc|social|influencers?|"
     r"sponsorships?|grp|trp|share of voice|awareness|consideration|measurement|attention|cookies?|consent|"
     r"first-party|mix model\w*|a/b|ab tests?|promo\w*|pricing|basket|aov|rfm|nps|sentiment|publishers?|inventory|"
-    r"invalid traffic|ad[- ]?serving|bid\w*|auction|cpg|b2b|b2c)\b",
+    r"invalid traffic|ad[- ]?serving|bid\w*|auction|cpg|b2b|b2c|"
+    r"responses?|subscri\w*|telemarket\w*|outreach|upsell\w*|cross-?sell\w*|loyalty|recency|lifetime value|"
+    r"term deposit|contact rate|direct (?:marketing|mail))\b",
     re.I,
 )
 

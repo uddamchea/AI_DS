@@ -325,7 +325,7 @@ from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score, mean_absolute_error,
                              mean_squared_error, r2_score, roc_auc_score, roc_curve)
-from sklearn.model_selection import cross_val_score, train_test_split
+from sklearn.model_selection import KFold, StratifiedKFold, cross_val_score, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
@@ -388,7 +388,10 @@ show_table(res, title=f"Held-out performance (20% test set, n = {len(yte)})")
 
 scoring = ("roc_auc" if binary else "f1_macro") if task == "classification" else "r2"
 cv_y = (y == pos).astype(int) if task == "classification" and binary else y
-cv = cross_val_score(Pipeline([("pre", pre), ("model", models[best_name])]), X, cv_y, cv=5, scoring=scoring)
+# Shuffle the folds: files are often sorted by date or by outcome, and unshuffled folds then test on a
+# different period than they train on (this made the CV score read as chance level on time-ordered data).
+folds = (StratifiedKFold if task == "classification" else KFold)(n_splits=5, shuffle=True, random_state=42)
+cv = cross_val_score(Pipeline([("pre", pre), ("model", models[best_name])]), X, cv_y, cv=folds, scoring=scoring)
 base_val = res.iloc[0][key]
 best_val = res.set_index("model").loc[best_name, key]
 what = "target" if task == "regression" else "outcome"

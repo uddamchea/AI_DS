@@ -68,6 +68,16 @@ def _read_json(path: Path) -> pd.DataFrame:
 _DATE_VALUE = re.compile(r"^\s*(\d{4}[-/]\d{1,2}[-/]\d{1,2}([ T]\d{1,2}:\d{2}.*)?|\d{1,2}[-/]\d{1,2}[-/]\d{2,4})\s*$")
 
 
+_CALENDAR_NAME = re.compile(
+    r"^\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)[a-z]*\.?\s*$", re.I)
+
+
+def _is_calendar_names(s: pd.Series) -> bool:
+    """Month or weekday names ("may", "Tuesday") are categories, not dates, even though pandas can parse them."""
+    sample = s.dropna().astype(str).head(200)
+    return len(sample) >= 3 and sample.map(lambda v: bool(_CALENDAR_NAME.match(v))).mean() >= 0.9
+
+
 def _looks_like_dates(s: pd.Series) -> bool:
     """True when almost every sampled value is written like a date (2025-01-06, 1/6/2025...)."""
     sample = s.dropna().astype(str).head(50)
@@ -81,7 +91,7 @@ def _clean(df: pd.DataFrame) -> pd.DataFrame:
     for col in df.columns:
         s = df[col]
         is_text = s.dtype == object or pd.api.types.is_string_dtype(s)
-        if is_text and (DATE_HINT.search(col) or _looks_like_dates(s)):
+        if is_text and not _is_calendar_names(s) and (DATE_HINT.search(col) or _looks_like_dates(s)):
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
                 parsed = pd.to_datetime(s, errors="coerce")

@@ -132,3 +132,17 @@ def test_injected_instructions_in_sources_cannot_escape_the_excerpt_block(sessio
     q = "Explain click-through rate for our ads"
     assert content.count("</reference_excerpts>") == 1                       # the injected closing tag was defused
     assert content.index("</reference_excerpts>") < content.rindex(q) and content.rstrip().endswith(q)
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("What is the subscription rate by contact type?", True),
+    ("How effective was the telemarketing campaign for retirees?", True),
+    ("Compare response rate across months", True),
+    ("What is the customer lifetime value of each segment?", True),
+    ("Predict the target variable and show feature importance", False),   # ML wording must not trigger a lookup
+    ("Show the distribution of age", False),
+    ("What is a z-score?", False),
+])
+def test_marketing_query_detection(text, expected):
+    from app import domain
+    assert domain.is_marketing_query(text) is expected

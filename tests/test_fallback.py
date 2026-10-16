@@ -55,3 +55,49 @@ def test_profile_handles_messy_columns():
     kinds = {c["name"]: c["kind"] for c in p["columns"]}
     assert kinds == {"a": "numeric", "b": "categorical", "c": "empty"}
     assert p["missing_cells"] == 40 and np.isfinite(p["memory_mb"])
+
+
+def test_target_guess_prefers_the_real_outcome_column():
+    import numpy as np
+    import pandas as pd
+
+    from app.profiler import guess_target, profile_dataframe
+
+    rng = np.random.default_rng(0)
+    n = 300
+    bank = pd.DataFrame({
+        "age": rng.integers(18, 90, n), "default": rng.choice(["no", "yes"], n, p=[0.98, 0.02]),
+        "poutcome": rng.choice(["unknown", "failure", "success", "other"], n),
+        "y": rng.choice(["no", "yes"], n, p=[0.88, 0.12]),
+    })
+    assert guess_target(profile_dataframe(bank, "bank")) == "y"
+    telco = pd.DataFrame({"tenure": rng.integers(1, 70, n), "churn": rng.choice(["Yes", "No"], n),
+                          "price": rng.normal(50, 5, n)})
+    assert guess_target(profile_dataframe(telco, "telco")) == "churn"
+    sales = pd.DataFrame({"units": rng.integers(1, 9, n), "revenue": rng.normal(100, 9, n)})
+    assert guess_target(profile_dataframe(sales, "sales")) == "revenue"
+
+
+def test_cross_validation_is_not_fooled_by_time_ordered_files(make_session):
+    """Sorted-by-outcome data used to give chance-level CV next to a good held-out score."""
+    import re
+
+    import numpy as np
+    import pandas as pd
+
+    from app import fallback
+
+    rng = np.random.default_rng(1)
+    n = 1500
+    x = rng.normal(size=n)
+    y = (x + rng.normal(scale=0.7, size=n) > 0.8).astype(int)
+    df = pd.DataFrame({"signal": x, "noise": rng.normal(size=n), "y": np.where(y, "yes", "no")})
+    df = df.sort_values("y").reset_index(drop=True)          # worst case: all "no" first, all "yes" last
+    s = make_session()
+    path = s.dir / "uploads" / "ordered.csv"
+    df.to_csv(path, index=False)
+    s.ingest(path)
+    text = "\n".join(e["text"] for e in fallback.run_turn(s, "predict y") if e["type"] == "text")
+    held = float(re.search(r"ROC AUC = (\d\.\d+) on held-out", text).group(1))
+    cv = float(re.search(r"cross-validation ROC AUC: (\d\.\d+)", text).group(1))
+    assert held > 0.8 and abs(held - cv) < 0.1, text

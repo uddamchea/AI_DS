@@ -7,11 +7,14 @@ import math
 
 import pandas as pd
 
-TARGET_HINTS = (
-    "target", "label", "outcome", "churn", "survived", "saleprice", "price", "sales",
-    "revenue", "income", "salary", "default", "fraud", "diagnosis", "species", "class",
-    "rating", "score", "y",
-)
+# Names that almost always mean "the thing to predict". Exact matches win over substrings, and
+# strong names win over weak ones, so `y` beats `default` (a feature in bank data) and
+# `poutcome` (the previous campaign's outcome) never beats the real target.
+STRONG_TARGET_HINTS = ("target", "label", "y", "class", "churn", "survived", "fraud", "diagnosis",
+                       "species", "outcome")
+WEAK_TARGET_HINTS = ("saleprice", "price", "sales", "revenue", "income", "salary", "default",
+                     "rating", "score")
+TARGET_HINTS = STRONG_TARGET_HINTS + WEAK_TARGET_HINTS
 
 
 def _num(x) -> float | None:
@@ -136,11 +139,13 @@ def guess_target(p: dict) -> str | None:
     ]
     if not usable:
         return None
-    for hint in TARGET_HINTS:
-        for c in usable:
-            lname = c["name"].lower()
-            if lname == hint or (len(hint) > 2 and hint in lname):
-                return c["name"]
+    for hints in (STRONG_TARGET_HINTS, WEAK_TARGET_HINTS):
+        for exact in (True, False):           # a column called exactly "y" beats one merely containing "outcome"
+            for hint in hints:
+                for c in usable:
+                    lname = c["name"].lower()
+                    if lname == hint or (not exact and len(hint) > 2 and hint in lname):
+                        return c["name"]
     return usable[-1]["name"]
 
 

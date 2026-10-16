@@ -93,7 +93,8 @@ scatter (with alpha, or hexbin above ~20k points) for relationships, heatmaps fo
 and anything that leaks the target; hold out a test set (stratify for classification); always \
 include a simple baseline; build a scikit-learn Pipeline with imputation and encoding; compare \
 2-3 sensible models; evaluate on held-out data with appropriate metrics (RMSE/MAE/R2, or \
-accuracy/F1/ROC-AUC with a confusion matrix); report cross-validation when cheap; explain which \
+accuracy/F1/ROC-AUC with a confusion matrix); report cross-validation when cheap, with shuffled folds \
+(StratifiedKFold(shuffle=True, random_state=42)) because files are often sorted by date or outcome; explain which \
 features matter with permutation importance. Use random_state=42. Mention class imbalance.
 - Hypothesis tests: name the test, give the statistic, p-value and an effect size, and note the \
 assumptions. Distinguish statistical from practical significance. Correlation is not causation.
