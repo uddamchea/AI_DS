@@ -9,6 +9,14 @@ Read these first, in order:
 Quick commands: `uv sync`, `uv run pytest` (must stay green), `uv run python -m app`.
 Never commit `.env` or API keys. Use `uv add`, never `pip`.
 
+## Working agreement (the team does not code)
+- The team gives instructions in plain English and only pulls from GitHub to test. Claude does all coding, testing and docs.
+- Push to `main` only when `uv run pytest` and `node tests/md.test.mjs` pass. Run the `reviewer` agent once per finished item.
+- Every push adds a dated entry to CHANGELOG.md: what changed and numbered "How to test" steps a non-coder can follow in the app.
+- End each reply with a short summary and the same "How to test" steps. Explain technical terms; no code in replies unless asked.
+- Never ask for API keys. Anything that needs the user's key, internet or OS is tested by the user: give exact commands and say what output to paste back.
+- See docs/MODEL_PLAYBOOK.md for which model does what.
+
 ## Saving usage
 - Run tests through the `test-runner` agent, not in this conversation.
 - Work on one backlog item per session. For changes touching more than 3 files, plan first.

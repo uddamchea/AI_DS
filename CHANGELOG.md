@@ -1,0 +1,18 @@
+# What's changed
+
+Newest first. Each entry says what changed in plain language and how to check it after you pull
+the update (`git pull`, `uv sync`, `uv run python -m app`).
+
+## 2026-10-18: Build process and easier README
+
+**What changed**
+- The README was rewritten for people who don't code: what the app does, how to install it, and
+  how to get updates.
+- New [docs/MODEL_PLAYBOOK.md](docs/MODEL_PLAYBOOK.md): how we ask Claude for work, which model to
+  pick for which request, and how to report problems.
+- Claude now uses cheaper helper models for routine parts of the work (running tests, reviewing,
+  updating docs). The app itself works exactly as before.
+
+**How to test**
+1. Pull the update and start the app as usual. It should look and behave the same as before.
+2. Open README.md on GitHub and check it makes sense to someone new to the project.

@@ -1,87 +1,134 @@
-# Model playbook: building this project without hitting usage limits
+# Model playbook: how we build AI_DS without hitting usage limits
 
-How we split the work across Claude models while building AI_DS, so the 5-hour and weekly
-limits on the Claude plan last. This is about **building** the app with Claude Code and the
-claude.ai Project. It is separate from the tokens the **running app** spends through its own
-API key (that is controlled by `DS_BUDGET` and `ANTHROPIC_MODEL`; see the README).
+**How this project works:** the team does not write code. You give instructions in plain English in
+the claude.ai Project "AI_DS"; Claude plans, writes the code, tests it, documents it and pushes it
+to GitHub. You pull the latest version to try it and tell Claude what you saw.
+
+This page is about the usage limits of the **Claude plan** used to build the app (the rolling
+5-hour window and the weekly window). It is separate from the API key the **running app** uses,
+which is controlled by `DS_BUDGET` and `ANTHROPIC_MODEL` (see the README).
 
 ## The two facts that matter
 
-1. **Limits are shared.** Chats in the claude.ai Project and Claude Code sessions draw on the
-   same plan allowance, which resets on a rolling 5-hour window and a weekly window. Switching
-   models does not get you past a session or weekly limit; it only changes how fast you use it.
-2. **Cost per turn is roughly: model price × everything in the context.** Opus uses several times
-   more allowance per turn than Sonnet, and Sonnet more than Haiku. Every turn re-sends the whole
-   conversation plus files Claude has read, so a long session gets more expensive with each message.
+1. **Everything shares one allowance.** Project chats, the work Claude does in them, and any helper
+   agents it starts all count against the same 5-hour and weekly limits. A different model doesn't
+   get you past a limit; it changes how fast you use it.
+2. **Cost per message ≈ model price × the length of the chat so far.** Opus uses several times more
+   than Sonnet, and Sonnet more than Haiku. Every message re-sends the whole conversation, so the
+   50th message in a chat costs far more than the 1st.
 
-So the plan is: cheapest model that can do the job, small contexts, and the expensive model only
-for decisions that are costly to get wrong.
+## What you do
 
-## Who does what
+| Step | You | Time |
+|---|---|---|
+| 1. Ask | Start a **new chat in the Project** for each new piece of work and describe what you want, in your own words. | 1 min |
+| 2. Pick the model | Use the model picker on the chat. **Sonnet** for most requests. **Opus** only for the bigger items marked below. | – |
+| 3. Wait | Claude works and replies with a short summary and a **"How to test"** list. | varies |
+| 4. Try it | Pull the update and follow the "How to test" list (commands below). | 5–10 min |
+| 5. Report | Reply in the **same chat**: "worked", or what went wrong (see *Reporting a problem*). | 1 min |
 
-| Role | Model | Where | Use it for |
+Getting the latest version (in a terminal, inside the `AI_DS` folder):
+
+```bash
+git pull
+uv sync
+uv run python -m app
+```
+
+If you downloaded a ZIP instead of using git, download a fresh ZIP and keep your `.env` file.
+
+### Which model to pick for a request
+
+| Pick | When | Examples |
+|---|---|---|
+| **Sonnet** (default) | Almost everything | "Fix the error in this screenshot", "add a download button", "update the README", "what does the usage meter count?", backlog items 1, 2, 6, 8 |
+| **Opus** | New capabilities where a wrong design is costly to undo | Backlog items 3 (direct-response analysis), 4 (quality checks of the AI's answers), 5 (better source search), 7 (security hardening) |
+| **Haiku** | Quick questions about the project | "Which file holds the marketing prompt?", "summarise the backlog" |
+
+Not needed for this project: Fable / Mythos-tier models. They use the allowance fastest.
+
+### Habits that save the most
+
+- **One task per chat.** When a task is done and tested, start a new chat for the next one. A fresh
+  chat starts small; a long chat makes every message expensive. Claude picks up context from the
+  Project docs and the repo, so nothing is lost.
+- **Report back within the hour.** Replying to a chat that has been idle for more than about an hour
+  re-processes the whole conversation at full price. If it's been longer, a new chat is usually
+  cheaper ("Continue backlog item 3; last time X failed when I tested").
+- **Batch small requests.** "Change the button label, fix the typo on the start page and make the
+  chart title bigger" in one message costs much less than three separate messages.
+- **Be specific about what you saw.** "Clicked *marketing campaigns*, asked about ROAS, got
+  'not grounded in IAB/ANA'" saves Claude a long search.
+- **Paste only the last 20–30 lines** of an error, not the whole terminal.
+
+## What Claude does (its delegation rules)
+
+Inside each request, Claude splits the work across models so the expensive model does as little as
+possible:
+
+| Part of the job | Who does it | Model |
+|---|---|---|
+| Understanding the request, planning, deciding | The chat itself | whichever model you picked |
+| Running the tests (about 90 of them, every time) | `test-runner` helper | **Haiku** |
+| Writing code for a large item, once the plan is settled | A builder helper, when the chat model is Opus | **Sonnet** |
+| Checking the finished change against the project rules | `reviewer` helper, once per item | **Sonnet** |
+| Updating the README, changelog and handoff | `doc-writer` helper, or directly if it's a few lines | **Sonnet** |
+
+Rules Claude follows:
+
+1. **Nothing reaches GitHub untested.** All tests must pass before a push. You only ever pull a
+   working version.
+2. **Every push comes with a plain-language entry in [CHANGELOG.md](../CHANGELOG.md)**: what
+   changed, and how to test it.
+3. **Small tasks stay in the chat.** Starting a helper costs a fresh read of the project, so Claude
+   only delegates when it saves more than that (tests always; building only for large items).
+4. **Read narrowly.** Claude opens the files a task needs, not the whole project.
+5. **No secrets in chat.** Claude never asks for your API key. Things that need the key are tested
+   on your computer, and you report the result.
+
+## What only you can test
+
+Claude's workspace has no access to your API key, and its internet access is limited, so these
+checks happen on your computer:
+
+- answers in **AI mode** (needs your key in `.env`);
+- whether **prompt caching** works (the sidebar's "read from cache" should go above 0 after one
+  question);
+- building the **IAB/ANA reference library** (`uv run python -m app.knowledge sync`);
+- that the app **starts on your Mac or Windows** machine.
+
+## Backlog (HANDOFF section 14) in this setup
+
+| # | Item | Model to pick | What you'll test |
 |---|---|---|---|
-| Architect | **Opus** (via `/model opusplan` + plan mode) | Claude Code | Designing a backlog item before code is written: data flow, interfaces, test plan. Plan mode uses Opus; when you approve, execution switches to Sonnet automatically. |
-| Builder (default) | **Sonnet**, effort `medium` | Claude Code (set in `.claude/settings.json`) | Writing code and tests, fixing failures, most day-to-day work. |
-| Test runner | **Haiku**, effort `low` | `test-runner` subagent | Running `pytest` and returning only failures, so 80 s of test output never enters the main conversation. |
-| Reviewer | **Sonnet**, effort `high`, read-only | `reviewer` subagent | One review of the finished diff against `AGENTS.md`, before committing. |
-| Doc writer | **Sonnet**, effort `low` | `doc-writer` subagent | README (plain language) and HANDOFF updates at the end of an item. |
-| Chores | **Haiku** (`/model haiku`) | Claude Code | Dependency clean-up, CI file, renames, formatting, small mechanical edits. |
-| Thinking partner | **Sonnet** by default; Opus only for a hard trade-off | claude.ai Project chat | Discussing direction, reading results, drafting prompts for Claude Code. Do not paste code or logs here; Claude Code can read the repo itself. |
+| 1 | Verify the live pieces | Sonnet | Run the commands Claude gives you and paste back the results. A self-check command that prints a plain-English report would make this easier; ask Claude to add it first. |
+| 2 | Universal Marketing Dictionary as a third source | Sonnet | Ask a marketing question; see a UMD entry under "Sources consulted". |
+| 3 | Direct-response analysis (conversion by segment, lift, contact fatigue, leakage warning) | **Opus** | Load bank-style data; ask "which segments convert best?"; see confidence ranges and a warning about `duration`. |
+| 4 | Quality checks of the AI's answers | **Opus** | Run one command; read a pass/fail summary. (Uses your API key, a few cents per run.) |
+| 5 | Better source search | **Opus** | Marketing questions find the right definitions more often. |
+| 6 | Interactive charts, report export | Sonnet | Hover over charts; download a report. |
+| 7 | Security hardening | **Opus** | Mostly invisible; Claude explains what changed. |
+| 8 | Housekeeping and automatic tests on GitHub | Sonnet (or Haiku) | A green tick next to each update on GitHub. |
 
-Not used for this project: **Fable / Mythos-tier** models and `max` effort. The work here does not
-need them, and they use the allowance fastest. Reach for `xhigh` effort on Opus only for a genuinely
-hard bug.
+## Reporting a problem
 
-## Backlog items (HANDOFF section 14) mapped to models
+Reply in the chat where the change was made with:
 
-| # | Item | Plan with | Build with | Why |
-|---|---|---|---|---|
-| 1 | Verify live pieces (real API, caching, crawl of iab.com / ana.net) | none | Sonnet; Haiku `test-runner` | Mostly running commands and reading output. Fixes to selectors and PDF extraction are small. |
-| 2 | Decide the UMD source (robots.txt, terms, `Source`, attribution line) | none | Sonnet | Small, well-specified change following an existing pattern. |
-| 3 | Direct-response analysis: conversion by segment with CIs, lift/gains, fatigue, leakage check | **Opus** (plan mode) | Sonnet | New recipes and a leakage heuristic: design mistakes are expensive to undo. |
-| 4 | Prompt/behaviour evals on golden questions | **Opus** (plan mode) | Sonnet | Choosing what to measure is the hard part; writing the harness is routine. Eval runs call the API key, not the plan. |
-| 5 | Better retrieval (glossary term capture, embeddings as second ranker, dedupe) | **Opus** (plan mode) | Sonnet | Architecture choice with token-budget and offline consequences. |
-| 6 | Interactive charts, report export, model download | Sonnet (plan mode is enough) | Sonnet | Front-end and plumbing; event contract changes need care but not Opus. |
-| 7 | Hardening (containerised worker, limits, auth) | **Opus** (plan mode) | Sonnet; Opus `reviewer` pass if it touches the worker | Security work: worth the extra cost. |
-| 8 | Housekeeping (duplicate `httpx`, pandas deprecation, GitHub Actions CI) | none | **Haiku** | Mechanical. |
+1. what you did (which sample or file, what you typed);
+2. what you expected, and what happened instead;
+3. a screenshot, or the **last 20–30 lines** of the terminal if there was an error.
 
-## Session habits (these save more than model choice)
-
-- **One backlog item per session.** Start each item with `/clear`. Use `/rename` first if you may want to come back to it.
-- **Plan before anything that touches more than 2–3 files.** `/model opusplan`, then Shift+Tab into plan mode, approve the plan, let Sonnet build. Re-planning is cheaper than a wrong implementation.
-- **Delegate noisy work.** Ask "use the test-runner agent" rather than running tests in the main session.
-- **Point at files, do not paste them.** "See `app/agent.py`, function `run_turn`" lets Claude read only what it needs. Trim logs to the 20–30 relevant lines.
-- **Do not leave a big session idle for over an hour.** The prompt cache expires and the next message re-processes the whole context. If you are coming back later, `/clear` and start from the handoff instead.
-- **Prefer `/clear` to `/compact`.** Compacting reads the whole conversation to summarise it, which is itself a large request; `/clear` is free.
-- **Check where usage went** with `/usage` (in Claude Code; `d`/`w` toggles day/week). It shows the share used by subagents and flags things like long context or cache misses.
-- **Write specific prompts.** "Add a leakage check for post-outcome columns in `app/profiler.py` with a test" costs far less than "improve the analysis".
-
-## Ready-to-use prompts
-
-Start of a design-heavy item (after `/clear` and `/model opusplan`, in plan mode):
-
-> Read docs/HANDOFF.md section 14 item 3 and AGENTS.md. Plan the implementation: files to change, new functions, the event or prompt changes, and the tests. Do not write code yet.
-
-Build (after approving the plan, Sonnet takes over):
-
-> Implement the approved plan. After each file, use the test-runner agent on the relevant test file. When done, run the full suite with the test-runner agent.
-
-Finish:
-
-> Use the reviewer agent on the diff and fix what it finds. Then use the doc-writer agent to update README.md and HANDOFF.md. Commit with a clear message.
-
-Chores (after `/clear` and `/model haiku`):
-
-> Do HANDOFF backlog item 8: remove the duplicate httpx dependency with uv, fix the pandas select_dtypes deprecation in app/profiler.py, and add a GitHub Actions workflow that runs `uv run pytest` and `node tests/md.test.mjs`. Use the test-runner agent to confirm.
+Never paste the contents of `.env`.
 
 ## Configuration in this repo
 
-- `.claude/settings.json`: default model `sonnet`, effort `medium` for everyone who opens the repo in Claude Code. Personal overrides go in `.claude/settings.local.json` (not committed).
-- `.claude/agents/test-runner.md`, `reviewer.md`, `doc-writer.md`: the subagents above, each pinned to its model.
-- `CLAUDE.md`: kept short on purpose, because it is loaded into every turn.
+- `.claude/agents/test-runner.md` (Haiku), `reviewer.md` and `doc-writer.md` (Sonnet): the helpers
+  above, each pinned to its model.
+- `.claude/settings.json`: Sonnet at medium effort for anyone opening the repo in Claude Code
+  directly.
+- `CLAUDE.md`: Claude's standing instructions, kept short because it is loaded into every message.
 
-Model names change over time; run `/model` in Claude Code to see what your plan offers.
+Model names change; the model picker shows what your plan offers.
 Sources: [Manage costs effectively](https://code.claude.com/docs/en/costs) ·
 [Model configuration](https://code.claude.com/docs/en/model-config) ·
 [Subagents](https://code.claude.com/docs/en/sub-agents) ·
