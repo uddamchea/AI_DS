@@ -1,6 +1,6 @@
 # Product plan: from chatbot to marketing workspace
 
-Status: approved 2026-10-18 with the decisions below; next step is phase A. Inspired by the FoodBridge "network
+Status: approved 2026-10-18 with the decisions below. Phase A (design) is done: see [WORKSPACE_DESIGN.md](WORKSPACE_DESIGN.md). Next: phase B. Inspired by the FoodBridge "network
 intelligence" app (manager workspace, policy crawler, cited AI briefing, allocation planner).
 
 ## The problem

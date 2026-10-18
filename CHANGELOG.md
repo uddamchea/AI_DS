@@ -3,6 +3,17 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-18: Workspace design (phase A)
+
+**What changed**
+- New [docs/WORKSPACE_DESIGN.md](docs/WORKSPACE_DESIGN.md): sketches of every page (Command center,
+  Segments, Contact planner, Alerts, AI briefing, Industry updates, Ask, History), and how the app
+  will calculate the figures behind them. Nothing in the app changes yet.
+
+**How to test**
+1. Open docs/WORKSPACE_DESIGN.md on GitHub and look at the page sketches in section 2.
+2. Tell Claude anything you'd change before building starts (phase B).
+
 ## 2026-10-18: Product plan, from chatbot to marketing workspace
 
 **What changed**
