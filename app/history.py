@@ -63,7 +63,10 @@ def get(item_id: str) -> dict:
     p = _path(item_id)
     if not p.exists():
         raise KeyError(item_id)
-    return json.loads(p.read_text(encoding="utf-8"))
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except ValueError:
+        raise KeyError(item_id) from None
 
 
 def delete(item_id: str) -> bool:

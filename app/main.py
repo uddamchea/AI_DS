@@ -10,6 +10,8 @@ from pathlib import Path
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from typing import Literal
+
 from pydantic import BaseModel
 
 from . import agent, briefing, config, facts as facts_mod, fallback, history, knowledge
@@ -234,8 +236,11 @@ def chat(sid: str, req: ChatRequest):
         finally:
             s.transcript.append({"role": "assistant", "events": events})
             s.save()
-            _save_chat_history(s)
             s.turn_lock.release()
+            try:
+                _save_chat_history(s)
+            except Exception:  # noqa: BLE001 - history must never break a chat
+                pass
 
     return StreamingResponse(stream(), media_type="application/x-ndjson")
 
@@ -287,10 +292,8 @@ def _save_chat_history(s: Session) -> None:
     first = next((t["text"] for t in s.transcript if t.get("role") == "user"), None)
     if not first:
         return
-    try:
-        ds = _dataset_ref(_get_facts(s)) if s.datasets else {}
-    except Exception:  # noqa: BLE001 - history must never break a chat
-        ds = {}
+    d = s.datasets[-1] if s.datasets else None
+    ds = {"name": d["filename"], "rows": d["profile"]["rows"]} if d else {}   # no facts build here: keep chat fast
     item = history.save("chat", first, {"transcript": s.transcript}, ds, getattr(s, "history_id", None))
     if item:
         s.history_id = item["id"]
@@ -344,15 +347,15 @@ def make_plan(sid: str, req: PlanRequest):
 
 class BriefingRequest(BaseModel):
     dataset: str | None = None
-    type: str = "weekly"
-    audience: str = "manager"
+    type: Literal["weekly", "segments", "plan", "quality"] = "weekly"
+    audience: Literal["manager", "analyst"] = "manager"
 
 
 @app.post("/api/sessions/{sid}/briefing")
 def make_briefing(sid: str, req: BriefingRequest):
     s = _session(sid)
     f = _get_facts(s, req.dataset)
-    out = briefing.generate(f, req.type, req.audience, updates_mod.items(limit=5))
+    out = briefing.generate(f, req.type, req.audience, updates_mod.items(limit=5), session=s)
     title = f"{briefing.TYPES.get(req.type, 'Briefing')} · {f['meta']['dataset']}"
     saved = history.save("briefing", title, {"markdown": out["markdown"], "type": req.type,
                                                      "model": out["model"]}, _dataset_ref(f))

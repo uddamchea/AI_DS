@@ -49,7 +49,9 @@
     const a = el("a", { href: URL.createObjectURL(new Blob([text], { type })), download: name });
     document.body.append(a); a.click(); a.remove();
   }
-  const csv = (rows) => rows.map((r) => r.map((v) => (/[",\n]/.test(String(v ?? "")) ? `"${String(v).replace(/"/g, '""')}"` : v ?? "")).join(",")).join("\n");
+  const cell = (v) => { let t = String(v ?? ""); if (/^[=+\-@]/.test(t) && !/^-?\d/.test(t)) t = "'" + t;   // no spreadsheet formulas
+    return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const csv = (rows) => rows.map((r) => r.map(cell).join(",")).join("\n");
 
   /* ---------- SVG charts (inline, theme-aware through currentColor and CSS classes) ---------- */
   function rateBars(rows, overall) {
@@ -295,7 +297,7 @@
 
   /* ---- campaign planner ---- */
   function pageCampaign(f) {
-    const segs = Object.entries(f.segments).flatMap(([col, rows]) => rows.filter((r) => !r.small).map((r) => ({ ...r, col })));
+    const segs = Object.entries(f.segments).flatMap(([col, rows]) => rows.filter((r) => !r.small && r.lift != null).map((r) => ({ ...r, col })));
     if (!segs.length || f.meta.kind !== "customer_outcome") return [head("Analyze & plan", "Campaign planner", "Needs customer-level data with a yes/no outcome."), emptyHint()];
     segs.sort((a, b) => (b.lift || 0) - (a.lift || 0));
     ws.campSeg = segs.find((s) => s.id === ws.campSeg) ? ws.campSeg : segs[0].id;
@@ -476,7 +478,7 @@
     const del = btn("Delete", async () => { if (!confirm("Delete this item?")) return; await api(`/api/history/${id}`, { method: "DELETE" }); loadHistory(); go(ws.role === "analyst" ? "segments" : "command"); });
     const meta = `${h.created.replace("T", " ")} · ${h.dataset && h.dataset.name ? `${h.dataset.name} (${nf.format(h.dataset.rows)} rows)` : "no data"}`;
     let body;
-    if (h.kind === "briefing") body = el("div", { class: "panel prose", html: A.markdown(h.markdown).replace(/\[fact:([^\]]+)\]/g, '<span class="ws-i" title="$1">ⓘ</span>') });
+    if (h.kind === "briefing") body = el("div", { class: "panel prose", html: A.markdown(h.markdown).replace(/\[fact:([^\]]+)\]/g, (_, id) => `<span class="ws-i" title="${esc(id)}">ⓘ</span>`) });
     else if (h.kind === "plan") body = el("div", { class: "tbl-wrap" }, el("table", { class: "tbl ws-tbl" }, el("thead", {}, el("tr", {}, ["Group", "Contacts", "Expected"].map((x) => el("th", {}, x)))),
       el("tbody", {}, h.plan.rows.map((r) => el("tr", {}, el("td", {}, r.value), el("td", { class: "num" }, nf.format(r.contacts)), el("td", { class: "num" }, nf.format(Math.round(r.expected))))))));
     else {
@@ -512,7 +514,9 @@
       }))));
   }
 
+  let renderSeq = 0;
   async function render() {
+    const seq = ++renderSeq;
     const [id, arg] = current();
     renderNav();
     const t = TITLES[id] || ["Workspace", id === "history" ? "History" : id];
@@ -524,7 +528,7 @@
     ws.keyNav = null;
     if (isAsk) return;
     let f = null;
-    try { f = await getFacts(); } catch (e) { page.replaceChildren(el("p", { class: "error-line" }, `Could not analyse the data: ${e.message}`)); return; }
+    try { f = await getFacts(); if (seq !== renderSeq) return; } catch (e) { page.replaceChildren(el("p", { class: "error-line" }, `Could not analyse the data: ${e.message}`)); return; }
     const b = $("#data-badge");
     b.hidden = !f;
     if (f) b.textContent = `${f.meta.dataset} · ${f.meta.period.label}`;
@@ -535,6 +539,7 @@
       briefing: pageBriefing, updates: pageUpdates, library: pageLibrary, present: pagePresent, history: () => pageHistory(arg) };
     try {
       const nodes = await (builders[id] || pageCommand)(f);
+      if (seq !== renderSeq) return;   // a newer page was requested meanwhile
       page.replaceChildren(...[nodes].flat(3).filter(Boolean));
       page.scrollTop = 0;
     } catch (e) { page.replaceChildren(el("p", { class: "error-line" }, e.message)); }

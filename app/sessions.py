@@ -84,6 +84,7 @@ class Session:
 
     def clear_chat(self) -> None:
         self.messages, self.transcript = [], []
+        self.history_id = None   # the next conversation is a new history item
         self.save()
 
     def figure_count(self) -> int:

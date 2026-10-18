@@ -461,7 +461,10 @@ def build_facts(df: pd.DataFrame, name: str, roles: dict | None = None) -> dict:
     t0 = time.perf_counter()
     profile = profile_dataframe(df, name)
     roles = roles or detect_roles(df, profile)
-    h = hashlib.sha256(pd.util.hash_pandas_object(df, index=False).values.tobytes()).hexdigest()[:16]
+    try:
+        h = hashlib.sha256(pd.util.hash_pandas_object(df, index=False).values.tobytes()).hexdigest()[:16]
+    except TypeError:   # list/dict cells from nested JSON
+        h = hashlib.sha256(pd.util.hash_pandas_object(df.astype(str), index=False).values.tobytes()).hexdigest()[:16]
     meta = {"dataset": name, "rows": int(len(df)), "cols": int(df.shape[1]), "hash": h, "kind": roles["kind"], "roles": roles}
     if roles["kind"] == "campaign_performance":
         body = _campaign_facts(df, roles, meta)
@@ -497,9 +500,15 @@ def lookup(facts: dict, ref: str):
     """Resolve a citation like 'kpis.conversion_rate' or 'segments.job.job=student'."""
     parts = ref.split(".", 2)
     if parts[0] == "kpis" and len(parts) > 1:
-        return next((k for k in facts.get("kpis", []) if k["id"] == parts[1]), None)
-    if parts[0] == "segments" and len(parts) == 3:
-        return next((r for r in facts.get("segments", {}).get(parts[1], []) if r["id"] == parts[2]), None)
+        return next((k for k in facts.get("kpis", []) if k["id"] == ref[5:]), None)
+    if parts[0] == "segments":   # column names may contain dots (emp.var.rate): match known columns
+        for col, rows in facts.get("segments", {}).items():
+            if ref.startswith(f"segments.{col}."):
+                rid = ref[len(f"segments.{col}."):]
+                hit = next((r for r in rows if r["id"] == rid), None)
+                if hit:
+                    return hit
+        return None
     if parts[0] == "alerts" and len(parts) > 1:
         return next((a for a in facts.get("alerts", []) if a["id"] == ".".join(parts[1:])), None)
     cur = facts
@@ -524,7 +533,7 @@ def plan(facts: dict, params: dict) -> dict:
     reserve_pct = min(0.9, max(0.0, float(params.get("reserve_pct", 0.10))))
     alpha = min(1.0, max(0.0, float(params.get("alpha", 0.7))))
     max_per = max(1, int(params.get("max_per_customer", 3)))
-    include = set(params.get("include") or [r["id"] for r in rows])
+    include = set(params["include"] if params.get("include") is not None else [r["id"] for r in rows])
     reserve = int(round(pool * reserve_pct))
     to_alloc = pool - reserve
     curve = {p["k"]: p["rate"] for p in (facts.get("fatigue") or {}).get("overall", [])}

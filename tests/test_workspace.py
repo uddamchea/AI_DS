@@ -219,3 +219,16 @@ def test_chat_is_saved_to_history(api):
     full = c.get(f"/api/history/{chat[0]['id']}").json()
     assert full["transcript"][-1]["role"] == "assistant"
     assert c.delete(f"/api/history/{chat[0]['id']}").json()["deleted"]
+
+
+def test_review_regressions_dotted_columns_empty_include_and_validator():
+    df = bankish(3000).rename(columns={"job": "job.type"})
+    f = build_facts(df, "dotted.csv")
+    rid = f["segments"]["job.type"][0]["id"]
+    assert lookup(f, f"segments.job.type.{rid}")["id"] == rid
+    assert briefing.validate(briefing.offline_briefing(f), f)["bad_refs"] == []
+    p = plan(f, {"pool": 500, "split_by": "job.type", "include": []})
+    assert p["allocated"] == 0 and not any(r["included"] for r in p["rows"])
+    v = briefing.validate("We called 2,000 customers and made 7 calls each.", f)
+    assert v["unverified"]
+    assert briefing.validate("This happened in 2010.", f)["unverified"] == []
