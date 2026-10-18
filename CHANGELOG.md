@@ -3,6 +3,17 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-18: Product plan, from chatbot to marketing workspace
+
+**What changed**
+- New [docs/PRODUCT_PLAN.md](docs/PRODUCT_PLAN.md): a plan to grow the app into a full marketing
+  workspace (command center, segments, budget allocation, alerts, industry updates, a cited AI
+  briefing). Nothing in the app changes yet.
+
+**How to test**
+1. Open docs/PRODUCT_PLAN.md on GitHub and read "The pages" table.
+2. Answer the four questions under "Decisions needed from the team".
+
 ## 2026-10-18: OpenStax marketing textbook added as a source
 
 **What changed**

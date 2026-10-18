@@ -1086,6 +1086,8 @@ Behaviour of this build on the file (verified): loads in 0.4 s; `month` is categ
 
 ## 14. Backlog for the next session
 
+> **New direction (2026-10-18):** see [PRODUCT_PLAN.md](PRODUCT_PLAN.md): turn the chat app into a marketing workspace (command center, segments, budget allocation, alerts, industry-updates crawler, cited AI briefing). Its phases B–G take priority over items 5–7 below once the team approves it.
+
 Ordered. Each item should land with tests.
 
 1. **Verify the live pieces** (section 2 table): real API turn, caching shows cache reads, `python -m app.knowledge sync` on iab.com and ana.net, and inspect `status` (docs per source, `skipped` count). Fix whatever the real sites reveal (selectors, sitemap shapes, PDF extraction quality, gated pages).
