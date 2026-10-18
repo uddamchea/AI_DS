@@ -12,7 +12,8 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import agent, config, fallback, knowledge
+from . import agent, briefing, config, facts as facts_mod, fallback, history, knowledge
+from .knowledge import updates as updates_mod
 from .sessions import Session, manager
 
 STATIC = Path(__file__).parent / "static"
@@ -233,6 +234,7 @@ def chat(sid: str, req: ChatRequest):
         finally:
             s.transcript.append({"role": "assistant", "events": events})
             s.save()
+            _save_chat_history(s)
             s.turn_lock.release()
 
     return StreamingResponse(stream(), media_type="application/x-ndjson")
@@ -245,3 +247,151 @@ def get_file(sid: str, name: str, download: int = 0):
     if not path.is_file():
         raise HTTPException(404, "File not found")
     return FileResponse(path, filename=path.name if download else None)
+
+
+# ---------------------------------------------------------------- workspace (see docs/WORKSPACE_DESIGN.md)
+
+def _dataset(s: Session, name: str | None) -> dict:
+    if not s.datasets:
+        raise HTTPException(409, "No data loaded yet")
+    if name:
+        d = next((d for d in s.datasets if d["name"] == name), None)
+        if d is None:
+            raise HTTPException(404, "Unknown dataset")
+        return d
+    return s.datasets[-1]
+
+
+def _facts_path(s: Session, d: dict) -> Path:
+    return s.dir / f"facts_{re.sub(r'[^\w-]', '_', d['name'])}.json"
+
+
+def _get_facts(s: Session, name: str | None = None, roles: dict | None = None) -> dict:
+    import pandas as pd
+
+    d = _dataset(s, name)
+    p = _facts_path(s, d)
+    if roles is None and p.exists():
+        return json.loads(p.read_text(encoding="utf-8"))
+    f = facts_mod.build_facts(pd.read_pickle(d["pkl"]), d["filename"], roles=roles)
+    p.write_text(json.dumps(f), encoding="utf-8")
+    return f
+
+
+def _dataset_ref(f: dict) -> dict:
+    m = f["meta"]
+    return {"name": m["dataset"], "rows": m["rows"], "hash": m["hash"], "period": m.get("period", {}).get("label")}
+
+
+def _save_chat_history(s: Session) -> None:
+    first = next((t["text"] for t in s.transcript if t.get("role") == "user"), None)
+    if not first:
+        return
+    try:
+        ds = _dataset_ref(_get_facts(s)) if s.datasets else {}
+    except Exception:  # noqa: BLE001 - history must never break a chat
+        ds = {}
+    item = history.save("chat", first, {"transcript": s.transcript}, ds, getattr(s, "history_id", None))
+    if item:
+        s.history_id = item["id"]
+
+
+@app.get("/api/sessions/{sid}/facts")
+def get_facts(sid: str, dataset: str | None = None):
+    return _get_facts(_session(sid), dataset)
+
+
+class RolesRequest(BaseModel):
+    dataset: str | None = None
+    roles: dict
+
+
+@app.post("/api/sessions/{sid}/facts/roles")
+def set_roles(sid: str, req: RolesRequest):
+    s = _session(sid)
+    current = _get_facts(s, req.dataset)["meta"]["roles"]
+    try:
+        return _get_facts(s, req.dataset, roles={**current, **req.roles})
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(400, f"Could not rebuild with those settings: {e}") from e
+
+
+class PlanRequest(BaseModel):
+    dataset: str | None = None
+    pool: int = 10000
+    reserve_pct: float = 0.10
+    alpha: float = 0.7
+    max_per_customer: int = 3
+    split_by: str | None = None
+    include: list[str] | None = None
+    save: bool = False
+
+
+@app.post("/api/sessions/{sid}/plan")
+def make_plan(sid: str, req: PlanRequest):
+    s = _session(sid)
+    f = _get_facts(s, req.dataset)
+    try:
+        p = facts_mod.plan(f, req.model_dump())
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    if req.save:
+        title = f"Contact plan · {p['pool']:,} contacts by {p['split_by']}"
+        saved = history.save("plan", title, {"plan": dict(p), "params": req.model_dump()}, _dataset_ref(f))
+        p["saved"] = {k: saved[k] for k in ("id", "kind", "title")} if saved else None
+    return p
+
+
+class BriefingRequest(BaseModel):
+    dataset: str | None = None
+    type: str = "weekly"
+    audience: str = "manager"
+
+
+@app.post("/api/sessions/{sid}/briefing")
+def make_briefing(sid: str, req: BriefingRequest):
+    s = _session(sid)
+    f = _get_facts(s, req.dataset)
+    out = briefing.generate(f, req.type, req.audience, updates_mod.items(limit=5))
+    title = f"{briefing.TYPES.get(req.type, 'Briefing')} · {f['meta']['dataset']}"
+    saved = history.save("briefing", title, {"markdown": out["markdown"], "type": req.type,
+                                                     "model": out["model"]}, _dataset_ref(f))
+    out["saved"] = {k: saved[k] for k in ("id", "kind", "title")} if saved else None
+    return out
+
+
+@app.get("/api/updates")
+def get_updates(source: str | None = None, topic: str | None = None):
+    return {"items": updates_mod.items(source, topic), "topics": list(updates_mod.TOPICS),
+            "sources": [s.short for s, _ in updates_mod.FEEDS]}
+
+
+@app.post("/api/updates/sync")
+def sync_updates():
+    return updates_mod.sync(log=lambda m: None)
+
+
+@app.get("/api/history")
+def list_history():
+    return {"enabled": history.ENABLED, "items": history.list_items()}
+
+
+@app.get("/api/history/{item_id}")
+def get_history(item_id: str):
+    try:
+        return history.get(item_id)
+    except KeyError:
+        raise HTTPException(404, "Not found") from None
+
+
+@app.delete("/api/history/{item_id}")
+def delete_history(item_id: str):
+    try:
+        return {"deleted": history.delete(item_id)}
+    except KeyError:
+        raise HTTPException(404, "Not found") from None
+
+
+@app.delete("/api/history")
+def clear_history():
+    return {"deleted": history.clear()}

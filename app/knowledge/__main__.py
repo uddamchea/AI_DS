@@ -28,6 +28,7 @@ def main(argv=None) -> int:
     sq = sub.add_parser("search", help="search the local library")
     sq.add_argument("query", nargs="+")
     sub.add_parser("clear", help="delete the local library")
+    sub.add_parser("updates", help="fetch industry-update headlines (IAB, ANA, Marketing Dive)")
     sf = sub.add_parser("add-file", help="index a PDF you downloaded yourself (for sources whose robots.txt blocks crawlers)")
     sf.add_argument("path")
     sf.add_argument("--source", default="openstax", help="source id the file belongs to (default: openstax)")
@@ -67,6 +68,10 @@ def main(argv=None) -> int:
             print(f"[{d['org']}] {d['title']}" + (f" (p.{d['page']})" if d["page"] else "") + f"\n  {d['url']}\n  {d['snippet']}\n")
         if not hits:
             print("no matches (run: uv run python -m app.knowledge sync)")
+        return 0
+    if a.cmd == "updates":
+        from . import updates
+        print(updates.sync())
         return 0
     if a.cmd == "add-file":
         import hashlib

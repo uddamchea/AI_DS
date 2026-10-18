@@ -1,0 +1,221 @@
+"""Workspace: facts layer, contact planner, briefing, history, industry updates and their API."""
+import json
+
+import pandas as pd
+import pytest
+from bankish import bankish
+from conftest import SAMPLES
+from fastapi.testclient import TestClient
+
+from app import briefing, config, history
+from app.facts import build_facts, lookup, plan, wilson
+from app.knowledge import updates
+
+
+@pytest.fixture(scope="module")
+def bank_facts():
+    return build_facts(bankish(), "bank.csv")
+
+
+def test_wilson_interval_contains_the_rate_and_handles_zero():
+    lo, hi = wilson(30, 100)
+    assert lo < 0.30 < hi and 0 <= lo and hi <= 1
+    assert wilson(0, 0) == [0.0, 0.0]
+
+
+def test_roles_on_bank_like_data(bank_facts):
+    r = bank_facts["meta"]["roles"]
+    assert r["kind"] == "customer_outcome"
+    assert r["outcome"] == {"column": "y", "positive": "yes"}
+    assert r["contacts"] == "campaign" and r["recency"] == "pdays" and r["prior_outcome"] == "poutcome"
+    assert r["channel"] == "contact" and r["leakage"] == ["duration"]
+    assert "duration" not in r["segment_candidates"] and "job" in r["segment_candidates"]
+    assert bank_facts["meta"]["period"]["has_year"] is False
+
+
+def test_bank_facts_kpis_segments_and_alerts(bank_facts):
+    k = {x["id"]: x for x in bank_facts["kpis"]}
+    assert k["customers"]["value"] == 6000
+    cr = k["conversion_rate"]
+    assert cr["ci"][0] < cr["value"] < cr["ci"][1]
+    job = {r["value"]: r for r in bank_facts["segments"]["job"]}
+    assert job["student"]["lift"] > 1.5 and sum(r["n"] for r in job.values()) == 6000
+    ids = [a["id"] for a in bank_facts["alerts"]]
+    assert ids[0] == "leakage:duration"                       # high severity first
+    assert "segment_high:job=student" in ids and "sentinel:pdays" in ids
+    assert bank_facts["model"]["excluded"] == ["duration"]
+    assert "duration" not in [d["feature"] for d in bank_facts["model"]["top_drivers"]]
+    json.dumps(bank_facts)                                     # serialisable, no NaN objects
+
+
+def test_lookup_resolves_citations(bank_facts):
+    assert lookup(bank_facts, "kpis.conversion_rate")["id"] == "conversion_rate"
+    assert lookup(bank_facts, "segments.job.job=student")["value"] == "student"
+    assert lookup(bank_facts, "alerts.leakage:duration")["severity"] == "high"
+    assert lookup(bank_facts, "meta.rows") == 6000
+    assert lookup(bank_facts, "kpis.nope") is None
+
+
+def test_plan_respects_pool_caps_and_beats_even_split(bank_facts):
+    p = plan(bank_facts, {"pool": 2000, "reserve_pct": 0.1, "alpha": 1.0, "split_by": "job"})
+    assert p["reserve"] == 200 and p["allocated"] + p["unallocated"] == 1800 and p["unallocated"] == 0
+    assert p["vs_even"] > 0
+    top = p["rows"][0]
+    assert top["value"] in ("student", "retired")
+    even = plan(bank_facts, {"pool": 2000, "alpha": 0.0, "split_by": "job"})
+    counts = [r["contacts"] for r in even["rows"]]
+    assert max(counts) - min(counts) <= 1 and abs(even["vs_even"]) < 1e-9
+
+
+def test_plan_caps_contacts_per_customer_and_excluded_segments(bank_facts):
+    small = min(bank_facts["segments"]["job"], key=lambda r: r["n"])
+    p = plan(bank_facts, {"pool": 100000, "reserve_pct": 0, "alpha": 1, "split_by": "job", "max_per_customer": 1})
+    for r in p["rows"]:
+        assert r["contacts"] <= r["n"]
+    assert p["allocated"] == 6000 and p["unallocated"] == 94000
+    p2 = plan(bank_facts, {"pool": 1000, "split_by": "job", "include": [small["id"]]})
+    assert [r["contacts"] for r in p2["rows"] if r["id"] != small["id"]] == [0] * 5
+
+
+def test_planner_refuses_campaign_level_data():
+    f = build_facts(pd.read_csv(SAMPLES / "marketing_campaigns.csv"), "marketing_campaigns.csv")
+    assert f["meta"]["kind"] == "campaign_performance"
+    assert {"cpa", "roas", "ctr"} <= {k["id"] for k in f["kpis"]}
+    with pytest.raises(ValueError):
+        plan(f, {})
+
+
+def test_churn_outcome_is_worded_as_churn_and_high_churn_is_a_risk():
+    f = build_facts(pd.read_csv(SAMPLES / "telco_churn.csv"), "telco_churn.csv")
+    assert {k["id"]: k["label"] for k in f["kpis"]}["conversion_rate"] == "Churn rate"
+    highs = [a for a in f["alerts"] if a["id"].startswith("segment_high:")]
+    assert highs and all(a["kind"] == "risk" for a in highs)
+
+
+def test_offline_briefing_has_all_headings_and_only_verified_numbers(bank_facts):
+    md = briefing.offline_briefing(bank_facts)
+    for h in briefing.HEADINGS:
+        assert f"## {h}" in md
+    v = briefing.validate(md, bank_facts)
+    assert v["bad_refs"] == [] and v["unverified"] == []
+
+
+def test_validator_flags_invented_numbers_and_bad_citations(bank_facts):
+    md = ("## Headline\nConversion is 11.0% [fact:kpis.conversion_rate].\n"
+          "Students convert at 87.3% [fact:segments.job.job=nobody].")
+    v = briefing.validate(md, bank_facts)
+    assert v["bad_refs"] == ["segments.job.job=nobody"]
+    assert any("87.3%" in s for s in v["unverified"])
+
+
+class _FakeClient:
+    def __init__(self, text):
+        self.text, self.calls = text, []
+        self.messages = self
+
+    def create(self, **kw):
+        self.calls.append(kw)
+        return type("R", (), {"content": [type("B", (), {"text": self.text})()]})()
+
+
+def test_briefing_with_model_sends_facts_not_data_and_validates(bank_facts):
+    fake = _FakeClient("## Headline\nRate 99.9% [fact:kpis.conversion_rate].")
+    out = briefing.generate(bank_facts, "weekly", "manager", [], client=fake)
+    sent = fake.calls[0]["messages"][0]["content"]
+    assert "<facts>" in sent and "conversion_rate" in sent and "duration" in sent   # leakage noted
+    assert "tools" not in fake.calls[0]
+    assert out["offline"] is False and out["unverified"]
+
+
+def test_history_save_list_get_delete_and_trim(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "WORKSPACE", tmp_path)
+    monkeypatch.setattr(history, "MAX_ITEMS", 3)
+    ids = [history.save("chat", f"q{i}", {"transcript": []})["id"] for i in range(5)]
+    items = history.list_items()
+    assert len(items) == 3 and history.get(ids[-1])["title"] == "q4"
+    assert history.delete(ids[-1]) and not history.delete(ids[-1])
+    with pytest.raises(KeyError):
+        history.get("../etc/passwd")
+    assert history.clear() == 2
+
+
+RSS = b"""<?xml version="1.0"?><rss version="2.0"><channel>
+<item><title>New cookie consent guidance</title><link>https://www.iab.com/news/a</link>
+<pubDate>Tue, 14 Oct 2026 10:00:00 GMT</pubDate><description>&lt;p&gt;Privacy and consent update for measurement.&lt;/p&gt;</description></item>
+<item><title>Off-site link</title><link>https://evil.example/x</link></item>
+</channel></rss>"""
+
+
+def test_parse_feed_keeps_own_domain_dates_and_topics():
+    src = updates.FEEDS[0][0]
+    items = updates.parse_feed(RSS, "IAB", src.owns)
+    assert len(items) == 1
+    it = items[0]
+    assert it["published"] == "2026-10-14" and it["summary"].startswith("Privacy and consent")
+    assert {"privacy", "measurement"} <= set(it["topics"])
+
+
+def test_updates_sync_skips_blocked_feeds(tmp_path, monkeypatch):
+    from app.knowledge.fetcher import Blocked
+
+    monkeypatch.setattr(config, "KNOWLEDGE_DB", tmp_path / "kb.sqlite")
+
+    class Fake:
+        def __init__(self, sources):
+            pass
+
+        def get(self, url):
+            if "marketingdive" in url:
+                raise Blocked("disallowed by robots.txt")
+            if "ana.net" in url:
+                raise OSError("down")
+            return type("F", (), {"body": RSS})()
+
+        def close(self):
+            pass
+
+    st = updates.sync(fetcher_cls=Fake, log=lambda m: None)
+    assert st["IAB"]["new"] == 1 and "skipped" in st["Marketing Dive"] and "error" in st["ANA"]
+    assert [i["source"] for i in updates.items()] == ["IAB"]
+    assert updates.items(topic="AI") == []
+
+
+@pytest.fixture()
+def api(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "")
+    monkeypatch.setattr(config, "WORKSPACE", tmp_path)
+    monkeypatch.setattr(config, "KNOWLEDGE_DB", tmp_path / "kb.sqlite")
+    from app.main import app
+
+    with TestClient(app) as c:
+        sid = c.post("/api/sessions").json()["session_id"]
+        yield c, sid
+
+
+def test_workspace_api_end_to_end(api):
+    c, sid = api
+    assert c.get(f"/api/sessions/{sid}/facts").status_code == 409
+    assert c.post(f"/api/sessions/{sid}/samples/telco_churn").status_code == 200
+    f = c.get(f"/api/sessions/{sid}/facts").json()
+    assert f["meta"]["kind"] == "customer_outcome" and f["kpis"]
+    p = c.post(f"/api/sessions/{sid}/plan", json={"pool": 500, "split_by": "contract", "save": True}).json()
+    assert p["allocated"] == 450 and p["saved"]["kind"] == "plan"
+    b = c.post(f"/api/sessions/{sid}/briefing", json={"type": "weekly"}).json()
+    assert b["offline"] and "## Headline" in b["markdown"] and b["unverified"] == []
+    kinds = {i["kind"] for i in c.get("/api/history").json()["items"]}
+    assert kinds == {"plan", "briefing"}
+    r = c.post(f"/api/sessions/{sid}/facts/roles", json={"roles": {"segment_candidates": ["contract"]}}).json()
+    assert list(r["segments"]) == ["contract"]
+    assert c.get("/api/updates").json()["items"] == []
+
+
+def test_chat_is_saved_to_history(api):
+    c, sid = api
+    c.post(f"/api/sessions/{sid}/samples/telco_churn")
+    c.post(f"/api/sessions/{sid}/chat", json={"message": "Give me an overview"}).read()
+    items = c.get("/api/history").json()["items"]
+    chat = [i for i in items if i["kind"] == "chat"]
+    assert chat and chat[0]["title"] == "Give me an overview"
+    full = c.get(f"/api/history/{chat[0]['id']}").json()
+    assert full["transcript"][-1]["role"] == "assistant"
+    assert c.delete(f"/api/history/{chat[0]['id']}").json()["deleted"]
