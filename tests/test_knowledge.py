@@ -287,3 +287,12 @@ def test_unreachable_robots_txt_fails_closed():
     src = Source(id="x", name="X", short="X", domains=("127.0.0.1",), min_delay=0)
     with pytest.raises(Blocked, match="robots"):
         fetcher((src,)).get("http://127.0.0.1:9/page")   # nothing listens on port 9
+
+
+def test_add_file_indexes_a_local_pdf_under_its_source(kb, tmp_path, capsys):
+    from app.knowledge.__main__ import main
+    f = tmp_path / "book.pdf"
+    f.write_bytes(make_pdf(GLOSSARY * 3))
+    assert main(["add-file", str(f)]) == 0
+    assert "added book.pdf to OpenStax" in capsys.readouterr().out
+    assert kb.status()["sources"]["openstax"]["docs"] == 1

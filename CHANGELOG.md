@@ -10,10 +10,15 @@ the update (`git pull`, `uv sync`, `uv run python -m app`).
   OpenStax (Rice University). Its licence (CC BY 4.0) allows reuse with credit. Answers cite it as
   "OpenStax", next to IAB and ANA.
 
+- OpenStax asks automated tools not to download its files, so the app doesn't. Instead you download
+  the PDF once in your browser and add it with a new command, `add-file`.
+
 **How to test**
 1. Pull the update, then run `uv sync`.
-2. Run `uv run python -m app.knowledge sync` (needs internet; takes a few minutes).
-3. Run `uv run python -m app.knowledge status`: an "openstax" line should show 1 document.
+2. In your browser, download
+   https://assets.openstax.org/oscms-prodcms/media/documents/principles-marketing_-_WEB.pdf
+3. Run `uv run python -m app.knowledge add-file ~/Downloads/principles-marketing_-_WEB.pdf`:
+   it should say "added ... to OpenStax: N passages".
 4. Run `uv run python -m app.knowledge search "market segmentation"`: results should include OpenStax.
 5. Start the app, open the marketing campaigns sample and ask "How should I segment these customers?
    Cite sources." Look for "OpenStax" under "Sources consulted".
