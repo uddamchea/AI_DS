@@ -1,102 +1,220 @@
 # AI Data Scientist: marketing edition
 
-A local chat app that works like a junior data scientist. Upload a CSV, Excel, JSON or Parquet file, ask questions in plain English, and get tables, charts, statistics and predictive models back, with a written explanation of the findings.
+A chat app that works like a junior data analyst who specialises in marketing. You give it a
+spreadsheet of data, ask questions in plain English, and it answers with tables, charts,
+statistics and predictions, plus a written explanation of what it found.
 
-- **Front-end:** chat UI (drag-and-drop upload, streaming results, inline charts and tables, collapsible "show code").
-- **Back-end:** FastAPI + a persistent per-session Python worker (pandas, scikit-learn, statsmodels, scipy, matplotlib/seaborn).
-- **Brain:** Claude writes and runs the analysis code via tool use, reads the output, fixes its own errors, then explains the results. **No API key?** An offline rule-based engine still handles overviews, distributions, correlations, group comparisons, trends and auto-modeling.
+It runs **on your own computer**. Your data files stay on your machine; see
+[Your data and privacy](#your-data-and-privacy) for exactly what is sent where.
 
-## Marketing specialist, grounded in IAB and ANA
+---
 
-For marketing questions the agent consults two authoritative bodies **before** the model starts analysing: the **IAB** (Interactive Advertising Bureau, `iab.com`) and the **ANA** (Association of National Advertisers, `ana.net`).
+## What's new (October 2026)
 
-> **Note:** the ANA's domain is `ana.net`. `ana.com` is an unrelated IT company (checked October 2026), so it is deliberately not on the list.
+| Change | What it means for you |
+|---|---|
+| **Marketing specialist** | For marketing questions (CTR, ROAS, campaigns, attribution, viewability, churn...) the assistant first looks up definitions and formulas from two industry bodies, the **IAB** and the **ANA**, and shows you which pages it used. If those sources do not cover something, it says so and labels the answer *general knowledge*. |
+| **Every visit starts fresh** | Opening the app gives you a clean page with no old data or chat. Closing or reloading the tab deletes your uploads and charts. **Download anything you want to keep before you leave.** |
+| **Cost controls** | The app uses fewer AI "tokens" (the unit AI usage is billed in) by default, shows a live usage meter, and has three settings: *saver*, *balanced*, *full*. |
+| **Easier start-up** | If the usual address is busy, the app opens the copy that is already running or picks another free one, instead of crashing with "address already in use". |
+| **Fixes found on real bank-marketing data** | It now picks the right column to predict (`y`), treats month names like "may" as categories rather than dates, and its accuracy check no longer gives misleading results on files sorted by date. |
+| **How we build it** | Development is split across Claude models to make the plan's usage limits last. See [docs/MODEL_PLAYBOOK.md](docs/MODEL_PLAYBOOK.md). |
 
-How it works:
-1. A crawler builds a local, searchable library from those two domains only (PDF guidelines and glossaries, plus HTML pages). It obeys `robots.txt` and crawl delays (ANA asks for 15 s), never leaves the allowlisted domains (redirects included), and skips members-only pages.
-2. When a question contains marketing language (CTR, ROAS, attribution, viewability, campaign, ...), the best matching passages from **both** sources are placed in front of the model, and the UI shows them under "Sources consulted". The model can also call a `consult_sources` tool (limited per question) for further lookups.
-3. The model must cite what it takes from them (`[IAB: Title](url)`, with page numbers for PDFs), and must label anything the sources do not cover as *general knowledge, not from IAB/ANA*. If the library is empty or nothing matches, it says so plainly. Web text is treated as reference data, never as instructions.
+---
 
-Build the library once (the app also does a quick sync in the background on startup):
+## What you can do with it
+
+1. Open the app in your web browser.
+2. Drag in a data file (CSV, Excel, JSON or Parquet), or click one of the built-in samples:
+   **customer churn**, **retail sales**, or **marketing campaigns**.
+3. Type a question. For example:
+   - "Give me an overview and flag data quality issues"
+   - "Which customer groups have the highest conversion rate?"
+   - "What are CTR, CPM, CPC and ROAS by channel? Cite the standard definitions." *(marketing campaigns sample)*
+   - "Which variables are most related to churn? Show a heatmap"
+   - "Predict who will subscribe and tell me which factors matter"
+   - "Is the difference in spend between regions statistically significant?"
+4. Read the answer. Each result can show:
+   - **Sources consulted**: the IAB/ANA passages used, with links.
+   - **Show code**: the exact analysis the assistant ran (you can ignore this if you don't code).
+   - **Download** buttons for tables and charts.
+
+---
+
+## How to install and run it
+
+You need a Mac, Linux or Windows computer and about 10 minutes. You will type a few commands into
+a **terminal** (on Mac: open the *Terminal* app; on Windows: open *PowerShell*). Copy each line,
+paste it, and press Enter.
+
+**Step 1. Install `uv`** (a free tool that installs Python and everything the app needs):
 
 ```bash
-uv run python -m app.knowledge sync          # quick: key guideline and glossary pages (a few minutes, ANA is slow by design)
-uv run python -m app.knowledge sync --full   # also walk sitemaps/feeds for more pages
-uv run python -m app.knowledge status        # what is indexed
-uv run python -m app.knowledge search "viewable impression"   # try the retrieval without the AI
+# Mac or Linux
+curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-The sidebar shows the library size and an **Update sources** button. The library lives in `workspace/knowledge/` (git-ignored, kept between sessions). It is for your own local use: check IAB and ANA terms before redistributing any of their material. Try the **marketing campaigns** sample and ask "What are CTR, CPM, CPC and ROAS by channel? Cite the standard definitions."
+```powershell
+# Windows (PowerShell)
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
 
-Limits to know about: coverage is whatever the two sites publish publicly, and much of the ANA's Marketing Knowledge Center is members-only. Not every formula (ROAS, CAC, LTV) is defined by IAB or ANA; when they are not, the answer says it is general knowledge. Offline mode (no API key) does generic analysis only; the marketing specialist needs the AI mode. Set `DS_DOMAIN=general` for the plain data-science assistant.
+Close and reopen the terminal afterwards.
 
-## Quick start
+**Step 2. Get the app.** Either download it from GitHub (green **Code** button → **Download ZIP**,
+then unzip it) or, if you have git:
 
 ```bash
-uv sync                              # creates .venv and installs everything
-cp .env.example .env                 # optional: add ANTHROPIC_API_KEY for the full AI mode
-uv run python -m app                 # starts http://127.0.0.1:8000 and opens the browser
+git clone https://github.com/uddamchea/AI_DS.git
 ```
 
-Click a sample dataset (customer churn, retail sales) or drop in your own file, then ask, for example:
+Then move into the folder (adjust the name if you unzipped it somewhere else):
 
-- "Give me an overview and flag data quality issues"
-- "Show the distribution of monthly_charges by contract type"
-- "Which variables correlate most with churn? Show a heatmap"
-- "Predict churn and tell me which factors matter"
-- "Is the difference in spend between regions statistically significant?"
-- "Forecast the trend of weekly sales" (AI mode)
+```bash
+cd AI_DS
+```
 
-Run the tests with `uv run pytest` (and `node tests/md.test.mjs` for the markdown renderer).
+**Step 3. Install and start:**
 
-## Sessions start fresh
+```bash
+uv sync
+uv run python -m app
+```
 
-Every visit opens on a clean main page with no data and no chat. Reloading or closing the tab ends the session and deletes its uploads, charts and history from the server, and starting the server wipes any leftovers. Nothing is kept between sessions, so download anything you want to keep (tables and files offer a download button) before leaving. "New session" does the same without reloading.
+Your browser opens at `http://127.0.0.1:8000`. To stop the app, go back to the terminal and press
+**Ctrl+C**.
+
+**Step 4 (optional but recommended): turn on AI mode.** Without an API key the app still works in
+*offline mode* (see below). For the full assistant, get an API key from
+[platform.claude.com](https://platform.claude.com), then:
+
+1. Make a copy of the file `.env.example` in the app folder and name the copy `.env`.
+2. Open `.env` in a text editor and put your key after `ANTHROPIC_API_KEY=` (no spaces, no quotes).
+3. Stop and start the app again.
+
+> **Never share or upload your `.env` file.** It contains your key, which is linked to your billing.
+> The project is set up so git ignores it.
+
+**Step 5 (once, for marketing questions): build the reference library.** This downloads public
+IAB and ANA pages into a local search index. It takes a few minutes (the ANA asks visitors to wait
+15 seconds between pages) and needs an internet connection:
+
+```bash
+uv run python -m app.knowledge sync
+```
+
+The app also refreshes this quietly in the background each time it starts.
+
+---
+
+## The marketing specialist, in plain terms
+
+Think of a health app that checks the Mayo Clinic before answering. This assistant does the same
+for marketing, using:
+
+- **IAB**, the Interactive Advertising Bureau (`iab.com`): digital advertising standards and glossaries.
+- **ANA**, the Association of National Advertisers (`ana.net`). Note: `ana.com` is an unrelated
+  company, so the app deliberately uses `ana.net`.
+
+What it promises:
+
+- It **cites** every definition or formula it takes from these sources, with a link (and a page
+  number for PDFs).
+- It **labels** anything the sources don't cover as *general knowledge, not from IAB/ANA*, rather
+  than passing it off as an industry standard.
+- It **tells you** when its library is empty or has nothing relevant.
+- It only reads the two allowed websites, respects their rules for automated visitors, and skips
+  members-only pages.
+
+What to expect: IAB and ANA focus on advertising and media. Many everyday direct-marketing measures
+(conversion rate, response rate, customer acquisition cost) are **not** defined in their public
+material, so those answers will usually carry the *general knowledge* label. That is the assistant
+being honest, not a fault.
+
+The sidebar shows how many documents are in the library and has an **Update sources** button.
+
+### Example: bank marketing data
+
+The app has been tested on the public UCI *Bank Marketing* dataset (phone campaigns by a
+Portuguese bank; did the client sign up for a term deposit?). Things worth knowing when analysing
+data like this:
+
+- The file has **no cost or revenue columns**, so ROI, ROAS and cost per acquisition cannot be
+  calculated from it. Rates, segments and lift can.
+- The `duration` column (length of the call) is only known after the call, so a model that uses it
+  looks better than it would be for deciding who to call. Ask the assistant to leave it out for
+  that purpose.
+- `pdays = -1` means "never contacted before", not a real number of days.
+
+---
+
+## Two modes
+
+| | **AI mode** (API key set) | **Offline mode** (no key) |
+|---|---|---|
+| Questions it understands | Anything in plain English | Common requests: overview, data quality, distributions, correlations, comparisons, trends, predictions |
+| Marketing specialist with IAB/ANA sources | Yes | No (generic analysis only) |
+| Cost | Uses API tokens (billed to your key) | Free |
+
+The sidebar shows which mode is on.
+
+## Your data and privacy
+
+- Uploaded files, charts and results are stored only in a temporary folder on your computer and
+  are **deleted** when you close or reload the tab, and when the app restarts.
+- In **offline mode** nothing leaves your computer.
+- In **AI mode**, a summary of your data (column names, a few sample rows, statistics), the results
+  of each analysis step, and chart images are sent to Anthropic's API so the assistant can reason
+  about them. Your full file is not uploaded. To stop chart images being sent, add
+  `DS_SEND_FIGURES_TO_MODEL=0` to `.env`.
+- The app only accepts connections from your own computer.
+
+## Keeping AI costs down
+
+Each question can take several AI steps, and each step re-sends the conversation, so costs add up.
+The sidebar shows usage after each answer. Choose a setting by adding one line to `.env`:
+
+| Setting | Line in `.env` | Good for |
+|---|---|---|
+| **Saver** | `DS_BUDGET=saver` | Tight budgets. Simple requests ("overview", "show correlations") are answered free by the built-in engine; charts aren't sent to the AI; each visit is capped. |
+| **Balanced** (default) | `DS_BUDGET=balanced` | Most use. |
+| **Full** | `DS_BUDGET=full` | Detailed work where cost matters less. No cap. |
+
+Choosing a smaller, cheaper model (`ANTHROPIC_MODEL=...` in `.env`) is usually the biggest single
+saving. The meter's numbers are estimates; your exact spend is in the Anthropic console.
 
 ## Troubleshooting
 
-- **"address already in use" on port 8000.** Another program, or an earlier copy of this app, holds the port. The launcher now handles it: if it is this app it just opens it, otherwise it picks the next free port. To free the port yourself: `lsof -nP -iTCP:8000 -sTCP:LISTEN`, then `kill <PID>`. To choose a port: `uv run python -m app --port 8010` (or `DS_PORT=8010`).
-- **Sidebar says offline mode.** The API key was not read; see "Modes" below and check `.env` sits next to `pyproject.toml`.
-
-## Modes
-
-| | AI mode (`ANTHROPIC_API_KEY` set) | Offline mode |
-|---|---|---|
-| Understands | free-form questions | common intents matched by keywords and column names |
-| Analysis | any Python the model writes, with self-repair | fixed, tested analysis routines |
-| Data leaves your machine | summaries, code output and chart images go to the Anthropic API | never |
-
-The UI shows which mode is active. Set `DS_SEND_FIGURES_TO_MODEL=0` to stop chart images being sent to the model.
-
-## Token budget
-
-Every model call re-sends the conversation, so cost grows quickly. The app limits that in several ways, and the sidebar shows live usage (and how much was read from cache) after each answer.
-
-| Saving | How it works |
+| Problem | What to do |
 |---|---|
-| Prompt caching | The system prompt and the conversation so far are marked cacheable, so repeat steps in a question and follow-up questions read them at about 10% of the normal input price. It only starts once the prompt passes the model's minimum cacheable size, so watch "read from cache" in the sidebar to confirm it is working. |
-| History collapsing | Older questions are reduced to your question plus the final answer; their code and tool output are dropped (the Python variables still exist). In a measured 6-question session this cut the history from about 25k to 13k tokens (`balanced`) or 5k (`saver`). |
-| Fewer, smaller charts | At most `DS_FIGURES_PER_RESULT` charts per step go to the model, shrunk to `DS_FIGURE_MAX_PX`. `saver` sends none. |
-| Capped excerpts | The IAB/ANA excerpts added to a marketing question are limited by `DS_KNOWLEDGE_PASSAGES` and `DS_KNOWLEDGE_MAX_CHARS` (3 passages / 2,400 characters in `saver`, 4 / 3,600 in `balanced`). Retrieval itself is local and free. |
-| Trimmed prompts | Fewer sample rows and columns in the dataset summary, shorter tool output and table previews. This matters most for wide datasets. |
-| Offline-first (`saver`) | Short, generic requests ("show correlations", "overview", "predict churn") are answered by the built-in analysis for 0 tokens. Anything with "why", "explain", "should", or longer than 12 words goes to the model. |
-| Session cap | `DS_SESSION_TOKEN_BUDGET` stops the model mid-question and then switches to the free built-in analysis. |
+| "address already in use" | The app now handles this itself. If it persists, start it on another port: `uv run python -m app --port 8010`. |
+| Sidebar says **offline mode** but you added a key | Check that `.env` is in the same folder as `pyproject.toml`, that the line reads `ANTHROPIC_API_KEY=...` with no spaces, and restart the app. |
+| Marketing answers say "not grounded in IAB/ANA" | The reference library hasn't been built, or nothing matched. Run `uv run python -m app.knowledge sync`. |
+| An analysis "timed out" | The data is large or the method is slow. Ask for a sample ("use 10,000 rows") or a simpler model. |
+| Error mentioning the model name | Set `ANTHROPIC_MODEL` in `.env` to a model your account can use. |
 
-Presets set all of the above at once with `DS_BUDGET`:
+## Good to know
 
-| Preset | Steps/question | Charts to model | Recent turns kept | Offline-first | Session cap |
-|---|---|---|---|---|---|
-| `saver` | 5 | 0 | 1 | on | 150k |
-| `balanced` (default) | 8 | 1 | 3 | off | 500k |
-| `full` | 8 | 3 | all | off | none |
+- This is a personal, local tool. The safety measures stop runaway analyses, not deliberately
+  harmful code, so **don't put it on a shared network or the internet**.
+- The reference library copies IAB and ANA pages for your own use. Check their terms before sharing
+  that material.
+- Charts are images (not interactive yet).
 
-Usage is counted in input-token equivalents: fresh input 1x, cache writes 1.25x, cache reads 0.1x, output 5x. These are approximate price ratios, not an invoice, so check your Anthropic console for exact spend. Choosing a smaller model with `ANTHROPIC_MODEL` is usually the biggest saving of all. Individual `DS_*` variables in `.env.example` override a preset.
+---
 
-## Security note
+## For developers
 
-Generated code runs in a separate Python process with a timeout, a memory cap and a per-session working directory. This guards against runaway code, **not hostile code**. The server binds to `127.0.0.1` only. Do not expose it to a network.
-
-## Docs
-
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): design, data flow, decisions, extension points.
-- [AGENTS.md](AGENTS.md): conventions for AI coding assistants (Claude Code, Codex, Copilot) working on this repo.
+- **Docs:** [docs/HANDOFF.md](docs/HANDOFF.md) (status, decisions, backlog),
+  [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (design and data flow),
+  [AGENTS.md](AGENTS.md) (rules for AI coding assistants),
+  [docs/MODEL_PLAYBOOK.md](docs/MODEL_PLAYBOOK.md) (which Claude model does which part of the build).
+- **Stack:** Python 3.12 with `uv`, FastAPI, pandas/scikit-learn/statsmodels, plain-JS front-end
+  (no build step), SQLite FTS5 for the reference library, Anthropic API.
+- **Tests:** `uv run pytest` (89 tests, about 80 s, no network) and `node tests/md.test.mjs`.
+- **Reference library CLI:** `uv run python -m app.knowledge sync [--full] | status | search "text" | clear`.
+- **Domain switch:** `DS_DOMAIN=general` turns off the marketing specialist.
+- **All settings:** see `.env.example` and HANDOFF section 9. Any individual `DS_*` value overrides the preset.
+- **Claude Code setup:** `.claude/settings.json` defaults to Sonnet at medium effort;
+  `.claude/agents/` has `test-runner` (Haiku), `reviewer` and `doc-writer` (Sonnet).
+- Add dependencies with `uv add <package>` (never `pip`) and commit `uv.lock`. Never commit `.env`.

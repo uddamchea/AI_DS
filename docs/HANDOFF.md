@@ -1113,6 +1113,7 @@ Chronological summary of the conversation that produced this build.
 8. **Launcher** (D15): `address already in use` on port 8000 → idempotent launcher; zsh note: do not type `<PID>` literally; use `lsof -ti :8000 | xargs kill`.
 9. **Source research for the bank data** (section 11): IAB glossary lacks conversion/response rate; ANA/DMA report is gated; UMD recommended. Found and fixed an `robots.txt` fail-open bug.
 10. **Handoff preparation**: testing the real bank file found and fixed three defects (wrong target `poutcome` instead of `y`, `month` parsed as dates, unshuffled CV giving AUC 0.49), plus a too-narrow marketing-query detector.
+11. **Moved to a claude.ai Project; model delegation**: added `.claude/settings.json` (Sonnet, medium effort), subagents `test-runner` (Haiku), `reviewer` and `doc-writer` (Sonnet), and `docs/MODEL_PLAYBOOK.md` mapping each backlog item to a model to stretch the plan's 5-hour and weekly limits. `CLAUDE.md` no longer auto-loads this file every turn. README rewritten for non-technical readers.
 
 ---
 
