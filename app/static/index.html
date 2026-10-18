@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI Data Scientist</title>
+  <title>AI_DS Marketing Workspace</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='8' width='3' height='6' fill='%232a78d6'/%3E%3Crect x='6.5' y='4' width='3' height='10' fill='%23eb6834'/%3E%3Crect x='11' y='6' width='3' height='8' fill='%231baf7a'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/style.css">
 </head>
@@ -14,6 +14,7 @@
         <h1>AI Data Scientist</h1>
         <p id="tagline">Chat with your data</p>
       </div>
+      <nav class="ws-nav" id="ws-nav" aria-label="Workspace pages"></nav>
       <div class="datasets" id="datasets"></div>
       <div class="rail-actions">
         <button type="button" id="add-file" class="btn btn-quiet btn-block">Add a data file</button>
@@ -21,6 +22,7 @@
                accept=".csv,.tsv,.txt,.xlsx,.xls,.json,.parquet" aria-label="Choose data files">
       </div>
       <div class="rail-foot">
+        <div class="ws-history" id="ws-history"></div>
         <div class="library" id="library" hidden>
           <p class="library-text" id="library-text"></p>
           <button type="button" class="link" id="library-sync">Update sources</button>
@@ -39,8 +41,12 @@
 
     <main class="stage">
       <div class="stage-bar">
-        <button type="button" class="btn btn-quiet" id="toggle-rail" aria-controls="rail" aria-expanded="false">Your data</button>
+        <button type="button" class="btn btn-quiet" id="toggle-rail" aria-controls="rail" aria-expanded="false">Menu</button>
+        <p class="crumbs" id="crumbs"></p>
+        <span class="badge" id="data-badge" hidden></span>
+        <button type="button" class="btn btn-quiet theme-btn" id="theme" aria-label="Switch light or dark theme">◐</button>
       </div>
+      <section class="page" id="page" hidden aria-live="polite"></section>
       <div class="scroller" id="scroller">
         <div class="thread" id="thread" aria-live="polite"></div>
       </div>
@@ -57,5 +63,6 @@
   <div class="dropveil" id="dropveil" hidden>Drop your file to load it</div>
   <script src="/static/md.js"></script>
   <script src="/static/app.js"></script>
+  <script src="/static/workspace.js"></script>
 </body>
 </html>

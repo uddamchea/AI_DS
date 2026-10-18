@@ -195,8 +195,8 @@ actions. Arrow keys to move; Print to PDF via the browser.
   `{id, kind: "chat"|"briefing"|"plan", title, created, dataset: {name, rows, hash}, messages|markdown|plan}`.
 - Sidebar "History" lists the latest 20; opening a chat restores its messages (read-only, with
   "Continue" if the same data is loaded, matched by hash). Delete per item and "Clear all".
-- Uploaded data is not kept (it is deleted on tab close, as today). Charts in old chats are kept as
-  PNG copies inside the history item, so they still show.
+- Uploaded data is not kept (it is deleted on tab close, as today). **As built:** charts are not
+  copied into history; old chats show their text and tables with a note that charts are not kept.
 - Config: `DS_HISTORY=on|off` (default on), `DS_HISTORY_MAX=200` items.
 
 ---
@@ -205,10 +205,10 @@ actions. Arrow keys to move; Print to PDF via the browser.
 
 ### 4.1 Where it runs
 
-`app/facts/` (new package), pure pandas/numpy/scipy/scikit-learn, **no AI calls**. It is built once
+`app/facts.py` (as built: one module), pure pandas/numpy/scipy/scikit-learn, **no AI calls**. It is built once
 per loaded dataset, right after profiling, in the session worker, and cached as
 `sessions/<id>/facts.json`. Target is under 3 s on the 45k-row bank file. The front end only reads
-it; the Contact planner calls `POST /api/s/{sid}/plan` to recompute with new slider values
+it; the Contact planner calls `POST /api/sessions/{sid}/plan` to recompute with new slider values
 (pure function `plan(facts, params)`).
 
 ### 4.2 Column roles (detection, editable)
@@ -299,10 +299,10 @@ phase C after the customer-outcome path.
 
 | Method + path | Returns |
 |---|---|
-| `GET /api/s/{sid}/facts` | facts.json (builds it if missing; 409 if no data) |
-| `POST /api/s/{sid}/facts/roles` | update roles → rebuild → facts |
-| `POST /api/s/{sid}/plan` | `{pool, reserve_pct, alpha, max_per_customer, split_by, include[]}` → plan rows + totals |
-| `POST /api/s/{sid}/briefing` | `{type, audience}` → streamed Markdown + `{model, offline, unverified[]}` |
+| `GET /api/sessions/{sid}/facts` | facts.json (builds it if missing; 409 if no data) |
+| `POST /api/sessions/{sid}/facts/roles` | update roles → rebuild → facts |
+| `POST /api/sessions/{sid}/plan` | `{pool, reserve_pct, alpha, max_per_customer, split_by, include[]}` → plan rows + totals |
+| `POST /api/sessions/{sid}/briefing` | `{type, audience}` → streamed Markdown + `{model, offline, unverified[]}` |
 | `GET /api/updates?source=&topic=` | industry update items |
 | `GET/DELETE /api/history[/{id}]` | history list / item / delete |
 

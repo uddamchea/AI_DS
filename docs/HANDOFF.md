@@ -1086,7 +1086,7 @@ Behaviour of this build on the file (verified): loads in 0.4 s; `month` is categ
 
 ## 14. Backlog for the next session
 
-> **New direction (2026-10-18):** see [PRODUCT_PLAN.md](PRODUCT_PLAN.md): turn the chat app into a marketing workspace (command center, segments, budget allocation, alerts, industry-updates crawler, cited AI briefing). Its phases B–G take priority over items 5–7 below once the team approves it.
+> **New direction (2026-10-18):** see [PRODUCT_PLAN.md](PRODUCT_PLAN.md): turn the chat app into a marketing workspace (command center, segments, budget allocation, alerts, industry-updates crawler, cited AI briefing). Phases B–G were built on 2026-10-18 (`app/facts.py`, `app/briefing.py`, `app/history.py`, `app/knowledge/updates.py`, `app/static/workspace.js`; tests in `tests/test_workspace.py`). Not yet verified with a real API key or live feeds.
 
 Ordered. Each item should land with tests.
 

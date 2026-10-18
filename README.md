@@ -13,8 +13,11 @@ It runs **on your own computer**. Your data files stay on your machine; see
 
 | Change | What it means for you |
 |---|---|
+| **Marketing workspace (new)** | Load a file and the app builds ready-made pages in the left menu: **Command center** (headline numbers and what needs attention), **Segments** (which customer groups convert best, with honest ranges), **Contact planner** (split a pool of calls across groups and see expected results), **Campaign planner**, **Alerts**, **AI briefing** (a cited weekly summary; every number links to where it came from), **Industry updates** (IAB, ANA and Marketing Dive headlines), **Knowledge library**, **Ask** (the chat) and **Presentation** (meeting slides). Switch between **Manager** and **Analyst** views at the top of the menu. |
+| **History** | Past chats, briefings and saved contact plans are listed under *History* in the menu and kept on your computer. Data files still need re-uploading each visit. |
+| **Third source: OpenStax** | The free textbook *Principles of Marketing* (OpenStax) can be added to the reference library next to IAB and ANA. See [Getting the textbook](#getting-the-textbook). |
 | **Marketing specialist** | For marketing questions (CTR, ROAS, campaigns, attribution, viewability, churn...) the assistant first looks up definitions and formulas from two industry bodies, the **IAB** and the **ANA**, and shows you which pages it used. If those sources do not cover something, it says so and labels the answer *general knowledge*. |
-| **Every visit starts fresh** | Opening the app gives you a clean page with no old data or chat. Closing or reloading the tab deletes your uploads and charts. **Download anything you want to keep before you leave.** |
+| **Every visit starts fresh** | Opening the app gives you a clean page with no loaded data. Closing or reloading the tab deletes your uploads and charts (chat text and briefings stay in *History*). **Download charts you want to keep before you leave.** |
 | **Cost controls** | The app uses fewer AI "tokens" (the unit AI usage is billed in) by default, shows a live usage meter, and has three settings: *saver*, *balanced*, *full*. |
 | **Easier start-up** | If the usual address is busy, the app opens the copy that is already running or picks another free one, instead of crashing with "address already in use". |
 | **Fixes found on real bank-marketing data** | It now picks the right column to predict (`y`), treats month names like "may" as categories rather than dates, and its accuracy check no longer gives misleading results on files sorted by date. |
@@ -106,6 +109,19 @@ uv run python -m app.knowledge sync
 The app also refreshes this quietly in the background each time it starts.
 
 ---
+
+## Getting the textbook
+
+The OpenStax textbook is free (licence CC BY 4.0), but its website asks automated tools not to
+download it, so you add it once by hand:
+
+1. In your browser, download
+   https://assets.openstax.org/oscms-prodcms/media/documents/principles-marketing_-_WEB.pdf
+2. In a terminal in the `AI_DS` folder run
+   `uv run python -m app.knowledge add-file ~/Downloads/principles-marketing_-_WEB.pdf`
+
+To fetch industry-update headlines, click **Fetch latest** on the *Industry updates* page, or run
+`uv run python -m app.knowledge updates`.
 
 ## The marketing specialist, in plain terms
 

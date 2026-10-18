@@ -3,6 +3,35 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-18: Marketing workspace (phases B–G)
+
+**What changed**
+- The app is now a workspace with a menu of pages: Command center, Segments, Contact planner,
+  Campaign planner, Alerts, AI briefing, Industry updates, Knowledge library, Ask (the chat) and
+  Presentation. A Manager / Analyst switch changes the starting page and the menu order.
+- All numbers are calculated from your data without AI, with 95% ranges. The AI briefing only
+  explains them, cites each one, and a built-in check warns about any number it can't match.
+  Without an API key the briefing is filled in from a template.
+- Contact planner: split a pool of calls between customer groups (by past results, evenly, or a
+  blend), cap contacts per customer, hold some back for tests, save the draft or export a CSV.
+- Industry updates: headlines from IAB, ANA and Marketing Dive (skipped automatically if a site
+  doesn't allow automated reading).
+- History: past chats, briefings and saved plans appear in the menu and are kept on your computer.
+- Dark theme by default (◐ button switches to light).
+
+**How to test**
+1. Pull the update, run `uv sync`, then `uv run python -m app`.
+2. Click "Try sample: customer churn". The Command center fills with cards, a trend chart and
+   "What needs attention".
+3. Open **Segments**: change "Split by" and check the bars and table change.
+4. Load your bank file (bank.csv). Open **Contact planner**: move the sliders; the expected
+   conversions and the coloured bar should update. Click **Save draft**; it appears under History.
+5. Open **AI briefing** and click **Generate briefing**. You should see the six sections and a
+   green line "Every number matches the computed facts" (or a yellow box listing what to check).
+6. Open **Industry updates** and click **Fetch latest** (needs internet; ANA is slow). Paste the
+   message that appears back to Claude.
+7. Open **Presentation** and use the arrow keys to move between slides.
+
 ## 2026-10-18: Workspace design (phase A)
 
 **What changed**

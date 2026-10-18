@@ -303,6 +303,7 @@
     for (const msg of data.errors || []) showNotice(msg);
     state.stick = true;
     toBottom();
+    if (window.DSWorkspace) window.DSWorkspace.onData();
   }
 
   async function uploadFiles(files) {
@@ -387,6 +388,7 @@
       status.remove();
       setBusy(false);
       input.focus();
+      if (window.DSWorkspace) window.DSWorkspace.onHistory();
     }
   }
 
@@ -475,6 +477,7 @@
     renderRail();
     renderTranscript([]);
     closeSession(previous);  // the old session's data is deleted from the server
+    if (window.DSWorkspace) window.DSWorkspace.onData();
   }
 
   async function boot() {
@@ -484,7 +487,7 @@
     } catch (e) { showNotice(`Could not reach the server: ${e.message}`); return; }
     renderMode();
     if (state.health.domain === "marketing") {
-      $("#tagline").textContent = "Marketing analytics, grounded in IAB and ANA";
+      $("#tagline").textContent = "Marketing workspace";
       refreshLibrary();
     }
     await startSession();  // every visit starts on a clean main page: no data, no chat
@@ -497,6 +500,10 @@
   });
   // A page restored from the back/forward cache has a deleted session: start over.
   window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
+
+  // Bridge for workspace.js (the manager pages); the chat above is the "Ask" page.
+  window.DSApp = { state, el, api, send, nodesFor, askNode, sysNode, loadSample, showNotice, renderUsage,
+                   chooseFile: () => fileInput.click(), markdown };
 
   boot();
 })();
