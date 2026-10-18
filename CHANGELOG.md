@@ -3,6 +3,16 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-18: Step-by-step setup guide for teammates
+
+**What changed**
+- New [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md): install, API key, first start, a short tour,
+  updating and a troubleshooting table, for people who don't code. Linked from the README.
+
+**How to test**
+1. Give the guide to a teammate and ask them to follow it on a fresh computer.
+2. Note any step where they got stuck and tell Claude.
+
 ## 2026-10-18: Pages always load their latest look
 
 **What changed**

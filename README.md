@@ -46,6 +46,9 @@ It runs **on your own computer**. Your data files stay on your machine; see
 
 ## How to install and run it
 
+> **New to this?** Follow the step-by-step [Setup guide](docs/SETUP_GUIDE.md): installing, adding
+> your API key, starting the app, a 5-minute tour, updating and troubleshooting.
+
 You need a Mac, Linux or Windows computer and about 10 minutes. You will type a few commands into
 a **terminal** (on Mac: open the *Terminal* app; on Windows: open *PowerShell*). Copy each line,
 paste it, and press Enter.
