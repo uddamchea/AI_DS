@@ -3,6 +3,17 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-18: Pages always load their latest look
+
+**What changed**
+- After an update, browsers sometimes kept an old copy of the app's style file, so the new pages
+  looked unstyled. The app now tells the browser when its files have changed.
+
+**How to test**
+1. Pull the update and restart the app (`uv run python -m app`).
+2. Reload the page once. The menu should show grouped links with icons, and the pages should have
+   dark cards and charts.
+
 ## 2026-10-18: Marketing workspace (phases B–G)
 
 **What changed**

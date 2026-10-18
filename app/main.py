@@ -44,7 +44,12 @@ def _session(sid: str) -> Session:
 
 @app.get("/")
 def index():
-    return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-store"})
+    # Version each script/stylesheet link by file time, so browsers never reuse a stale copy after an update.
+    from fastapi.responses import HTMLResponse
+
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    html = re.sub(r'/static/([\w.-]+\.(?:js|css))"', lambda m: f'/static/{m.group(1)}?v={int((STATIC / m.group(1)).stat().st_mtime)}"', html)
+    return HTMLResponse(html, headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/health")
