@@ -1,6 +1,6 @@
 # Product plan: from chatbot to marketing workspace
 
-Status: proposed 2026-10-18, waiting for the team's go-ahead. Inspired by the FoodBridge "network
+Status: approved 2026-10-18 with the decisions below; next step is phase A. Inspired by the FoodBridge "network
 intelligence" app (manager workspace, policy crawler, cited AI briefing, allocation planner).
 
 ## The problem
@@ -64,13 +64,20 @@ Header: search (Ctrl K), a data badge ("Bank marketing · as of May 2010"), a li
 
 Phases B → C → D give the biggest jump: a real workspace with a cited briefing. E–G add depth.
 
-## Decisions needed from the team
+## Decisions (team, 2026-10-18)
 
-1. **Who is the user?** E.g. a marketing manager at a bank, an agency analyst, or a small business.
-   This decides the KPIs on the command center.
-2. **Allocate what?** Budget across channels (needs a cost column) or contacts across segments
-   (works with the bank data now).
-3. **Sign-in and saving:** keep "every visit starts fresh" (simplest, private), or add saved
-   workspaces (needs accounts and a database, like FoodBridge's "Sign in to live workspace")?
-4. **Industry updates:** which sites to follow (e.g. IAB news, ANA news, Google Ads / Meta policy
-   pages)?
+1. **Users:** a marketing manager, and a senior analyst who reports to them. The analyst works in the
+   app (segments, planner, Ask). The manager reads the command center, alerts and AI briefing.
+   Briefings are written for the manager: short and action-first.
+2. **Allocate contacts, not budget, to start.** The bank data has contacts per customer
+   (`campaign`), not spend. The allocation page splits a pool of calls/contacts across segments by
+   expected conversion, with a contact-fatigue cap. Budget allocation follows when a file has a cost column.
+3. **Saving: simple.** No accounts. Chat history (and the briefings made in it) is kept on the user's
+   computer and listed in a sidebar, so you can reopen a past conversation. Uploaded data still
+   needs re-uploading. This replaces "every visit starts fresh" for chats only.
+4. **Industry updates sources:**
+   - **IAB** news and guidelines (iab.com, already allowed).
+   - **ANA** news/RSS (ana.net, already allowed; 15 s crawl delay).
+   - **Marketing Dive** (marketingdive.com): a free daily trade publication with an RSS feed.
+     Its robots.txt is checked on first sync, and it is skipped automatically if crawling isn't allowed.
+   The feed stores headline, date, source link and a 1–2 line summary only, never full articles.

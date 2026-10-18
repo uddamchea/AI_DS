@@ -12,7 +12,7 @@ the update (`git pull`, `uv sync`, `uv run python -m app`).
 
 **How to test**
 1. Open docs/PRODUCT_PLAN.md on GitHub and read "The pages" table.
-2. Answer the four questions under "Decisions needed from the team".
+2. Check the "Decisions" section matches what was agreed.
 
 ## 2026-10-18: OpenStax marketing textbook added as a source
 
