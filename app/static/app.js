@@ -119,8 +119,8 @@
     const hits = ev.results || [];
     if (!hits.length) {
       return el("p", { class: "sources-empty" }, ev.library_docs
-        ? "No matching IAB or ANA passage was found. Definitions in this answer come from general knowledge."
-        : "The IAB/ANA reference library is empty, so this answer is not grounded in their material. Click \u201cUpdate sources\u201d in the sidebar.");
+        ? "No matching IAB, ANA or OpenStax passage was found. Definitions in this answer come from general knowledge."
+        : "The IAB/ANA/OpenStax reference library is empty, so this answer is not grounded in their material. Click \u201cUpdate sources\u201d in the sidebar.");
     }
     const orgs = [...new Set(hits.map((r) => r.org))].join(" and ");
     const n = `${hits.length} passage${hits.length > 1 ? "s" : ""}`;

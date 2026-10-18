@@ -26,7 +26,7 @@ _BASE_TOOLS = [
 CONSULT_SOURCES = {
     "name": "consult_sources",
     "description": (
-        "Search the local library of IAB (iab.com) and ANA (ana.net) material for definitions, formulas, "
+        "Search the local library of IAB (iab.com), ANA (ana.net) and OpenStax textbook material for definitions, formulas, "
         "measurement standards and best practices. Returns cited excerpts. Use it for a marketing concept "
         "that is not already covered by the <reference_excerpts> in the user's message. Give a few keywords, "
         "e.g. 'viewable impression definition' or 'attribution window guidelines'. "

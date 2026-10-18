@@ -3,6 +3,21 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-18: OpenStax marketing textbook added as a source
+
+**What changed**
+- The reference library now has a third source: the free textbook *Principles of Marketing* from
+  OpenStax (Rice University). Its licence (CC BY 4.0) allows reuse with credit. Answers cite it as
+  "OpenStax", next to IAB and ANA.
+
+**How to test**
+1. Pull the update, then run `uv sync`.
+2. Run `uv run python -m app.knowledge sync` (needs internet; takes a few minutes).
+3. Run `uv run python -m app.knowledge status`: an "openstax" line should show 1 document.
+4. Run `uv run python -m app.knowledge search "market segmentation"`: results should include OpenStax.
+5. Start the app, open the marketing campaigns sample and ask "How should I segment these customers?
+   Cite sources." Look for "OpenStax" under "Sources consulted".
+
 ## 2026-10-18: Project setup guide
 
 **What changed**

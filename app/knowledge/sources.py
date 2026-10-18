@@ -70,7 +70,16 @@ ANA = Source(
     note="Much Marketing Knowledge Center content is members-only; only public pages are indexed.",
 )
 
-DEFAULT_SOURCES: tuple[Source, ...] = (IAB, ANA)
+OPENSTAX = Source(
+    id="openstax",
+    name="OpenStax, Principles of Marketing (Rice University, CC BY 4.0)",
+    short="OpenStax",
+    domains=("openstax.org",),
+    seeds=("https://assets.openstax.org/oscms-prodcms/media/documents/principles-marketing_-_WEB.pdf",),
+    note="Free textbook (Gomez-Arias et al., 2023), licensed CC BY 4.0: reuse allowed with attribution.",
+)
+
+DEFAULT_SOURCES: tuple[Source, ...] = (IAB, ANA, OPENSTAX)
 
 
 def load_sources() -> tuple[Source, ...]:

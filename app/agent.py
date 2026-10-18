@@ -250,7 +250,7 @@ def run_turn(session: Session, user_text: str) -> Iterator[dict]:
                         content = ("Lookup limit reached for this question. Answer with what you have, and label "
                                    "anything not supported by the excerpts as general knowledge.")
                     else:
-                        yield {"type": "status", "text": "Consulting IAB and ANA material…"}
+                        yield {"type": "status", "text": "Consulting IAB, ANA and OpenStax material…"}
                         found = knowledge.search(query)
                         yield _sources_event(query, found, auto=False)
                         content = knowledge.excerpts_for_model(found, query)
