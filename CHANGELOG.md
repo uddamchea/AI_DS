@@ -3,6 +3,16 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-18: Project setup guide
+
+**What changed**
+- docs/MODEL_PLAYBOOK.md now has one-time steps for setting up the claude.ai Project (what to paste,
+  which file to add). The README's "How we build it" row summarises which model to pick.
+
+**How to test**
+1. Open docs/MODEL_PLAYBOOK.md on GitHub and follow "Setting up the claude.ai Project".
+2. Start a new chat in the Project with Sonnet selected and ask "summarise the backlog".
+
 ## 2026-10-18: Build process and easier README
 
 **What changed**
