@@ -18,7 +18,7 @@ It runs **on your own computer**. Your data files stay on your machine; see
 | **Cost controls** | The app uses fewer AI "tokens" (the unit AI usage is billed in) by default, shows a live usage meter, and has three settings: *saver*, *balanced*, *full*. |
 | **Easier start-up** | If the usual address is busy, the app opens the copy that is already running or picks another free one, instead of crashing with "address already in use". |
 | **Fixes found on real bank-marketing data** | It now picks the right column to predict (`y`), treats month names like "may" as categories rather than dates, and its accuracy check no longer gives misleading results on files sorted by date. |
-| **How we build it** | The team describes changes in plain English and Claude writes, tests and publishes the code. Work is split across Claude models to make usage limits last. See [docs/MODEL_PLAYBOOK.md](docs/MODEL_PLAYBOOK.md). |
+| **How we build it** | The team describes changes in plain English and Claude writes, tests and publishes the code. Work is split across Claude models to make usage limits last. Work happens in a claude.ai Project, one chat per task: Sonnet for most requests, Opus only for big new features, Haiku for quick questions. Setup and tips: [docs/MODEL_PLAYBOOK.md](docs/MODEL_PLAYBOOK.md). |
 
 ---
 

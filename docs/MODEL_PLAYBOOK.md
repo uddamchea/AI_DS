@@ -17,6 +17,18 @@ which is controlled by `DS_BUDGET` and `ANTHROPIC_MODEL` (see the README).
    than Sonnet, and Sonnet more than Haiku. Every message re-sends the whole conversation, so the
    50th message in a chat costs far more than the 1st.
 
+## Setting up the claude.ai Project (one time)
+
+1. In claude.ai, open **Projects → Create project** and name it "AI_DS".
+2. **Project instructions**: paste this short text (it's sent with every message, so keep it short):
+   > We build the AI_DS app in GitHub repo uddamchea/AI_DS. We don't code: Claude plans, codes, tests,
+   > documents and pushes. Follow CLAUDE.md and docs/MODEL_PLAYBOOK.md in the repo. One backlog item
+   > per chat. End each reply with a short summary and numbered "How to test" steps.
+3. **Project knowledge**: add only `docs/HANDOFF.md` (or connect the GitHub repo). Don't upload the
+   whole code; Claude reads it from GitHub when needed, and extra files make every message cost more.
+4. Keep the HANDOFF in the Project up to date: after a big change, re-upload the latest
+   `docs/HANDOFF.md` from GitHub (Claude tells you when).
+
 ## What you do
 
 | Step | You | Time |
