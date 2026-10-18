@@ -1,27 +1,45 @@
-# Setup guide: run the AI_DS marketing workspace on your computer
+# Setup guide: run the AI_DS marketing workspace in VS Code
 
-For teammates who don't code. It takes about 15 minutes the first time and 1 minute after that.
-Follow the steps in order; copy each command, paste it into the terminal, and press **Enter**.
-
-**What you need:** a Mac or Windows laptop, an internet connection, and access to the GitHub
-project `uddamchea/AI_DS` (ask the project owner to add you if the link below says "404").
+For teammates who already have the `AI_DS` project cloned and open in **VS Code**. About
+10 minutes the first time, 1 minute after that. Copy each command, paste it into VS Code's
+terminal, and press **Enter**.
 
 ---
 
 ## Part 1. One-time setup
 
-### Step 1. Open a terminal
+### Step 1. Open the project and its terminal in VS Code
 
-The terminal is a window where you type commands.
+1. In VS Code: **File → Open Folder…** and pick your `AI_DS` folder (skip if it's already open; the
+   Explorer on the left should show `app`, `docs`, `README.md`).
+2. Open the terminal: menu **Terminal → New Terminal** (or press **Ctrl+`**, the key above Tab).
+   A panel opens at the bottom, already inside the `AI_DS` folder. Use it for every command below.
 
-- **Mac:** press **Cmd+Space**, type `Terminal`, press Enter.
-- **Windows:** press the **Windows key**, type `PowerShell`, press Enter.
+### Step 2. Get the latest version of the project
 
-Keep this window open for all the steps below.
+In the VS Code terminal:
 
-### Step 2. Install `uv` (installs Python and everything the app needs)
+```bash
+git checkout claude/friendly-allen-k1tmfc
+git pull origin claude/friendly-allen-k1tmfc
+```
 
-Mac:
+> The new workspace lives on this branch until it's merged into `main`. After the merge you'll use
+> `git checkout main` and `git pull` instead; the team will tell you.
+
+If git says "Your local changes would be overwritten", run `git stash` and repeat.
+(No-terminal alternative: click the branch name at the bottom-left of VS Code, pick
+`origin/claude/friendly-allen-k1tmfc`, then click the ⟳ sync icon next to it.)
+
+### Step 3. Install `uv` (installs Python and everything the app needs)
+
+Check first; if you see a version number, skip to Step 4:
+
+```bash
+uv --version
+```
+
+Otherwise install it. Mac:
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -33,68 +51,34 @@ Windows:
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-**Close the terminal and open a new one** (so it finds `uv`). Check it worked:
+Then **close the terminal panel (trash-can icon) and open a new one** (Terminal → New Terminal), and
+run `uv --version` again.
 
-```bash
-uv --version
-```
-
-You should see something like `uv 0.9.x`. If you see "command not found", see Troubleshooting.
-
-### Step 3. Install `git` (downloads the project and its updates)
-
-Check whether you already have it:
-
-```bash
-git --version
-```
-
-- If you see a version number, go to Step 4.
-- **Mac:** if a window offers to install "command line developer tools", click **Install**, wait,
-  then run `git --version` again.
-- **Windows:** download and install from https://git-scm.com/download/win (click Next on every
-  screen), then open a new PowerShell window.
-
-### Step 4. Download the project
-
-This puts an `AI_DS` folder in your home folder:
-
-```bash
-cd ~
-git clone https://github.com/uddamchea/AI_DS.git
-cd AI_DS
-```
-
-If GitHub asks you to sign in, use your GitHub account. If it says
-"Could not resolve host: github.com", your internet or VPN is blocking GitHub (see Troubleshooting).
-
-### Step 5. Install the app's parts
+### Step 4. Install the app's parts
 
 ```bash
 uv sync
 ```
 
-The first time this downloads a few hundred MB and takes 1–3 minutes. It ends without an error.
+The first time this downloads a few hundred MB (1–3 minutes). If VS Code asks "We noticed a new
+environment… select it for the workspace?", click **Yes**.
 
-### Step 6 (recommended). Add an API key for AI features
+### Step 5 (recommended). Add an API key for AI features
 
 Without a key the app still works: all pages, numbers, charts, the contact planner and a
 template briefing. With a key you also get AI-written briefings and free-form chat answers.
 
 1. Get a key at https://platform.claude.com (API keys). Each person uses **their own key**; usage is
    billed to that account. Never share it or paste it in chat.
-2. In the `AI_DS` folder, copy the example settings file:
-   - Mac: `cp .env.example .env`
-   - Windows: `copy .env.example .env`
-3. Open it in a text editor:
-   - Mac: `open -e .env`
-   - Windows: `notepad .env`
-4. Find the line `ANTHROPIC_API_KEY=` and paste your key right after the `=` (no spaces, no quotes).
-   Save and close.
+2. In VS Code's Explorer, right-click `.env.example` → **Copy**, then right-click the empty area →
+   **Paste**, and rename the copy to `.env` (or run `cp .env.example .env` on Mac,
+   `copy .env.example .env` on Windows).
+3. Click `.env` to open it, find the line `ANTHROPIC_API_KEY=` and paste your key right after the
+   `=` (no spaces, no quotes). Save with **Cmd+S** / **Ctrl+S**.
 
 `.env` is never uploaded to GitHub; the project ignores it.
 
-### Step 7 (once). Build the reference library
+### Step 6. Build the reference library
 
 This downloads public IAB and ANA pages so the app can cite them. It takes a few minutes:
 
@@ -106,7 +90,7 @@ Optional, for the free OpenStax marketing textbook:
 
 1. In your browser, download
    https://assets.openstax.org/oscms-prodcms/media/documents/principles-marketing_-_WEB.pdf
-2. Run (Mac; on Windows replace `~/Downloads/` with `$HOME\Downloads\`):
+2. In the VS Code terminal run (Mac; on Windows replace `~/Downloads/` with `$HOME\Downloads\`):
 
 ```bash
 uv run python -m app.knowledge add-file ~/Downloads/principles-marketing_-_WEB.pdf
@@ -118,15 +102,18 @@ It should print `added ... to OpenStax: N passages`.
 
 ## Part 2. Start the app (every time)
 
+In VS Code's terminal:
+
 ```bash
-cd ~/AI_DS
 uv run python -m app
 ```
 
 Your browser opens at **http://127.0.0.1:8000**. If it doesn't, open that address yourself.
 The app runs only on your computer; your data files are not uploaded anywhere.
 
-To **stop** the app: click the terminal window and press **Ctrl+C**.
+To **stop** the app: click into the terminal panel and press **Ctrl+C**.
+Tip: keep the app running in one terminal and open a second one (the **+** in the terminal panel)
+for other commands.
 
 ---
 
@@ -155,18 +142,15 @@ stay under **History** in the menu.
 
 When the team says there's an update:
 
+Stop the app (Ctrl+C), then in VS Code's terminal:
+
 ```bash
-cd ~/AI_DS
 git pull
 uv sync
 uv run python -m app
 ```
 
 Then reload the browser page with **Cmd+Shift+R** (Mac) or **Ctrl+Shift+R** (Windows).
-
-> **Until the workspace is merged into the main version**, it lives on a separate branch. Get it with:
-> `git checkout claude/friendly-allen-k1tmfc` then `git pull origin claude/friendly-allen-k1tmfc`.
-> Ask the project owner whether this is still needed.
 
 ---
 
@@ -176,7 +160,8 @@ Then reload the browser page with **Cmd+Shift+R** (Mac) or **Ctrl+Shift+R** (Win
 |---|---|
 | `uv: command not found` / `uv is not recognized` | Close the terminal, open a new one, try again. Still failing: rerun Step 2. |
 | `Could not resolve host: github.com` | No internet, or a work network/VPN blocks GitHub. Open https://github.com in your browser; try another network or turn the VPN on/off. |
-| `Repository not found` or a 404 | You don't have access yet. Ask the project owner to add your GitHub account. |
+| `pathspec 'claude/friendly-allen-k1tmfc' did not match` | Run `git fetch origin` first, then Step 2 again. |
+| VS Code's terminal opens in the wrong folder | File → Open Folder… → `AI_DS`, then open a new terminal. |
 | `address already in use` / port busy | The app picks another free port automatically and prints the address; open that one. |
 | The page looks unstyled (plain links, black charts) | Reload with **Cmd+Shift+R** / **Ctrl+Shift+R**. |
 | "Offline mode" in the sidebar | No API key found. Check Step 6, then stop (Ctrl+C) and start the app again. |
