@@ -411,7 +411,6 @@
         card(`${cap(word())} rate`, pct(s.rate), ci(s.ci), "t-blue"), card("Lift", s.lift.toFixed(2) + "×", `vs ${pct(ov)} overall`, "t-green"),
         card("Share of all " + word() + "s", pct(s.share_conv), "", "t-amber")),
       el("div", { class: "panel prose", html: A.markdown(brief) }),
-      f.fatigue ? panel("How often to contact", "All customers", fatigueChart(f.fatigue.overall)) : null,
     ];
   }
 

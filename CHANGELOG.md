@@ -3,6 +3,18 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-20: Campaign planner without the duplicate fatigue chart
+
+**What changed**
+- Removed the "How often to contact" chart from the **Campaign planner**. It showed all customers,
+  not the chosen group, so it was the same chart as the one on **Segments**. The brief still says
+  how many contacts to cap at.
+
+**How to test**
+1. Pull the update, restart the app, reload with Cmd+Shift+R.
+2. Load your bank file and open **Campaign planner**: the page ends with the brief; the contact
+   fatigue chart is only on **Segments**.
+
 ## 2026-10-20: Choose the date range to analyse
 
 **What changed**
