@@ -446,3 +446,33 @@ button { cursor: pointer; }
 .model-steps li { background: var(--ws-card-2); border-radius: 8px; padding: 8px 12px; position: relative; }
 .model-steps li::before { content: ""; position: absolute; left: -20px; top: 18px; width: 18px; border-top: 2px dashed var(--rule); }
 .model-steps p { margin: 2px 0 0; } .cols-added { font-size: 12.5px; color: var(--ink-2); }
+
+/* ================= complementary palette: blue (primary) + orange (attention) ================= */
+:root {
+  --c1: #2563eb; --c1-hover: #1d4ed8; --c1-soft: #2563eb1f;
+  --c2: #ea7a1a; --c2-soft: #ea7a1a24;
+  --navy: var(--c1); --navy-hover: var(--c1-hover); --focus: var(--c1);
+  --ws-accent: var(--c1); --ws-accent-ink: #ffffff;
+  --t-teal: var(--c1); --t-blue: var(--c1); --t-green: var(--c1); --t-violet: var(--c1);
+  --t-amber: var(--c2); --t-pink: var(--c2); --t-red: var(--c2);
+}
+:root[data-theme="dark"] {
+  --c1: #5b8cff; --c1-hover: #7aa2ff; --c1-soft: #5b8cff26;
+  --c2: #ff9a4a; --c2-soft: #ff9a4a26;
+  --navy: var(--c1); --navy-hover: var(--c1-hover); --focus: var(--c1);
+  --ws-accent: var(--c1); --ws-accent-ink: #0b1219;
+}
+:root[data-theme="dark"] .btn-primary { color: #0b1219; }
+.btn-primary:hover { background: var(--navy-hover); }
+.sev-high, .sev-medium { background: var(--c2-soft); color: var(--c2); }
+.sev-info { background: var(--c1-soft); color: var(--c1); }
+.warn-box, .caveats { background: var(--c2-soft); border-color: var(--c2); }
+.caveats-label { color: var(--c2); }
+.ok-line, .tile-cmp.up, .lk-key, .lk-dimension, .hk-briefing { color: var(--c1); }
+.tile-cmp.down, .lk-period, .hk-plan { color: var(--c2); }
+.chart .bar { fill: var(--c1); } .chart .avg { stroke: var(--c2); } .chart .line { stroke: var(--c1); } .chart .dot { fill: var(--c1); }
+.slider input { accent-color: var(--c1); }
+.chip.on, .chip:hover { border-color: var(--c1); color: var(--c1); }
+.ws-nav .count { background: var(--c2); }
+.kpi.t-amber, .kpi.t-pink { border-left-color: var(--c1); }   /* orange edge only where attention is needed (alerts) */
+.grid2 .ws-tbl th, .grid2 .ws-tbl td { padding: 6px 8px; }

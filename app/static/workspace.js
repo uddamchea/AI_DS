@@ -89,7 +89,7 @@
     return rateBars(curve.map((p) => ({ value: `contact ${p.k}${p.k === 10 ? "+" : ""}`, rate: p.rate, ci: p.ci, small: p.n < 200 })), null);
   }
 
-  const PALETTE = ["#2a78d6", "#eb6834", "#1baf7a", "#d4a017", "#d6418a", "#2e9d3a", "#7b61d1", "#3aa6b9"];
+  const PALETTE = ["#2563eb", "#ea7a1a", "#5b8cff", "#f4a259", "#1e40af", "#c2560f"];   // blue/orange complementary tints
   function stacked(rows, total, reserve) {
     const bar = el("div", { class: "stack" });
     const legend = el("div", { class: "legend" });

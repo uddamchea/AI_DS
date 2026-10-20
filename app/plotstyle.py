@@ -7,8 +7,8 @@ Charts are rendered on a light surface, so the light-mode values are used.
 from __future__ import annotations
 
 PALETTE = [
-    "#2a78d6",  # blue
-    "#eb6834",  # orange
+    "#2563eb",  # blue (primary, matches the app)
+    "#ea7a1a",  # orange (complement)
     "#1baf7a",  # aqua
     "#eda100",  # yellow
     "#e87ba4",  # magenta

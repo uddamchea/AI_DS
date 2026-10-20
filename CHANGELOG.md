@@ -3,6 +3,19 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-20: Complementary blue and orange color scheme
+
+**What changed**
+- The app now uses two complementary colors: **blue** for buttons, links, charts and highlights,
+  and **orange** only for things that need attention (alerts, averages, caveats, falling numbers).
+  The many card colors are gone. Light and dark mode both use the same pair (◐ switches).
+- Charts in Ask start with the same blue and orange.
+
+**How to test**
+1. Pull the update, restart the app, reload with Cmd+Shift+R.
+2. Open the Command center: blue cards, an orange-edged Alerts card, orange "HIGH/MEDIUM" tags.
+3. Click ◐ (top right) and check light mode uses the same blue and orange.
+
 ## 2026-10-20: Related files are joined into one combined dataset
 
 **What changed**
