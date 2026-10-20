@@ -67,7 +67,7 @@ class Session:
     def ingest(self, path: Path) -> list[dict]:
         """Parse an uploaded file, profile it and load it into the worker namespace."""
         added = []
-        taken = {d["name"] for d in self.datasets}
+        taken = {d["name"] for d in self.datasets} | {"combined"}
         for table_name, frame in read_tables(path):
             name = safe_name(table_name, taken)
             taken.add(name)
@@ -81,6 +81,23 @@ class Session:
             added.append(record)
         self.save()
         return added
+
+    def set_combined(self, frame, model: dict | None) -> dict | None:
+        """Replace the joined 'combined' table built from the related uploads (None removes it)."""
+        self.datasets = [d for d in self.datasets if not d.get("combined")]
+        if model is None:
+            self.save()
+            return None
+        pkl = self.dir / "uploads" / "combined.pkl"
+        frame.to_pickle(pkl)
+        profile = profile_dataframe(frame, "combined")
+        profile["filename"] = "combined"
+        record = {"name": "combined", "filename": "combined (all related files)", "pkl": str(pkl), "profile": profile,
+                  "combined": True, "model": model}
+        self.datasets.append(record)
+        self.worker.register("combined", str(pkl))   # registered last, so `df` is the combined table in Ask
+        self.save()
+        return record
 
     def clear_chat(self) -> None:
         self.messages, self.transcript = [], []
@@ -110,6 +127,8 @@ class Session:
                     "duplicates": p["duplicates"],
                     "columns": p["columns"],
                     "suggestions": suggest_questions(p),
+                    "combined": bool(d.get("combined")),
+                    "model": d.get("model"),
                 }
             )
         return out

@@ -156,10 +156,40 @@ def upload(sid: str, files: list[UploadFile] = File(...)):
         except Exception as e:  # noqa: BLE001 - surface any parse problem to the user
             dest.unlink(missing_ok=True)
             errors.append(f"{name}: could not be read ({e})")
+    if loaded:
+        _rebuild_combined(s)
     s.save()
     if not loaded and errors:
         raise HTTPException(400, "; ".join(errors))
     return {"datasets": s.public_datasets(), "errors": errors}
+
+
+def _rebuild_combined(s: Session) -> None:
+    """Join the uploaded files that share IDs into one 'combined' table (see links.build_model)."""
+    import pandas as pd
+
+    from . import links
+    from .facts import detect_roles
+
+    raw = [d for d in s.datasets if not d.get("combined")]
+    model = None
+    if len(raw) >= 2:
+        frames = {d["name"]: pd.read_pickle(d["pkl"]) for d in raw}
+        roles = {n: detect_roles(f) for n, f in frames.items()}
+        try:
+            model = links.build_model(frames, roles)
+        except Exception:  # noqa: BLE001 - files stay usable one by one
+            model = None
+    old = next((d for d in s.datasets if d.get("combined")), None)
+    if old:
+        _facts_path(s, old).unlink(missing_ok=True)
+    if model is None:
+        s.set_combined(None, None)
+        return
+    frame = model.pop("frame")
+    s.set_combined(frame, model)
+    s.transcript.append({"role": "system", "kind": "upload", "dataset": "combined",
+                         "text": f"Joined related files into `combined`: {model['text']}"})
 
 
 def _ingest_and_log(s: Session, dest: Path) -> int:
@@ -207,6 +237,7 @@ def load_sample(sid: str, name: str):
     except Exception as e:  # noqa: BLE001
         dest.unlink(missing_ok=True)
         raise HTTPException(400, f"Could not read the sample: {e}") from e
+    _rebuild_combined(s)
     s.save()
     return {"datasets": s.public_datasets(), "errors": []}
 
@@ -312,10 +343,12 @@ def get_links(sid: str):
     from . import links
 
     s = _session(sid)
-    if len(s.datasets) < 2:
-        return {"datasets": [{"name": d["name"], "rows": d["profile"]["rows"]} for d in s.datasets], "links": [], "insights": []}
-    frames = {d["name"]: pd.read_pickle(d["pkl"]) for d in s.datasets}
-    facts = {d["name"]: _get_facts(s, d["name"]) for d in s.datasets}
+    raw = [d for d in s.datasets if not d.get("combined")]
+    if len(raw) < 2:
+        return {"datasets": [{"name": d["name"], "rows": d["profile"]["rows"], "cols": d["profile"]["cols"]} for d in raw],
+                "links": [], "insights": []}
+    frames = {d["name"]: pd.read_pickle(d["pkl"]) for d in raw}
+    facts = {d["name"]: _get_facts(s, d["name"]) for d in raw}
     return links.find_links(frames, facts)
 
 

@@ -324,3 +324,16 @@ phase C after the customer-outcome path.
 
 Done means: tests green, CHANGELOG entry with "How to test", README "What's new" row for
 user-visible phases.
+
+---
+
+## 6. Several related files (added 2026-10-20)
+
+`app/links.py`. On every upload, `build_model()` looks for shared ID columns between the raw files
+(same values, unique on at least one side, at least 30% overlap). It picks a main table (has a yes/no
+outcome, then is one row per ID, then the largest) and left-joins every reachable file onto it:
+unique-key files add columns; many-rows-per-key files are aggregated per key (`<file>_count`,
+`_total_<col>`, `_avg_<col>`, `_top_<col>`, `_last_<col>`); `in_<file>` = yes/no. The result is
+registered as the dataset `combined` (also `df` in the Python session), which pages use by default
+and which the system prompt describes. `find_links()` still lists shared IDs, shared categories and
+date overlap for the Data model page.

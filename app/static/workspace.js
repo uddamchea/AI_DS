@@ -9,7 +9,7 @@
   const nf = new Intl.NumberFormat();
 
   const PAGES = [
-    { group: "Overview", items: [["command", "Command center", "▣"], ["segments", "Segments", "◫"], ["connections", "Connections", "⛓"]] },
+    { group: "Overview", items: [["command", "Command center", "▣"], ["segments", "Segments", "◫"], ["connections", "Data model", "⛓"]] },
     { group: "Analyze & plan", items: [["planner", "Contact planner", "⇄"], ["campaign", "Campaign planner", "◎"]] },
     { group: "Operations", items: [["alerts", "Alerts", "⚠"]] },
     { group: "Intelligence", items: [["briefing", "AI briefing", "✦"], ["updates", "Industry updates", "☰"],
@@ -108,7 +108,8 @@
 
   /* ---------- data ---------- */
   function activeDataset() {
-    return state.datasets.find((d) => d.name === ws.active) || state.datasets[state.datasets.length - 1];
+    return state.datasets.find((d) => d.name === ws.active) || state.datasets.find((d) => d.combined)
+      || state.datasets[state.datasets.length - 1];
   }
 
   async function getFacts(force = false) {
@@ -145,9 +146,9 @@
     const ranked = segs.flatMap(([col, rows]) => rows.filter((r) => !r.small && r.lift != null).map((r) => ({ ...r, col })));
     ranked.sort((a, b) => b.lift - a.lift);
     const best = ranked.slice(0, 3), worst = ranked.slice(-3).reverse();
-    const segTable = (rows) => el("table", { class: "tbl ws-tbl" }, el("thead", {}, el("tr", {}, ["Segment", "Customers", "Rate", "Lift"].map((h) => el("th", {}, h)))),
+    const segTable = (rows) => el("div", { class: "tbl-wrap" }, el("table", { class: "tbl ws-tbl" }, el("thead", {}, el("tr", {}, ["Segment", "Customers", "Rate", "Lift"].map((h) => el("th", {}, h)))),
       el("tbody", {}, rows.map((r) => el("tr", {}, el("td", {}, `${r.col} = ${r.value}`), el("td", { class: "num" }, nf.format(r.n)),
-        el("td", { class: "num" }, pct(r.rate)), el("td", { class: "num" }, r.lift.toFixed(2) + "×")))));
+        el("td", { class: "num" }, pct(r.rate)), el("td", { class: "num" }, r.lift.toFixed(2) + "×"))))));
     const attention = el("ul", { class: "attn" }, f.alerts.slice(0, 4).map((a) => el("li", {}, sevTag(a.severity), " ", a.title.replace(/`/g, ""))));
     const tr = f.trend ? trendChart(f.trend.points, f.meta.kind === "campaign_performance" ? "roas" : "rate") : el("p", { class: "muted" }, "No date column, so no trend.");
     return [
@@ -220,7 +221,7 @@
 
   /* ---- connections between datasets ---- */
   async function pageConnections() {
-    const intro = head("Overview", "Connections", "How your loaded files relate: shared customer IDs, shared categories and overlapping dates, plus insights that only appear when the files are combined. Computed from the data; no AI.");
+    const intro = head("Overview", "Data model", "How your files fit together. Files that share an ID are joined into one combined table, which every page, the briefing and Ask use by default. Computed from the data; no AI.");
     if (state.datasets.length < 2) {
       return [intro, el("div", { class: "ws-empty" }, el("h2", {}, "Load a second file to find connections"),
         el("p", {}, "For example: the churn file plus a customer survey that shares customer IDs. Try the two samples below."),
@@ -249,10 +250,23 @@
         i.rows && i.rows[0] && i.rows[0].rate != null ? rateBars(i.rows, ov) : sideBySide(i),
         el("div", { class: "toolbar" }, btn("Explore in Ask", () => ask(`Combine ${i.datasets.join(" and ")} and explain this finding: ${i.text} What should we do about it?`))));
     };
-    return [intro,
-      el("div", { class: "kpis" }, d.datasets.map((x, k) => card(x.name, nf.format(x.rows) + " rows", `${x.cols} columns`, ["t-teal", "t-blue", "t-green", "t-amber"][k % 4]))),
+    const comb = state.datasets.find((x) => x.combined);
+    const m = comb && comb.model;
+    const modelPanel = m ? panel("Combined table", `${nf.format(comb.rows)} rows · ${comb.cols} columns · one row per row of ${m.base}`,
+      el("div", { class: "model" },
+        el("div", { class: "model-base" }, el("b", {}, m.base), el("span", { class: "muted" }, "main table")),
+        el("ol", { class: "model-steps" }, m.steps.map((st) => el("li", {},
+          el("div", {}, el("b", {}, st.table), " ", el("span", { class: "link-kind lk-key" }, st.relation)),
+          el("p", { class: "muted" }, `joined on ${st.on} · ${st.how} · ${nf.format(st.matched)} matched (${pct(st.matched_share, 0)})`),
+          el("p", { class: "cols-added" }, "adds: " + st.columns.slice(0, 8).join(", ") + (st.columns.length > 8 ? ` +${st.columns.length - 8} more` : ""))))),
+        m.unlinked.length ? el("p", { class: "muted" }, `Not linked (no shared ID): ${m.unlinked.join(", ")}. Analysed on their own; pick them at the top right.`) : null),
+      el("div", { class: "toolbar" }, btn("Open Command center", () => { ws.active = "combined"; go("command"); }, "btn btn-primary"),
+        btn("Ask about the combined data", () => ask("Using the combined table, what are the most important drivers of the outcome across all the joined files?"))))
+      : panel("Combined table", "", el("p", { class: "muted" }, "No shared ID found, so the files are analysed one by one. Shared categories and dates are listed below."));
+    return [intro, modelPanel,
+      el("div", { class: "kpis" }, d.datasets.filter((x) => x.name !== "combined").map((x, k) => card(x.name, nf.format(x.rows) + " rows", `${x.cols} columns`, ["t-teal", "t-blue", "t-green", "t-amber"][k % 4]))),
       panel("How the files connect", "", linkList),
-      d.insights.length ? el("h3", { class: "section-title" }, "What the files show together") : null,
+      d.insights.length ? el("h3", { class: "section-title" }, "What the joined files show") : null,
       ...d.insights.map(insightCard),
       el("p", { class: "muted" }, "Rates come from matched rows only. Combined findings are associations, not proof of cause."),
     ];

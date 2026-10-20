@@ -272,3 +272,43 @@ def test_links_api_needs_two_datasets(api):
     assert r["insights"] and r["links"][0]["type"] == "key"
     f = c.get(f"/api/sessions/{sid}/facts", params={"dataset": "customer_survey"}).json()
     assert f["meta"]["dataset"] == "customer_survey.csv"
+
+
+def test_build_model_joins_one_to_one_and_summarises_one_to_many():
+    import numpy as np
+
+    from app.links import build_model
+
+    churn = pd.read_csv(SAMPLES / "telco_churn.csv")
+    survey = pd.read_csv(SAMPLES / "customer_survey.csv")
+    rng = np.random.default_rng(0)
+    ids = churn["customer_id"].sample(500, random_state=1)
+    tickets = pd.DataFrame({"customer_id": rng.choice(ids, 2000), "topic": rng.choice(["billing", "outage"], 2000),
+                            "minutes": rng.integers(1, 60, 2000)})
+    camp = pd.read_csv(SAMPLES / "marketing_campaigns.csv")
+    m = build_model({"tickets": tickets, "survey": survey, "telco": churn, "camp": camp},
+                    {"telco": {"outcome": {"column": "churn"}}})
+    f = m["frame"]
+    assert m["base"] == "telco" and len(f) == len(churn) and m["unlinked"] == ["camp"]
+    assert {"acquisition_channel", "in_survey", "tickets_count", "tickets_total_minutes", "tickets_top_topic", "in_tickets"} <= set(f.columns)
+    assert f["tickets_count"].sum() == 2000 and (f["in_survey"] == "yes").sum() == 1500
+    rel = {s["table"]: s["relation"] for s in m["steps"]}
+    assert rel == {"survey": "one row each", "tickets": "many rows each"}
+
+
+def test_combined_dataset_is_built_on_upload_and_used_by_pages_and_chat(api):
+    from app.prompts import build_system_prompt
+    from app.sessions import manager
+
+    c, sid = api
+    c.post(f"/api/sessions/{sid}/samples/telco_churn")
+    r = c.post(f"/api/sessions/{sid}/samples/customer_survey").json()
+    names = [d["name"] for d in r["datasets"]]
+    assert names[-1] == "combined" and r["datasets"][-1]["model"]["base"] == "telco_churn"
+    f = c.get(f"/api/sessions/{sid}/facts", params={"dataset": "combined"}).json()
+    assert "acquisition_channel" in f["segments"] and f["meta"]["rows"] == 2000
+    assert "would_recommend" in f["segments"]
+    links = c.get(f"/api/sessions/{sid}/links").json()
+    assert [x["name"] for x in links["datasets"]] == ["telco_churn", "customer_survey"]
+    prompt = build_system_prompt(manager.get(sid).datasets)
+    assert "How the files connect" in prompt and "`combined`" in prompt

@@ -133,4 +133,11 @@ def build_system_prompt(datasets: list[dict]) -> str:
         body = "\n\n".join(profile_to_text(d["profile"], max_cols, rows) for d in datasets)
         if len(body) > 14_000:  # many/wide datasets: shrink the per-dataset column listing
             body = "\n\n".join(profile_to_text(d["profile"], min(25, max_cols), min(3, rows)) for d in datasets)
+    model = next((d.get("model") for d in datasets if d.get("combined")), None)
+    if model:
+        body = ("How the files connect (built automatically): " + model["text"] + "\n"
+                "`combined` (also `df`) has one row per row of the main table with the related files' columns "
+                "joined on, or summarised per ID (`<file>_count`, `_total_`, `_avg_`, `_top_`, `_last_`), plus "
+                "`in_<file>` = yes/no. Use `combined` for questions that span files; the original tables remain "
+                "available under their own names.\n\n" + body)
     return SYSTEM_TEMPLATE.format(datasets=body, domain=domain.prompt_section())

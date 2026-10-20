@@ -3,6 +3,29 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-20: Related files are joined into one combined dataset
+
+**What changed**
+- When files share an ID (such as customer_id), the app now joins them into one **combined** table
+  around the main file (the one with the yes/no result):
+  - files with one row per customer add their columns;
+  - files with many rows per customer (tickets, transactions) are summarised per customer: count,
+    totals, averages, most common value, latest date;
+  - an `in_<file>` column says whether each customer appears in that file.
+- The combined table is the default for every page (Command center, Segments, Contact planner,
+  Alerts, AI briefing, Presentation), and the AI in Ask is told how the files connect and uses it.
+- The Connections page is now **Data model**: it shows the main table, each joined file, the key,
+  how many rows matched, and the columns added. Files with no shared ID are listed separately.
+
+**How to test**
+1. Pull the update, restart the app, reload with Cmd+Shift+R.
+2. Open **Data model**, click "Add sample: customer churn", then "Add sample: customer survey".
+3. You should see "telco_churn (main table)" with "customer_survey · one row each · 1,500 matched (75%)".
+4. Click **Open Command center**: the strongest segments now include survey columns
+   (acquisition_channel, satisfaction) next to churn-file columns (contract, tenure).
+5. With your API key, open Ask and ask "Which acquisition channels bring customers who churn?";
+   the answer should use the combined table.
+
 ## 2026-10-20: Several datasets and the Connections page
 
 **What changed**

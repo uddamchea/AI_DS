@@ -168,3 +168,94 @@ def find_links(frames: dict[str, pd.DataFrame], facts: dict[str, dict]) -> dict:
     links.sort(key=lambda l: order[l["type"]])
     return {"datasets": [{"name": n, "rows": int(len(df)), "cols": int(df.shape[1])} for n, df in frames.items()],
             "links": links, "insights": insights[:12]}
+
+
+# ---------------------------------------------------------------- combined data model
+
+def _key_links(frames: dict[str, pd.DataFrame]) -> list[dict]:
+    out = []
+    for a, b in combinations(frames, 2):
+        out += [l for l in _pair_links(a, frames[a], b, frames[b], {}, {}) if l["type"] == "key"]
+    return out
+
+
+def _pick_base(frames: dict[str, pd.DataFrame], keys: list[dict], roles: dict[str, dict]) -> str:
+    linked = {l["left"] for l in keys} | {l["right"] for l in keys}
+
+    def score(n):
+        has_outcome = bool(roles.get(n, {}).get("outcome"))
+        entity = any((l["left"] == n and l["relation"] in ("one-to-one", "one-to-many")) or
+                     (l["right"] == n and l["relation"] in ("one-to-one", "many-to-one")) for l in keys)
+        return (has_outcome, entity, len(frames[n]))
+    return max(linked, key=score)
+
+
+def _aggregate(child: pd.DataFrame, key: str, prefix: str) -> pd.DataFrame:
+    """One row per key: count, numeric sum/mean, most common category, latest date."""
+    g = child.groupby(child["_k"])
+    parts = {f"{prefix}_count": g.size()}
+    for c in child.columns:
+        if c in ("_k", key):
+            continue
+        s = child[c]
+        if pd.api.types.is_bool_dtype(s):
+            parts[f"{prefix}_share_{c}"] = g[c].mean()
+        elif pd.api.types.is_numeric_dtype(s):
+            parts[f"{prefix}_total_{c}"] = g[c].sum()
+            parts[f"{prefix}_avg_{c}"] = g[c].mean()
+        elif pd.api.types.is_datetime64_any_dtype(s):
+            parts[f"{prefix}_last_{c}"] = g[c].max()
+        elif s.nunique() <= 30:
+            parts[f"{prefix}_top_{c}"] = g[c].agg(lambda x: x.mode().iat[0] if len(x.mode()) else None)
+    return pd.DataFrame(parts).reset_index()
+
+
+def build_model(frames: dict[str, pd.DataFrame], roles: dict[str, dict] | None = None) -> dict | None:
+    """Join related files into one table around the main (outcome) table. None if nothing links."""
+    roles = roles or {}
+    keys = _key_links(frames)
+    if not keys:
+        return None
+    base = _pick_base(frames, keys, roles)
+    combined = frames[base].copy()
+    joined, steps, todo = {base}, [], True
+    while todo:
+        todo = False
+        for l in keys:
+            for here, there in (("left", "right"), ("right", "left")):
+                if l[here] not in joined or l[there] in joined:
+                    continue
+                t, tkey, hkey = l[there], l[f"{there}_col"], l[f"{here}_col"]
+                if hkey not in combined.columns:
+                    continue
+                other = frames[t].copy()
+                other["_k"] = other[tkey].astype(str).str.strip().str.lower()
+                combined["_k"] = combined[hkey].astype(str).str.strip().str.lower()
+                unique = other["_k"].is_unique
+                if unique:
+                    add = other.drop(columns=[tkey])
+                    add = add.rename(columns={c: (f"{t}_{c}" if c in combined.columns else c) for c in add.columns if c != "_k"})
+                    how = "columns"
+                else:
+                    add = _aggregate(other, tkey, t)
+                    how = "summarised per " + hkey
+                cols = [c for c in add.columns if c != "_k"]
+                before = len(combined)
+                combined = combined.merge(add, on="_k", how="left")
+                assert len(combined) == before   # left join on unique keys never adds rows
+                matched = combined["_k"].isin(set(other["_k"]))
+                combined[f"in_{t}"] = matched.map({True: "yes", False: "no"})
+                if not unique:
+                    combined[f"{t}_count"] = combined[f"{t}_count"].fillna(0).astype(int)
+                combined = combined.drop(columns="_k")
+                steps.append({"table": t, "on": f"{hkey} = {t}.{tkey}",
+                              "relation": "one row each" if unique else "many rows each", "how": how,
+                              "matched": int(matched.sum()), "matched_share": float(matched.mean()),
+                              "columns": cols + [f"in_{t}"]})
+                joined.add(t)
+                todo = True
+    unlinked = [n for n in frames if n not in joined]
+    text = (f"combined = {base} ({len(frames[base]):,} rows, one per row of {base})"
+            + "".join(f"; + {s['table']} on {s['on']} ({s['how']}, {s['matched']:,} rows matched = {s['matched_share']:.0%})" for s in steps)
+            + (f". Not linked: {', '.join(unlinked)}." if unlinked else "."))
+    return {"base": base, "steps": steps, "unlinked": unlinked, "frame": combined, "text": text}
