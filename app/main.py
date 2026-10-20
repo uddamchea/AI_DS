@@ -179,7 +179,8 @@ def _ingest_and_log(s: Session, dest: Path) -> int:
 
 
 SAMPLES_DIR = config.ROOT / "sample_data"
-SAMPLE_LABELS = {"marketing_campaigns": "marketing campaigns", "telco_churn": "customer churn", "retail_sales": "retail sales"}
+SAMPLE_LABELS = {"marketing_campaigns": "marketing campaigns", "telco_churn": "customer churn",
+                 "customer_survey": "customer survey (pairs with churn)", "retail_sales": "retail sales"}
 
 
 @app.get("/api/samples")
@@ -302,6 +303,20 @@ def _save_chat_history(s: Session) -> None:
     item = history.save("chat", first, {"transcript": s.transcript}, ds, getattr(s, "history_id", None))
     if item:
         s.history_id = item["id"]
+
+
+@app.get("/api/sessions/{sid}/links")
+def get_links(sid: str):
+    import pandas as pd
+
+    from . import links
+
+    s = _session(sid)
+    if len(s.datasets) < 2:
+        return {"datasets": [{"name": d["name"], "rows": d["profile"]["rows"]} for d in s.datasets], "links": [], "insights": []}
+    frames = {d["name"]: pd.read_pickle(d["pkl"]) for d in s.datasets}
+    facts = {d["name"]: _get_facts(s, d["name"]) for d in s.datasets}
+    return links.find_links(frames, facts)
 
 
 @app.get("/api/sessions/{sid}/facts")

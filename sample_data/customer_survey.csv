@@ -1,0 +1,1601 @@
+customer_id,acquisition_channel,satisfaction_0_10,would_recommend,survey_date
+C101072,Referral,4,Detractor,2024-09-24
+C101048,Referral,7,Passive,2024-07-25
+C100204,Search,10,Promoter,2024-09-19
+C100694,Search,9,Promoter,2024-08-13
+C101758,Search,8,Passive,2024-08-31
+C100284,Search,10,Promoter,2024-09-20
+C101866,Price comparison site,5,Detractor,2024-09-13
+C101926,Email,7,Passive,2024-07-18
+C101886,Referral,7,Passive,2024-07-09
+C101724,Search,2,Detractor,2024-09-22
+C100868,Price comparison site,7,Passive,2024-09-19
+C101891,Email,6,Detractor,2024-07-06
+C101782,Price comparison site,4,Detractor,2024-07-21
+C101703,Price comparison site,4,Detractor,2024-06-02
+C100802,Search,9,Promoter,2024-08-29
+C101302,Social,5,Detractor,2024-06-13
+C101274,Referral,8,Passive,2024-09-03
+C101037,Email,5,Detractor,2024-08-23
+C100595,Search,8,Passive,2024-07-23
+C101912,Search,3,Detractor,2024-07-16
+C101824,Search,9,Promoter,2024-09-22
+C101028,Search,9,Promoter,2024-09-09
+C100350,Email,8,Passive,2024-09-09
+C101089,Price comparison site,10,Promoter,2024-08-03
+C100002,Price comparison site,9,Promoter,2024-09-02
+C101075,Search,7,Passive,2024-08-22
+C101504,Social,8,Passive,2024-09-17
+C100110,Referral,5,Detractor,2024-07-13
+C101062,Referral,7,Passive,2024-07-31
+C100108,Search,8,Passive,2024-08-10
+C100918,Social,5,Detractor,2024-06-14
+C100500,Referral,10,Promoter,2024-08-23
+C100361,Price comparison site,9,Promoter,2024-06-07
+C101547,Price comparison site,7,Passive,2024-07-16
+C101281,Search,9,Promoter,2024-07-28
+C101158,Price comparison site,3,Detractor,2024-07-29
+C101327,Social,6,Detractor,2024-08-20
+C100196,Price comparison site,9,Promoter,2024-09-10
+C101817,Social,9,Promoter,2024-06-12
+C100237,Price comparison site,3,Detractor,2024-09-20
+C100788,Search,9,Promoter,2024-07-21
+C100720,Search,7,Passive,2024-07-13
+C101295,Search,2,Detractor,2024-08-19
+C101409,Search,1,Detractor,2024-06-09
+C101704,Social,5,Detractor,2024-09-18
+C100544,Search,9,Promoter,2024-09-10
+C101260,Social,8,Passive,2024-06-15
+C101884,Email,5,Detractor,2024-07-24
+C101306,Search,9,Promoter,2024-06-06
+C100845,Search,9,Promoter,2024-09-25
+C100841,Email,4,Detractor,2024-09-25
+C101317,Social,7,Passive,2024-08-31
+C101545,Price comparison site,6,Detractor,2024-08-05
+C101647,Search,6,Detractor,2024-07-15
+C101733,Social,7,Passive,2024-06-25
+C101056,Search,8,Passive,2024-09-11
+C101793,Email,7,Passive,2024-06-29
+C100172,Email,5,Detractor,2024-08-05
+C101787,Search,7,Passive,2024-09-10
+C100835,Search,10,Promoter,2024-08-25
+C100441,Email,3,Detractor,2024-07-15
+C101554,Search,5,Detractor,2024-09-15
+C101375,Referral,9,Promoter,2024-06-12
+C100789,Price comparison site,7,Passive,2024-08-09
+C100185,Referral,9,Promoter,2024-08-29
+C100438,Price comparison site,3,Detractor,2024-09-22
+C100372,Price comparison site,7,Passive,2024-09-27
+C100140,Email,6,Detractor,2024-07-18
+C101277,Social,6,Detractor,2024-06-28
+C101396,Search,7,Passive,2024-07-16
+C101469,Social,5,Detractor,2024-07-09
+C100586,Search,9,Promoter,2024-08-16
+C100848,Referral,9,Promoter,2024-08-25
+C100299,Email,5,Detractor,2024-07-19
+C100795,Price comparison site,7,Passive,2024-06-10
+C101412,Search,8,Passive,2024-08-24
+C100353,Social,10,Promoter,2024-07-29
+C101070,Social,5,Detractor,2024-08-03
+C101464,Email,5,Detractor,2024-09-11
+C101686,Price comparison site,7,Passive,2024-08-29
+C101844,Price comparison site,3,Detractor,2024-08-10
+C100957,Referral,7,Passive,2024-09-08
+C101534,Referral,8,Passive,2024-09-20
+C101682,Price comparison site,5,Detractor,2024-08-08
+C100715,Social,7,Passive,2024-07-06
+C101432,Search,8,Passive,2024-09-18
+C100423,Email,0,Detractor,2024-07-11
+C100311,Search,10,Promoter,2024-09-02
+C101323,Search,10,Promoter,2024-09-08
+C101381,Price comparison site,6,Detractor,2024-09-11
+C101680,Price comparison site,8,Passive,2024-09-04
+C100037,Referral,9,Promoter,2024-06-03
+C100527,Search,10,Promoter,2024-09-03
+C100691,Search,6,Detractor,2024-06-02
+C101240,Email,8,Passive,2024-08-25
+C100707,Email,8,Passive,2024-08-16
+C100058,Price comparison site,9,Promoter,2024-09-10
+C101496,Social,8,Passive,2024-07-10
+C101210,Price comparison site,9,Promoter,2024-06-21
+C100127,Email,7,Passive,2024-09-13
+C100447,Referral,8,Passive,2024-06-06
+C100397,Social,7,Passive,2024-07-18
+C100229,Price comparison site,4,Detractor,2024-09-01
+C101836,Search,8,Passive,2024-08-29
+C100034,Social,8,Passive,2024-06-08
+C100970,Search,6,Detractor,2024-06-30
+C101485,Search,10,Promoter,2024-08-19
+C101150,Social,8,Passive,2024-08-15
+C101805,Social,5,Detractor,2024-09-18
+C100748,Search,8,Passive,2024-09-17
+C101920,Social,7,Passive,2024-06-14
+C100590,Search,7,Passive,2024-09-12
+C100857,Price comparison site,5,Detractor,2024-08-12
+C100410,Referral,9,Promoter,2024-07-14
+C101106,Price comparison site,8,Passive,2024-07-03
+C101784,Search,7,Passive,2024-07-28
+C101399,Referral,6,Detractor,2024-07-25
+C100928,Social,10,Promoter,2024-08-04
+C100007,Social,4,Detractor,2024-07-24
+C100721,Referral,8,Passive,2024-07-12
+C101441,Price comparison site,9,Promoter,2024-08-14
+C101935,Email,3,Detractor,2024-07-29
+C100971,Email,5,Detractor,2024-07-10
+C101444,Referral,10,Promoter,2024-09-24
+C100572,Referral,7,Passive,2024-06-19
+C101951,Search,10,Promoter,2024-09-14
+C101814,Referral,9,Promoter,2024-07-31
+C101420,Search,8,Passive,2024-07-08
+C101576,Search,9,Promoter,2024-09-11
+C100020,Price comparison site,7,Passive,2024-08-22
+C100452,Social,10,Promoter,2024-06-13
+C100375,Search,6,Detractor,2024-09-22
+C101044,Referral,8,Passive,2024-07-21
+C101852,Referral,8,Passive,2024-07-14
+C100892,Referral,10,Promoter,2024-07-17
+C101877,Search,10,Promoter,2024-09-10
+C100470,Referral,6,Detractor,2024-07-03
+C100925,Email,7,Passive,2024-09-04
+C100983,Search,9,Promoter,2024-09-04
+C101853,Search,7,Passive,2024-09-15
+C100360,Search,7,Passive,2024-09-06
+C100797,Social,4,Detractor,2024-06-11
+C101390,Search,7,Passive,2024-06-13
+C100479,Social,9,Promoter,2024-09-19
+C101571,Search,10,Promoter,2024-07-26
+C100738,Referral,8,Passive,2024-09-26
+C101998,Social,10,Promoter,2024-06-21
+C101594,Price comparison site,5,Detractor,2024-06-29
+C101195,Search,10,Promoter,2024-07-23
+C100262,Referral,8,Passive,2024-08-15
+C100241,Referral,9,Promoter,2024-06-23
+C101363,Referral,7,Passive,2024-06-11
+C101350,Search,0,Detractor,2024-08-08
+C101064,Email,8,Passive,2024-08-12
+C100653,Social,6,Detractor,2024-07-17
+C101741,Search,10,Promoter,2024-08-25
+C100051,Social,5,Detractor,2024-06-17
+C100036,Social,10,Promoter,2024-08-29
+C100620,Social,7,Passive,2024-06-06
+C101271,Price comparison site,9,Promoter,2024-09-11
+C101757,Search,3,Detractor,2024-09-25
+C100862,Social,8,Passive,2024-07-06
+C100638,Referral,7,Passive,2024-07-20
+C101636,Price comparison site,7,Passive,2024-06-14
+C101116,Search,8,Passive,2024-09-06
+C100735,Social,6,Detractor,2024-09-07
+C100206,Search,10,Promoter,2024-07-07
+C101308,Search,9,Promoter,2024-06-04
+C101887,Email,9,Promoter,2024-07-26
+C100945,Search,8,Passive,2024-06-28
+C101231,Social,10,Promoter,2024-09-02
+C100747,Social,8,Passive,2024-06-29
+C100921,Search,5,Detractor,2024-09-26
+C101705,Email,5,Detractor,2024-09-02
+C100146,Email,10,Promoter,2024-08-16
+C100278,Price comparison site,7,Passive,2024-07-24
+C100430,Social,6,Detractor,2024-06-01
+C100623,Social,7,Passive,2024-09-09
+C100377,Search,8,Passive,2024-08-04
+C101842,Price comparison site,6,Detractor,2024-08-20
+C100744,Referral,5,Detractor,2024-06-13
+C100374,Referral,7,Passive,2024-09-10
+C100367,Referral,10,Promoter,2024-06-13
+C100816,Search,6,Detractor,2024-09-03
+C101905,Search,7,Passive,2024-07-06
+C100259,Price comparison site,5,Detractor,2024-09-14
+C101622,Price comparison site,7,Passive,2024-07-11
+C101526,Price comparison site,9,Promoter,2024-07-04
+C101436,Social,10,Promoter,2024-08-16
+C100875,Email,8,Passive,2024-07-13
+C101139,Search,8,Passive,2024-07-15
+C101832,Search,7,Passive,2024-08-15
+C100651,Price comparison site,6,Detractor,2024-07-06
+C101839,Email,10,Promoter,2024-08-09
+C100217,Price comparison site,6,Detractor,2024-08-14
+C101944,Search,10,Promoter,2024-09-02
+C100141,Price comparison site,6,Detractor,2024-08-21
+C100339,Referral,8,Passive,2024-09-06
+C101109,Search,7,Passive,2024-07-11
+C101965,Email,8,Passive,2024-07-07
+C100313,Search,5,Detractor,2024-09-23
+C101118,Referral,6,Detractor,2024-06-15
+C100528,Search,6,Detractor,2024-08-24
+C100344,Email,9,Promoter,2024-08-28
+C100997,Search,5,Detractor,2024-09-27
+C100872,Price comparison site,10,Promoter,2024-08-22
+C101827,Email,10,Promoter,2024-08-15
+C101913,Search,9,Promoter,2024-07-04
+C101587,Search,8,Passive,2024-08-18
+C101128,Price comparison site,5,Detractor,2024-06-07
+C100666,Social,9,Promoter,2024-07-28
+C101276,Social,10,Promoter,2024-06-03
+C101010,Referral,8,Passive,2024-07-17
+C100450,Social,9,Promoter,2024-06-30
+C100179,Social,7,Passive,2024-09-25
+C101484,Social,5,Detractor,2024-07-03
+C100454,Social,6,Detractor,2024-09-07
+C101078,Social,7,Passive,2024-06-25
+C100635,Price comparison site,6,Detractor,2024-07-01
+C100328,Search,9,Promoter,2024-06-07
+C100734,Search,8,Passive,2024-08-22
+C100578,Search,10,Promoter,2024-06-21
+C101122,Referral,10,Promoter,2024-09-07
+C101706,Search,10,Promoter,2024-07-12
+C101653,Search,7,Passive,2024-06-08
+C101575,Price comparison site,5,Detractor,2024-06-12
+C100071,Search,8,Passive,2024-08-09
+C100562,Search,6,Detractor,2024-06-25
+C100765,Social,9,Promoter,2024-06-10
+C100392,Social,8,Passive,2024-07-23
+C100474,Price comparison site,5,Detractor,2024-07-23
+C100426,Email,10,Promoter,2024-09-10
+C101874,Email,7,Passive,2024-09-18
+C101461,Social,8,Passive,2024-09-13
+C100200,Social,8,Passive,2024-07-29
+C100565,Price comparison site,7,Passive,2024-07-19
+C101251,Search,6,Detractor,2024-06-12
+C101113,Email,8,Passive,2024-06-16
+C100308,Search,10,Promoter,2024-07-23
+C101261,Search,9,Promoter,2024-07-03
+C101380,Referral,9,Promoter,2024-08-27
+C101690,Social,8,Passive,2024-08-20
+C100800,Search,5,Detractor,2024-08-31
+C100603,Email,8,Passive,2024-07-19
+C100769,Social,6,Detractor,2024-06-16
+C101628,Price comparison site,7,Passive,2024-08-08
+C100116,Price comparison site,5,Detractor,2024-09-15
+C101226,Email,10,Promoter,2024-08-28
+C100298,Search,9,Promoter,2024-08-19
+C101660,Social,10,Promoter,2024-08-19
+C100501,Email,8,Passive,2024-09-11
+C101990,Email,8,Passive,2024-09-12
+C101159,Price comparison site,7,Passive,2024-06-01
+C100004,Email,10,Promoter,2024-06-11
+C101186,Search,7,Passive,2024-07-29
+C100507,Search,6,Detractor,2024-07-06
+C100046,Price comparison site,10,Promoter,2024-09-23
+C101997,Search,8,Passive,2024-06-05
+C101269,Email,7,Passive,2024-08-21
+C101825,Search,7,Passive,2024-08-02
+C100431,Search,5,Detractor,2024-06-18
+C101022,Search,10,Promoter,2024-08-13
+C100330,Search,8,Passive,2024-07-30
+C101599,Social,9,Promoter,2024-07-01
+C101401,Price comparison site,9,Promoter,2024-06-16
+C100593,Email,10,Promoter,2024-06-07
+C100561,Referral,6,Detractor,2024-09-21
+C101588,Social,10,Promoter,2024-07-26
+C100194,Email,9,Promoter,2024-08-21
+C101957,Referral,9,Promoter,2024-06-21
+C101215,Search,6,Detractor,2024-09-19
+C101491,Email,8,Passive,2024-06-24
+C100351,Email,10,Promoter,2024-09-08
+C101011,Referral,7,Passive,2024-07-16
+C100463,Price comparison site,6,Detractor,2024-06-21
+C101781,Email,8,Passive,2024-09-22
+C100465,Email,10,Promoter,2024-06-21
+C101042,Search,6,Detractor,2024-07-14
+C100341,Search,9,Promoter,2024-06-27
+C101796,Email,10,Promoter,2024-08-25
+C100396,Referral,7,Passive,2024-09-23
+C100109,Search,8,Passive,2024-07-15
+C101340,Price comparison site,4,Detractor,2024-06-28
+C101577,Search,7,Passive,2024-07-19
+C101729,Email,6,Detractor,2024-08-03
+C101336,Search,8,Passive,2024-06-17
+C100540,Search,9,Promoter,2024-07-09
+C100471,Search,1,Detractor,2024-06-23
+C101241,Search,8,Passive,2024-08-24
+C100095,Email,9,Promoter,2024-09-01
+C101638,Search,8,Passive,2024-06-20
+C101509,Social,6,Detractor,2024-07-22
+C100019,Email,10,Promoter,2024-08-27
+C100663,Search,4,Detractor,2024-07-05
+C101830,Search,3,Detractor,2024-06-16
+C101928,Email,6,Detractor,2024-09-27
+C101124,Search,8,Passive,2024-07-03
+C101257,Email,10,Promoter,2024-09-14
+C100340,Email,10,Promoter,2024-07-15
+C101601,Search,8,Passive,2024-07-02
+C100947,Social,6,Detractor,2024-07-02
+C101589,Price comparison site,4,Detractor,2024-07-23
+C100222,Referral,6,Detractor,2024-08-17
+C101077,Search,5,Detractor,2024-08-08
+C100669,Social,4,Detractor,2024-08-26
+C101038,Search,8,Passive,2024-06-20
+C100684,Price comparison site,7,Passive,2024-08-24
+C100111,Search,8,Passive,2024-07-22
+C101529,Price comparison site,9,Promoter,2024-09-15
+C100412,Email,6,Detractor,2024-07-05
+C100358,Social,5,Detractor,2024-08-02
+C100287,Price comparison site,4,Detractor,2024-09-06
+C101304,Social,8,Passive,2024-06-17
+C100887,Search,10,Promoter,2024-06-12
+C100488,Search,7,Passive,2024-09-13
+C100419,Email,10,Promoter,2024-09-27
+C100415,Search,5,Detractor,2024-07-13
+C101382,Price comparison site,9,Promoter,2024-06-29
+C101845,Email,9,Promoter,2024-09-03
+C100746,Search,7,Passive,2024-07-10
+C101820,Email,7,Passive,2024-07-21
+C100017,Search,6,Detractor,2024-06-10
+C101499,Referral,6,Detractor,2024-06-04
+C101930,Email,3,Detractor,2024-09-18
+C101894,Email,9,Promoter,2024-06-09
+C100898,Price comparison site,5,Detractor,2024-09-08
+C100514,Referral,8,Passive,2024-09-05
+C100525,Email,5,Detractor,2024-06-09
+C101609,Search,10,Promoter,2024-09-27
+C100054,Social,7,Passive,2024-08-03
+C100263,Search,7,Passive,2024-07-24
+C100101,Price comparison site,8,Passive,2024-07-17
+C100275,Social,8,Passive,2024-06-22
+C100858,Price comparison site,6,Detractor,2024-08-12
+C100951,Referral,5,Detractor,2024-09-20
+C100249,Price comparison site,4,Detractor,2024-07-11
+C100967,Email,9,Promoter,2024-07-03
+C101417,Price comparison site,6,Detractor,2024-09-23
+C100386,Search,10,Promoter,2024-06-26
+C100556,Price comparison site,5,Detractor,2024-06-27
+C101395,Email,9,Promoter,2024-06-07
+C101049,Referral,7,Passive,2024-09-07
+C101752,Search,10,Promoter,2024-08-14
+C101343,Social,5,Detractor,2024-07-03
+C100060,Price comparison site,10,Promoter,2024-06-13
+C100363,Social,7,Passive,2024-08-17
+C101183,Email,5,Detractor,2024-06-23
+C101659,Referral,3,Detractor,2024-07-22
+C100210,Social,7,Passive,2024-06-12
+C100281,Price comparison site,3,Detractor,2024-08-03
+C101414,Social,10,Promoter,2024-08-08
+C100637,Price comparison site,8,Passive,2024-08-02
+C100517,Price comparison site,9,Promoter,2024-08-25
+C101293,Search,3,Detractor,2024-08-15
+C101227,Price comparison site,5,Detractor,2024-09-02
+C101008,Referral,7,Passive,2024-06-09
+C101324,Social,10,Promoter,2024-09-03
+C101669,Search,9,Promoter,2024-06-08
+C100324,Price comparison site,6,Detractor,2024-09-09
+C100504,Email,7,Passive,2024-09-25
+C101687,Search,4,Detractor,2024-08-28
+C100028,Email,4,Detractor,2024-07-01
+C101623,Social,6,Detractor,2024-06-16
+C100587,Search,9,Promoter,2024-07-13
+C101192,Email,8,Passive,2024-07-07
+C100728,Social,4,Detractor,2024-06-29
+C101777,Price comparison site,5,Detractor,2024-07-12
+C100224,Email,10,Promoter,2024-08-17
+C101854,Social,4,Detractor,2024-07-20
+C101173,Price comparison site,4,Detractor,2024-09-27
+C100820,Email,8,Passive,2024-09-15
+C100856,Price comparison site,4,Detractor,2024-07-19
+C101732,Email,7,Passive,2024-09-26
+C101471,Search,9,Promoter,2024-07-09
+C101747,Referral,10,Promoter,2024-08-07
+C101841,Email,2,Detractor,2024-07-12
+C101799,Social,8,Passive,2024-08-18
+C101993,Social,8,Passive,2024-06-04
+C100860,Search,8,Passive,2024-07-30
+C100151,Search,5,Detractor,2024-06-11
+C100215,Price comparison site,5,Detractor,2024-07-06
+C100098,Search,10,Promoter,2024-06-06
+C100492,Search,7,Passive,2024-08-11
+C101084,Price comparison site,5,Detractor,2024-07-09
+C101379,Social,8,Passive,2024-07-16
+C101286,Social,8,Passive,2024-09-27
+C101470,Search,8,Passive,2024-08-25
+C100012,Social,10,Promoter,2024-06-17
+C100688,Referral,8,Passive,2024-07-10
+C101719,Social,8,Passive,2024-08-05
+C100167,Social,5,Detractor,2024-06-17
+C100758,Social,6,Detractor,2024-06-25
+C101888,Social,4,Detractor,2024-08-20
+C100188,Email,3,Detractor,2024-06-05
+C101803,Search,8,Passive,2024-08-31
+C100043,Social,7,Passive,2024-09-09
+C101090,Referral,3,Detractor,2024-07-19
+C100009,Price comparison site,6,Detractor,2024-06-16
+C101338,Email,9,Promoter,2024-07-30
+C100147,Social,4,Detractor,2024-06-17
+C101773,Search,10,Promoter,2024-06-21
+C100013,Referral,8,Passive,2024-09-07
+C100389,Price comparison site,5,Detractor,2024-09-21
+C100946,Referral,8,Passive,2024-06-30
+C100596,Price comparison site,6,Detractor,2024-09-27
+C101524,Search,7,Passive,2024-06-24
+C101487,Social,10,Promoter,2024-09-23
+C101889,Referral,6,Detractor,2024-09-22
+C100956,Email,8,Passive,2024-06-02
+C101696,Referral,10,Promoter,2024-06-24
+C101776,Referral,6,Detractor,2024-08-09
+C100674,Social,8,Passive,2024-09-08
+C100701,Social,9,Promoter,2024-07-29
+C101273,Social,10,Promoter,2024-07-07
+C101479,Email,6,Detractor,2024-08-22
+C101936,Email,5,Detractor,2024-08-07
+C100455,Referral,7,Passive,2024-08-09
+C100927,Email,8,Passive,2024-07-08
+C100683,Search,6,Detractor,2024-09-26
+C101157,Referral,9,Promoter,2024-07-11
+C100506,Social,8,Passive,2024-07-30
+C100025,Referral,9,Promoter,2024-09-20
+C101203,Search,10,Promoter,2024-07-22
+C101453,Social,10,Promoter,2024-09-17
+C101152,Price comparison site,9,Promoter,2024-07-23
+C100830,Search,9,Promoter,2024-06-21
+C100115,Search,3,Detractor,2024-09-25
+C100024,Social,8,Passive,2024-08-26
+C100370,Email,6,Detractor,2024-07-14
+C101794,Search,7,Passive,2024-06-17
+C100096,Email,8,Passive,2024-06-29
+C101435,Search,6,Detractor,2024-07-06
+C100953,Search,10,Promoter,2024-07-19
+C101443,Social,10,Promoter,2024-06-09
+C100099,Referral,5,Detractor,2024-07-19
+C101656,Price comparison site,9,Promoter,2024-08-17
+C101490,Email,8,Passive,2024-06-10
+C101046,Search,10,Promoter,2024-08-27
+C100357,Referral,9,Promoter,2024-09-16
+C100943,Price comparison site,6,Detractor,2024-08-29
+C100571,Social,5,Detractor,2024-07-16
+C101818,Price comparison site,6,Detractor,2024-09-01
+C101137,Email,6,Detractor,2024-08-27
+C100779,Social,9,Promoter,2024-07-18
+C101208,Email,7,Passive,2024-08-12
+C101761,Search,9,Promoter,2024-06-22
+C101698,Search,6,Detractor,2024-09-04
+C100270,Referral,10,Promoter,2024-06-01
+C100118,Search,5,Detractor,2024-08-27
+C100117,Social,10,Promoter,2024-07-23
+C101901,Social,6,Detractor,2024-06-02
+C101614,Search,7,Passive,2024-09-20
+C101463,Referral,8,Passive,2024-09-20
+C100977,Referral,8,Passive,2024-07-24
+C100740,Search,8,Passive,2024-06-15
+C101083,Price comparison site,7,Passive,2024-08-13
+C100164,Email,1,Detractor,2024-08-05
+C101256,Email,9,Promoter,2024-09-19
+C101483,Email,3,Detractor,2024-07-25
+C101790,Social,10,Promoter,2024-09-12
+C101583,Social,4,Detractor,2024-06-09
+C101592,Social,6,Detractor,2024-08-28
+C100142,Search,5,Detractor,2024-06-28
+C100113,Price comparison site,9,Promoter,2024-08-11
+C101187,Search,5,Detractor,2024-09-20
+C100378,Price comparison site,6,Detractor,2024-06-28
+C100063,Social,7,Passive,2024-09-27
+C101376,Search,4,Detractor,2024-08-29
+C101511,Price comparison site,5,Detractor,2024-06-19
+C100186,Referral,7,Passive,2024-07-21
+C101085,Price comparison site,8,Passive,2024-06-15
+C101094,Email,10,Promoter,2024-08-24
+C101018,Email,5,Detractor,2024-08-04
+C100294,Referral,8,Passive,2024-06-27
+C101232,Email,7,Passive,2024-08-18
+C101738,Social,9,Promoter,2024-09-21
+C100286,Referral,9,Promoter,2024-06-04
+C101860,Search,9,Promoter,2024-06-20
+C101626,Social,8,Passive,2024-09-27
+C100300,Email,7,Passive,2024-09-03
+C101973,Social,6,Detractor,2024-07-30
+C100315,Social,10,Promoter,2024-09-15
+C100876,Price comparison site,3,Detractor,2024-09-09
+C100672,Search,6,Detractor,2024-06-19
+C100359,Price comparison site,5,Detractor,2024-09-06
+C100130,Price comparison site,5,Detractor,2024-09-12
+C100855,Search,10,Promoter,2024-08-27
+C101329,Search,1,Detractor,2024-08-17
+C100189,Search,6,Detractor,2024-06-19
+C100027,Email,9,Promoter,2024-08-12
+C100837,Search,6,Detractor,2024-08-19
+C101565,Search,7,Passive,2024-07-01
+C100899,Social,6,Detractor,2024-07-31
+C101581,Referral,10,Promoter,2024-07-10
+C101763,Referral,6,Detractor,2024-08-08
+C100756,Social,5,Detractor,2024-06-29
+C100619,Search,10,Promoter,2024-06-08
+C100757,Email,10,Promoter,2024-07-23
+C101967,Search,5,Detractor,2024-08-23
+C101465,Search,4,Detractor,2024-08-17
+C101201,Search,10,Promoter,2024-08-03
+C101561,Social,8,Passive,2024-08-27
+C101162,Email,10,Promoter,2024-06-20
+C101267,Referral,8,Passive,2024-08-24
+C100266,Social,7,Passive,2024-07-04
+C100594,Social,7,Passive,2024-07-12
+C100704,Price comparison site,8,Passive,2024-06-03
+C100325,Referral,8,Passive,2024-07-11
+C101127,Search,4,Detractor,2024-07-25
+C100863,Search,6,Detractor,2024-08-31
+C100630,Search,10,Promoter,2024-06-21
+C101494,Referral,7,Passive,2024-09-25
+C100075,Price comparison site,3,Detractor,2024-06-22
+C101433,Referral,6,Detractor,2024-06-27
+C101606,Search,8,Passive,2024-09-27
+C100901,Price comparison site,5,Detractor,2024-07-20
+C100717,Social,7,Passive,2024-07-19
+C100737,Email,5,Detractor,2024-07-04
+C101268,Social,7,Passive,2024-08-06
+C101307,Social,6,Detractor,2024-09-25
+C100829,Email,6,Detractor,2024-09-20
+C100833,Referral,5,Detractor,2024-06-02
+C100180,Referral,8,Passive,2024-08-01
+C100742,Search,10,Promoter,2024-09-16
+C101637,Referral,9,Promoter,2024-06-04
+C100915,Social,5,Detractor,2024-09-01
+C100376,Price comparison site,7,Passive,2024-07-21
+C101978,Search,9,Promoter,2024-07-10
+C100023,Price comparison site,8,Passive,2024-06-25
+C100346,Search,9,Promoter,2024-08-21
+C101634,Referral,10,Promoter,2024-06-08
+C101736,Search,10,Promoter,2024-07-15
+C100008,Search,8,Passive,2024-06-26
+C100228,Email,7,Passive,2024-08-16
+C100489,Search,7,Passive,2024-07-04
+C100213,Social,9,Promoter,2024-07-22
+C100817,Search,8,Passive,2024-07-21
+C101450,Search,5,Detractor,2024-09-18
+C100449,Social,2,Detractor,2024-07-22
+C100725,Referral,6,Detractor,2024-07-25
+C100015,Search,10,Promoter,2024-09-13
+C101801,Email,10,Promoter,2024-09-06
+C101771,Email,5,Detractor,2024-08-18
+C100643,Social,10,Promoter,2024-08-09
+C101301,Social,7,Passive,2024-09-24
+C101333,Search,9,Promoter,2024-07-15
+C100546,Search,9,Promoter,2024-08-29
+C101153,Search,6,Detractor,2024-09-25
+C100640,Email,7,Passive,2024-08-21
+C100354,Search,4,Detractor,2024-06-24
+C100768,Price comparison site,4,Detractor,2024-09-19
+C100207,Referral,2,Detractor,2024-09-17
+C101374,Search,9,Promoter,2024-08-18
+C100961,Price comparison site,6,Detractor,2024-09-26
+C101074,Referral,10,Promoter,2024-07-01
+C100416,Referral,9,Promoter,2024-09-10
+C101989,Search,7,Passive,2024-06-30
+C101058,Price comparison site,6,Detractor,2024-08-13
+C101167,Search,7,Passive,2024-07-05
+C100687,Social,9,Promoter,2024-08-14
+C100442,Search,9,Promoter,2024-09-04
+C101650,Price comparison site,6,Detractor,2024-09-20
+C100602,Search,8,Passive,2024-06-06
+C101904,Search,8,Passive,2024-07-22
+C100348,Price comparison site,5,Detractor,2024-09-15
+C100762,Social,7,Passive,2024-09-07
+C100403,Referral,10,Promoter,2024-07-20
+C100362,Referral,7,Passive,2024-09-01
+C100026,Price comparison site,5,Detractor,2024-07-04
+C101903,Search,4,Detractor,2024-09-12
+C101168,Referral,8,Passive,2024-08-06
+C100177,Price comparison site,5,Detractor,2024-07-23
+C101923,Search,4,Detractor,2024-08-06
+C100861,Social,9,Promoter,2024-08-18
+C100610,Search,9,Promoter,2024-07-04
+C100664,Price comparison site,7,Passive,2024-06-12
+C100252,Referral,5,Detractor,2024-06-23
+C100414,Referral,4,Detractor,2024-06-09
+C100558,Social,10,Promoter,2024-08-30
+C100553,Price comparison site,2,Detractor,2024-06-13
+C100193,Search,7,Passive,2024-06-26
+C101133,Social,10,Promoter,2024-08-28
+C101710,Social,8,Passive,2024-08-06
+C101151,Email,9,Promoter,2024-07-13
+C100445,Price comparison site,8,Passive,2024-07-11
+C101953,Email,3,Detractor,2024-09-18
+C100912,Email,8,Passive,2024-07-19
+C100972,Search,9,Promoter,2024-06-10
+C101454,Referral,6,Detractor,2024-09-03
+C100451,Email,9,Promoter,2024-06-21
+C101389,Referral,10,Promoter,2024-09-20
+C100464,Search,10,Promoter,2024-09-09
+C101088,Referral,5,Detractor,2024-08-04
+C100458,Email,6,Detractor,2024-07-21
+C101384,Search,5,Detractor,2024-09-08
+C101932,Social,10,Promoter,2024-06-27
+C100731,Price comparison site,9,Promoter,2024-06-19
+C100369,Email,7,Passive,2024-09-02
+C100484,Referral,6,Detractor,2024-07-07
+C101442,Search,6,Detractor,2024-06-29
+C101178,Referral,8,Passive,2024-08-29
+C100307,Referral,8,Passive,2024-09-25
+C100285,Search,6,Detractor,2024-09-08
+C100611,Social,8,Passive,2024-07-03
+C100649,Referral,9,Promoter,2024-09-07
+C100716,Price comparison site,6,Detractor,2024-09-12
+C101377,Social,6,Detractor,2024-08-27
+C101489,Email,4,Detractor,2024-07-28
+C101087,Referral,7,Passive,2024-08-23
+C100657,Social,8,Passive,2024-09-21
+C101351,Search,7,Passive,2024-06-04
+C100883,Search,7,Passive,2024-07-06
+C100699,Email,4,Detractor,2024-08-29
+C100824,Referral,9,Promoter,2024-09-20
+C101925,Price comparison site,8,Passive,2024-07-11
+C100097,Social,8,Passive,2024-07-07
+C101812,Social,6,Detractor,2024-09-14
+C100984,Social,7,Passive,2024-07-24
+C100810,Referral,8,Passive,2024-06-05
+C100139,Search,6,Detractor,2024-08-15
+C101196,Price comparison site,3,Detractor,2024-06-02
+C101979,Social,7,Passive,2024-08-06
+C100698,Referral,10,Promoter,2024-07-23
+C101347,Search,8,Passive,2024-08-20
+C100905,Search,10,Promoter,2024-07-05
+C100930,Search,8,Passive,2024-08-23
+C101172,Search,7,Passive,2024-06-14
+C100754,Email,5,Detractor,2024-07-03
+C100128,Referral,7,Passive,2024-09-22
+C100739,Price comparison site,10,Promoter,2024-06-02
+C100658,Social,6,Detractor,2024-09-27
+C100755,Search,9,Promoter,2024-08-26
+C101352,Social,9,Promoter,2024-07-29
+C100522,Email,8,Passive,2024-08-12
+C100264,Social,8,Passive,2024-07-16
+C101303,Referral,8,Passive,2024-08-07
+C101767,Social,9,Promoter,2024-06-27
+C101580,Search,9,Promoter,2024-07-30
+C100631,Referral,9,Promoter,2024-07-20
+C100498,Social,8,Passive,2024-09-20
+C101635,Price comparison site,4,Detractor,2024-09-21
+C101319,Search,7,Passive,2024-07-06
+C101649,Referral,6,Detractor,2024-08-14
+C101015,Search,10,Promoter,2024-09-18
+C100432,Price comparison site,1,Detractor,2024-07-13
+C101149,Search,8,Passive,2024-06-21
+C101701,Referral,10,Promoter,2024-09-25
+C100068,Social,7,Passive,2024-08-23
+C101906,Price comparison site,6,Detractor,2024-07-06
+C100660,Email,5,Detractor,2024-09-21
+C101190,Referral,10,Promoter,2024-09-14
+C100992,Referral,8,Passive,2024-06-19
+C100573,Search,7,Passive,2024-07-17
+C100334,Email,8,Passive,2024-09-01
+C100338,Social,7,Passive,2024-06-30
+C101027,Email,10,Promoter,2024-07-03
+C100383,Email,8,Passive,2024-08-02
+C101493,Referral,7,Passive,2024-06-08
+C100055,Email,7,Passive,2024-07-26
+C100681,Social,9,Promoter,2024-07-22
+C101081,Referral,9,Promoter,2024-06-15
+C101911,Search,10,Promoter,2024-08-23
+C101527,Email,8,Passive,2024-08-07
+C100705,Email,5,Detractor,2024-07-05
+C101671,Search,9,Promoter,2024-07-28
+C100170,Price comparison site,5,Detractor,2024-09-23
+C101849,Social,5,Detractor,2024-07-08
+C101791,Referral,5,Detractor,2024-06-01
+C100326,Search,7,Passive,2024-06-20
+C100503,Email,7,Passive,2024-07-03
+C100981,Search,8,Passive,2024-06-14
+C100409,Email,5,Detractor,2024-07-11
+C100297,Referral,8,Passive,2024-07-23
+C101164,Social,8,Passive,2024-07-15
+C101667,Social,6,Detractor,2024-08-19
+C101355,Search,7,Passive,2024-07-06
+C101342,Search,6,Detractor,2024-06-22
+C101900,Referral,7,Passive,2024-06-03
+C100718,Referral,3,Detractor,2024-08-30
+C100671,Email,5,Detractor,2024-06-26
+C100648,Price comparison site,5,Detractor,2024-07-03
+C101999,Email,7,Passive,2024-07-02
+C101673,Search,10,Promoter,2024-09-25
+C101532,Email,7,Passive,2024-08-20
+C101956,Price comparison site,6,Detractor,2024-08-12
+C100700,Search,6,Detractor,2024-07-16
+C100702,Email,9,Promoter,2024-09-09
+C100531,Referral,7,Passive,2024-08-26
+C100407,Referral,10,Promoter,2024-09-22
+C100199,Email,5,Detractor,2024-07-24
+C100473,Social,6,Detractor,2024-06-28
+C100729,Price comparison site,10,Promoter,2024-07-11
+C101426,Social,8,Passive,2024-09-04
+C100216,Email,7,Passive,2024-06-20
+C100253,Price comparison site,6,Detractor,2024-08-12
+C100152,Search,5,Detractor,2024-06-28
+C101165,Referral,10,Promoter,2024-09-11
+C101797,Search,8,Passive,2024-09-17
+C101247,Search,9,Promoter,2024-08-22
+C101681,Search,7,Passive,2024-07-25
+C101320,Social,7,Passive,2024-08-17
+C101567,Search,7,Passive,2024-07-08
+C101899,Search,7,Passive,2024-08-17
+C101397,Search,8,Passive,2024-06-27
+C100530,Search,7,Passive,2024-07-17
+C101132,Referral,9,Promoter,2024-09-14
+C101244,Search,9,Promoter,2024-06-13
+C100240,Social,3,Detractor,2024-08-24
+C101309,Referral,10,Promoter,2024-07-08
+C101642,Search,7,Passive,2024-08-23
+C100187,Search,8,Passive,2024-08-22
+C100246,Email,7,Passive,2024-09-05
+C100903,Email,5,Detractor,2024-08-16
+C101425,Email,7,Passive,2024-06-29
+C101481,Search,9,Promoter,2024-08-16
+C100882,Referral,10,Promoter,2024-08-27
+C100692,Social,7,Passive,2024-07-26
+C100302,Search,6,Detractor,2024-06-09
+C100283,Social,10,Promoter,2024-09-11
+C100879,Email,6,Detractor,2024-08-19
+C100505,Email,10,Promoter,2024-07-03
+C101917,Social,8,Passive,2024-07-09
+C100321,Search,4,Detractor,2024-09-15
+C101955,Email,10,Promoter,2024-08-19
+C101252,Price comparison site,9,Promoter,2024-08-30
+C100832,Social,5,Detractor,2024-06-28
+C100621,Search,9,Promoter,2024-06-21
+C101500,Social,5,Detractor,2024-07-13
+C101034,Price comparison site,8,Passive,2024-08-30
+C100122,Social,7,Passive,2024-08-20
+C101242,Social,5,Detractor,2024-06-29
+C100510,Search,9,Promoter,2024-09-21
+C100280,Search,10,Promoter,2024-06-16
+C101246,Search,10,Promoter,2024-07-11
+C101236,Price comparison site,9,Promoter,2024-08-19
+C101934,Email,9,Promoter,2024-06-21
+C101188,Search,8,Passive,2024-07-29
+C101200,Referral,7,Passive,2024-06-15
+C101538,Referral,7,Passive,2024-09-01
+C100677,Price comparison site,4,Detractor,2024-08-20
+C100518,Social,7,Passive,2024-06-03
+C101146,Search,0,Detractor,2024-09-16
+C101510,Referral,8,Passive,2024-09-14
+C100067,Referral,8,Passive,2024-06-03
+C100332,Referral,10,Promoter,2024-08-09
+C100568,Social,10,Promoter,2024-07-12
+C101829,Email,7,Passive,2024-07-23
+C101189,Price comparison site,9,Promoter,2024-06-21
+C101423,Social,6,Detractor,2024-06-28
+C101683,Referral,7,Passive,2024-09-23
+C100472,Search,2,Detractor,2024-07-03
+C101321,Email,10,Promoter,2024-06-16
+C100511,Referral,9,Promoter,2024-09-04
+C100477,Email,6,Detractor,2024-06-09
+C100885,Search,8,Passive,2024-09-26
+C101391,Email,10,Promoter,2024-09-01
+C100318,Price comparison site,9,Promoter,2024-06-01
+C100936,Price comparison site,6,Detractor,2024-09-28
+C101708,Price comparison site,4,Detractor,2024-08-02
+C100993,Search,7,Passive,2024-09-01
+C100581,Price comparison site,6,Detractor,2024-08-11
+C100132,Search,7,Passive,2024-06-14
+C101713,Social,6,Detractor,2024-08-14
+C100828,Price comparison site,6,Detractor,2024-07-19
+C101596,Email,10,Promoter,2024-08-29
+C100986,Search,4,Detractor,2024-08-02
+C101938,Search,10,Promoter,2024-08-06
+C100368,Price comparison site,6,Detractor,2024-09-16
+C100732,Referral,10,Promoter,2024-07-13
+C101354,Referral,10,Promoter,2024-08-30
+C100125,Email,9,Promoter,2024-06-21
+C101602,Search,10,Promoter,2024-06-08
+C101550,Price comparison site,4,Detractor,2024-08-18
+C100256,Referral,7,Passive,2024-07-25
+C101954,Referral,9,Promoter,2024-08-06
+C101473,Price comparison site,9,Promoter,2024-09-02
+C100289,Search,10,Promoter,2024-08-19
+C100777,Search,10,Promoter,2024-08-05
+C100081,Referral,9,Promoter,2024-09-16
+C100053,Price comparison site,6,Detractor,2024-08-20
+C101405,Search,8,Passive,2024-09-26
+C100557,Search,8,Passive,2024-09-25
+C100040,Price comparison site,5,Detractor,2024-09-18
+C101120,Search,3,Detractor,2024-09-26
+C100261,Referral,10,Promoter,2024-06-20
+C101871,Search,6,Detractor,2024-09-09
+C100955,Email,9,Promoter,2024-09-22
+C100083,Search,5,Detractor,2024-08-08
+C101644,Social,10,Promoter,2024-06-24
+C101205,Search,6,Detractor,2024-07-07
+C101543,Referral,10,Promoter,2024-09-05
+C100806,Price comparison site,2,Detractor,2024-06-20
+C100030,Search,7,Passive,2024-07-21
+C100513,Email,10,Promoter,2024-06-21
+C100976,Price comparison site,4,Detractor,2024-09-28
+C101288,Search,6,Detractor,2024-08-16
+C101740,Email,7,Passive,2024-06-03
+C101002,Social,3,Detractor,2024-09-01
+C101259,Email,9,Promoter,2024-06-23
+C101296,Search,9,Promoter,2024-09-12
+C101582,Email,6,Detractor,2024-08-08
+C101922,Search,9,Promoter,2024-09-18
+C100838,Referral,4,Detractor,2024-06-17
+C101822,Price comparison site,3,Detractor,2024-07-05
+C101861,Social,8,Passive,2024-06-22
+C100048,Referral,7,Passive,2024-07-11
+C101182,Search,10,Promoter,2024-09-13
+C101843,Price comparison site,2,Detractor,2024-06-24
+C100467,Search,9,Promoter,2024-09-12
+C100153,Referral,7,Passive,2024-08-05
+C101559,Search,4,Detractor,2024-06-01
+C101862,Social,5,Detractor,2024-09-22
+C100394,Search,9,Promoter,2024-07-11
+C100123,Search,7,Passive,2024-08-30
+C100355,Email,9,Promoter,2024-07-19
+C100134,Social,10,Promoter,2024-07-23
+C100268,Referral,7,Passive,2024-06-11
+C100385,Price comparison site,3,Detractor,2024-06-20
+C100609,Email,3,Detractor,2024-08-13
+C100220,Price comparison site,6,Detractor,2024-09-10
+C100041,Search,6,Detractor,2024-07-23
+C100219,Social,9,Promoter,2024-09-16
+C100597,Search,8,Passive,2024-09-17
+C101249,Search,5,Detractor,2024-09-01
+C101238,Email,9,Promoter,2024-09-03
+C100680,Referral,10,Promoter,2024-07-06
+C101073,Social,10,Promoter,2024-06-26
+C101895,Search,6,Detractor,2024-07-17
+C100840,Referral,7,Passive,2024-09-19
+C100541,Social,7,Passive,2024-08-10
+C101041,Search,7,Passive,2024-08-22
+C101478,Price comparison site,3,Detractor,2024-09-19
+C101358,Email,9,Promoter,2024-09-07
+C101869,Email,8,Passive,2024-06-30
+C101198,Email,9,Promoter,2024-09-09
+C101316,Social,7,Passive,2024-07-21
+C101283,Search,10,Promoter,2024-08-30
+C100978,Referral,8,Passive,2024-06-08
+C101082,Search,3,Detractor,2024-06-29
+C101568,Referral,7,Passive,2024-06-01
+C101970,Price comparison site,8,Passive,2024-09-27
+C101775,Price comparison site,7,Passive,2024-06-30
+C101221,Referral,5,Detractor,2024-08-28
+C101810,Search,7,Passive,2024-09-06
+C101974,Referral,7,Passive,2024-07-02
+C101872,Referral,9,Promoter,2024-08-21
+C101403,Email,7,Passive,2024-07-28
+C100336,Referral,7,Passive,2024-07-28
+C100232,Email,4,Detractor,2024-07-01
+C101823,Referral,9,Promoter,2024-07-20
+C101413,Email,4,Detractor,2024-06-26
+C100158,Email,5,Detractor,2024-07-02
+C100468,Search,9,Promoter,2024-07-14
+C101778,Price comparison site,4,Detractor,2024-08-31
+C101987,Social,6,Detractor,2024-08-24
+C101025,Search,9,Promoter,2024-07-29
+C101098,Search,8,Passive,2024-07-11
+C101117,Email,8,Passive,2024-06-09
+C100585,Search,7,Passive,2024-07-06
+C100205,Price comparison site,8,Passive,2024-08-15
+C100003,Referral,5,Detractor,2024-09-13
+C100869,Search,10,Promoter,2024-09-28
+C100895,Search,9,Promoter,2024-09-07
+C101121,Price comparison site,8,Passive,2024-06-09
+C101833,Referral,7,Passive,2024-08-21
+C101455,Price comparison site,1,Detractor,2024-09-28
+C101050,Price comparison site,10,Promoter,2024-06-13
+C100693,Search,8,Passive,2024-06-12
+C101707,Email,8,Passive,2024-09-19
+C101643,Referral,8,Passive,2024-07-07
+C100714,Search,9,Promoter,2024-09-25
+C101802,Referral,9,Promoter,2024-09-26
+C101126,Price comparison site,5,Detractor,2024-07-29
+C101986,Referral,8,Passive,2024-09-25
+C101731,Search,7,Passive,2024-08-02
+C101051,Search,7,Passive,2024-06-23
+C101104,Search,10,Promoter,2024-08-11
+C101194,Price comparison site,10,Promoter,2024-08-26
+C101779,Email,7,Passive,2024-08-09
+C100157,Email,4,Detractor,2024-08-13
+C101047,Referral,8,Passive,2024-07-12
+C100523,Referral,9,Promoter,2024-07-18
+C100462,Search,8,Passive,2024-06-08
+C100652,Price comparison site,3,Detractor,2024-09-03
+C100160,Price comparison site,6,Detractor,2024-09-20
+C100305,Email,5,Detractor,2024-08-16
+C100656,Price comparison site,8,Passive,2024-07-13
+C100547,Referral,10,Promoter,2024-06-28
+C100713,Email,10,Promoter,2024-09-17
+C100395,Email,7,Passive,2024-07-29
+C100783,Price comparison site,6,Detractor,2024-09-14
+C100399,Referral,9,Promoter,2024-08-25
+C100798,Social,7,Passive,2024-06-26
+C100618,Social,8,Passive,2024-08-14
+C101533,Social,10,Promoter,2024-06-20
+C100508,Search,8,Passive,2024-08-05
+C101770,Search,10,Promoter,2024-06-29
+C100736,Referral,7,Passive,2024-08-28
+C101961,Referral,8,Passive,2024-08-10
+C101665,Email,5,Detractor,2024-06-17
+C101718,Price comparison site,5,Detractor,2024-07-20
+C100867,Search,8,Passive,2024-06-06
+C100459,Social,10,Promoter,2024-09-24
+C100933,Email,10,Promoter,2024-06-04
+C100062,Social,7,Passive,2024-07-27
+C101819,Search,8,Passive,2024-08-14
+C100871,Price comparison site,4,Detractor,2024-07-02
+C100954,Email,8,Passive,2024-07-23
+C101574,Price comparison site,7,Passive,2024-07-08
+C100457,Email,6,Detractor,2024-09-09
+C100935,Social,10,Promoter,2024-08-25
+C100478,Search,6,Detractor,2024-09-25
+C101123,Email,2,Detractor,2024-09-09
+C101477,Referral,3,Detractor,2024-06-14
+C100870,Price comparison site,2,Detractor,2024-09-13
+C100790,Price comparison site,3,Detractor,2024-07-16
+C100617,Search,10,Promoter,2024-07-13
+C101846,Search,5,Detractor,2024-07-21
+C101627,Email,8,Passive,2024-08-03
+C101411,Email,10,Promoter,2024-08-05
+C101138,Social,10,Promoter,2024-06-04
+C101615,Email,7,Passive,2024-09-18
+C100347,Social,10,Promoter,2024-07-20
+C101488,Price comparison site,6,Detractor,2024-08-11
+C101981,Social,8,Passive,2024-07-01
+C101909,Search,9,Promoter,2024-07-07
+C100760,Search,3,Detractor,2024-08-16
+C100446,Search,6,Detractor,2024-08-19
+C100650,Search,8,Passive,2024-07-27
+C101229,Social,9,Promoter,2024-07-10
+C101876,Search,7,Passive,2024-06-03
+C100379,Referral,8,Passive,2024-08-06
+C100564,Search,10,Promoter,2024-06-09
+C101353,Social,10,Promoter,2024-06-12
+C101730,Referral,10,Promoter,2024-07-02
+C101275,Price comparison site,8,Passive,2024-08-07
+C101908,Social,7,Passive,2024-06-03
+C100948,Social,7,Passive,2024-07-28
+C100920,Price comparison site,9,Promoter,2024-08-03
+C100231,Email,7,Passive,2024-08-17
+C101318,Referral,4,Detractor,2024-09-19
+C100382,Search,10,Promoter,2024-08-08
+C101169,Email,8,Passive,2024-07-02
+C101206,Social,6,Detractor,2024-08-08
+C100072,Price comparison site,6,Detractor,2024-09-18
+C100070,Search,10,Promoter,2024-08-28
+C101344,Social,8,Passive,2024-07-07
+C101016,Referral,8,Passive,2024-06-17
+C100171,Referral,7,Passive,2024-07-28
+C101134,Email,5,Detractor,2024-08-30
+C100168,Search,7,Passive,2024-08-11
+C100493,Email,8,Passive,2024-08-14
+C101348,Social,10,Promoter,2024-06-28
+C101020,Price comparison site,6,Detractor,2024-08-22
+C100985,Email,10,Promoter,2024-08-15
+C100893,Social,6,Detractor,2024-07-18
+C100272,Email,8,Passive,2024-08-25
+C101287,Email,10,Promoter,2024-06-11
+C100420,Email,9,Promoter,2024-06-19
+C100094,Price comparison site,9,Promoter,2024-09-19
+C101542,Social,5,Detractor,2024-07-28
+C101573,Search,9,Promoter,2024-09-08
+C101584,Price comparison site,6,Detractor,2024-08-13
+C100042,Email,10,Promoter,2024-09-26
+C100056,Price comparison site,8,Passive,2024-08-22
+C101946,Referral,6,Detractor,2024-07-26
+C101102,Referral,6,Detractor,2024-09-24
+C101863,Search,7,Passive,2024-09-15
+C101280,Email,5,Detractor,2024-09-17
+C100888,Social,10,Promoter,2024-09-13
+C100574,Price comparison site,5,Detractor,2024-07-11
+C100038,Search,7,Passive,2024-08-05
+C100306,Referral,7,Passive,2024-09-24
+C101005,Search,7,Passive,2024-09-17
+C100006,Social,10,Promoter,2024-07-30
+C101177,Search,6,Detractor,2024-09-06
+C100782,Referral,4,Detractor,2024-08-20
+C100408,Social,9,Promoter,2024-06-13
+C101266,Email,6,Detractor,2024-08-14
+C100781,Referral,7,Passive,2024-06-17
+C100166,Referral,10,Promoter,2024-09-18
+C100534,Search,6,Detractor,2024-07-19
+C100583,Search,7,Passive,2024-06-19
+C101330,Price comparison site,7,Passive,2024-08-03
+C101897,Email,10,Promoter,2024-06-12
+C101419,Referral,10,Promoter,2024-08-18
+C101228,Price comparison site,5,Detractor,2024-09-08
+C101798,Referral,8,Passive,2024-08-07
+C101885,Referral,6,Detractor,2024-07-09
+C101618,Social,8,Passive,2024-09-14
+C101114,Social,8,Passive,2024-06-07
+C101067,Social,5,Detractor,2024-09-05
+C100813,Search,10,Promoter,2024-08-26
+C100316,Social,5,Detractor,2024-06-13
+C101279,Social,6,Detractor,2024-09-27
+C101716,Search,2,Detractor,2024-07-11
+C100516,Social,10,Promoter,2024-09-24
+C101847,Price comparison site,6,Detractor,2024-09-15
+C101663,Referral,6,Detractor,2024-06-20
+C101562,Price comparison site,4,Detractor,2024-08-30
+C100533,Referral,10,Promoter,2024-08-08
+C100173,Referral,4,Detractor,2024-06-02
+C101039,Referral,8,Passive,2024-07-15
+C100271,Search,10,Promoter,2024-08-15
+C100548,Social,7,Passive,2024-06-15
+C100668,Email,6,Detractor,2024-06-16
+C101632,Email,9,Promoter,2024-07-30
+C100453,Search,6,Detractor,2024-07-31
+C100964,Price comparison site,6,Detractor,2024-09-19
+C100606,Email,10,Promoter,2024-09-28
+C101692,Email,8,Passive,2024-09-10
+C101625,Referral,9,Promoter,2024-06-10
+C100804,Price comparison site,5,Detractor,2024-08-09
+C100598,Social,9,Promoter,2024-09-07
+C101033,Email,8,Passive,2024-08-02
+C101598,Search,10,Promoter,2024-07-29
+C101263,Social,9,Promoter,2024-06-06
+C100751,Price comparison site,5,Detractor,2024-09-26
+C100570,Search,3,Detractor,2024-07-30
+C100975,Price comparison site,7,Passive,2024-09-12
+C100074,Search,10,Promoter,2024-07-31
+C100061,Referral,6,Detractor,2024-06-08
+C101834,Email,4,Detractor,2024-06-26
+C100536,Social,6,Detractor,2024-08-17
+C101977,Email,7,Passive,2024-07-01
+C100809,Referral,6,Detractor,2024-09-12
+C100244,Referral,7,Passive,2024-07-16
+C101095,Price comparison site,6,Detractor,2024-07-04
+C101438,Search,10,Promoter,2024-07-12
+C100105,Referral,8,Passive,2024-08-24
+C100673,Email,5,Detractor,2024-06-29
+C100642,Referral,7,Passive,2024-07-01
+C101278,Email,10,Promoter,2024-09-21
+C100665,Search,10,Promoter,2024-06-25
+C100509,Email,8,Passive,2024-07-18
+C100131,Email,5,Detractor,2024-07-10
+C100444,Price comparison site,6,Detractor,2024-07-11
+C100866,Social,9,Promoter,2024-07-06
+C101994,Referral,7,Passive,2024-06-15
+C101766,Price comparison site,10,Promoter,2024-09-24
+C100057,Price comparison site,6,Detractor,2024-09-26
+C101648,Referral,9,Promoter,2024-06-29
+C101531,Social,9,Promoter,2024-09-19
+C101125,Search,9,Promoter,2024-07-21
+C100086,Search,6,Detractor,2024-09-04
+C101881,Search,7,Passive,2024-07-29
+C100771,Email,10,Promoter,2024-07-10
+C101223,Search,6,Detractor,2024-08-22
+C100708,Search,7,Passive,2024-07-20
+C101548,Search,10,Promoter,2024-09-25
+C101331,Price comparison site,5,Detractor,2024-09-20
+C101553,Social,6,Detractor,2024-08-13
+C100538,Email,5,Detractor,2024-08-14
+C101427,Email,9,Promoter,2024-09-12
+C101171,Email,10,Promoter,2024-09-15
+C101544,Price comparison site,8,Passive,2024-06-16
+C101298,Social,6,Detractor,2024-06-13
+C100418,Search,10,Promoter,2024-08-19
+C101950,Email,6,Detractor,2024-09-19
+C101693,Search,8,Passive,2024-06-21
+C101449,Referral,7,Passive,2024-09-09
+C100851,Search,8,Passive,2024-09-13
+C101737,Email,7,Passive,2024-08-08
+C101714,Search,10,Promoter,2024-08-11
+C101679,Price comparison site,4,Detractor,2024-08-18
+C101750,Search,10,Promoter,2024-06-17
+C101755,Email,7,Passive,2024-07-01
+C101717,Referral,6,Detractor,2024-09-11
+C101783,Referral,8,Passive,2024-08-11
+C100304,Search,5,Detractor,2024-08-02
+C101506,Search,8,Passive,2024-08-22
+C100335,Email,9,Promoter,2024-07-29
+C100995,Referral,8,Passive,2024-09-21
+C100569,Referral,9,Promoter,2024-06-10
+C100088,Email,7,Passive,2024-08-22
+C100874,Social,8,Passive,2024-09-17
+C101617,Search,5,Detractor,2024-08-03
+C101513,Referral,8,Passive,2024-08-01
+C100712,Search,6,Detractor,2024-09-16
+C101734,Social,7,Passive,2024-09-12
+C101837,Social,5,Detractor,2024-07-15
+C101371,Price comparison site,6,Detractor,2024-06-10
+C100221,Email,2,Detractor,2024-09-24
+C100319,Email,5,Detractor,2024-08-21
+C101743,Social,7,Passive,2024-09-22
+C100878,Email,9,Promoter,2024-07-16
+C101789,Price comparison site,9,Promoter,2024-08-14
+C100825,Referral,7,Passive,2024-08-04
+C101971,Social,10,Promoter,2024-07-14
+C101457,Price comparison site,6,Detractor,2024-08-14
+C100138,Social,8,Passive,2024-07-25
+C100163,Search,3,Detractor,2024-09-08
+C101892,Search,6,Detractor,2024-06-26
+C101697,Referral,5,Detractor,2024-09-19
+C100960,Price comparison site,6,Detractor,2024-08-14
+C101691,Social,8,Passive,2024-06-21
+C101233,Price comparison site,8,Passive,2024-06-07
+C101170,Price comparison site,5,Detractor,2024-09-12
+C101916,Search,7,Passive,2024-08-21
+C101528,Search,8,Passive,2024-06-15
+C101792,Referral,9,Promoter,2024-09-12
+C100633,Search,6,Detractor,2024-06-02
+C101179,Social,7,Passive,2024-07-09
+C100655,Email,3,Detractor,2024-07-07
+C100016,Referral,9,Promoter,2024-08-07
+C101619,Email,9,Promoter,2024-07-05
+C101156,Referral,8,Passive,2024-09-11
+C100137,Price comparison site,5,Detractor,2024-09-01
+C101285,Search,10,Promoter,2024-07-11
+C100697,Social,6,Detractor,2024-08-07
+C101097,Email,8,Passive,2024-06-12
+C101604,Social,9,Promoter,2024-07-17
+C100448,Email,6,Detractor,2024-06-19
+C101882,Search,6,Detractor,2024-09-03
+C100327,Search,9,Promoter,2024-06-26
+C100317,Email,7,Passive,2024-09-21
+C101864,Price comparison site,9,Promoter,2024-08-29
+C100526,Social,7,Passive,2024-08-16
+C100087,Email,8,Passive,2024-07-21
+C101624,Search,10,Promoter,2024-08-18
+C100148,Email,8,Passive,2024-07-19
+C101611,Social,7,Passive,2024-09-12
+C101199,Search,8,Passive,2024-09-06
+C101633,Search,10,Promoter,2024-07-06
+C100365,Social,6,Detractor,2024-09-22
+C100589,Social,9,Promoter,2024-09-28
+C101502,Email,4,Detractor,2024-06-21
+C100198,Price comparison site,10,Promoter,2024-06-22
+C101883,Search,10,Promoter,2024-06-02
+C100192,Search,10,Promoter,2024-06-06
+C100404,Referral,7,Passive,2024-06-13
+C101564,Referral,6,Detractor,2024-09-07
+C101972,Social,9,Promoter,2024-09-02
+C100483,Referral,4,Detractor,2024-06-21
+C101943,Referral,9,Promoter,2024-08-30
+C100791,Price comparison site,4,Detractor,2024-07-11
+C100799,Search,10,Promoter,2024-07-15
+C100384,Email,10,Promoter,2024-08-01
+C100750,Search,4,Detractor,2024-08-13
+C100422,Email,9,Promoter,2024-06-14
+C100314,Social,4,Detractor,2024-09-16
+C101021,Search,3,Detractor,2024-07-21
+C100543,Search,7,Passive,2024-07-25
+C100913,Search,8,Passive,2024-07-13
+C100662,Search,10,Promoter,2024-09-06
+C100902,Social,5,Detractor,2024-06-11
+C101388,Social,10,Promoter,2024-06-05
+C100685,Social,10,Promoter,2024-08-12
+C101666,Price comparison site,9,Promoter,2024-09-13
+C100159,Search,9,Promoter,2024-07-25
+C100999,Price comparison site,5,Detractor,2024-06-25
+C101586,Email,6,Detractor,2024-06-20
+C101765,Search,9,Promoter,2024-07-24
+C100202,Referral,9,Promoter,2024-09-03
+C101023,Social,9,Promoter,2024-09-24
+C101523,Referral,10,Promoter,2024-07-20
+C101180,Search,9,Promoter,2024-07-15
+C100112,Social,9,Promoter,2024-06-04
+C101795,Social,10,Promoter,2024-09-11
+C101225,Email,5,Detractor,2024-09-14
+C100980,Search,6,Detractor,2024-06-21
+C100922,Search,5,Detractor,2024-07-20
+C101475,Search,7,Passive,2024-06-21
+C101578,Email,9,Promoter,2024-06-12
+C101408,Price comparison site,5,Detractor,2024-09-05
+C101739,Search,10,Promoter,2024-07-05
+C100815,Social,10,Promoter,2024-09-14
+C101447,Email,10,Promoter,2024-07-01
+C101421,Social,7,Passive,2024-06-20
+C100679,Search,9,Promoter,2024-06-06
+C101093,Price comparison site,7,Passive,2024-07-16
+C100080,Search,6,Detractor,2024-07-10
+C101748,Search,9,Promoter,2024-07-06
+C101334,Email,9,Promoter,2024-06-21
+C101522,Social,8,Passive,2024-06-11
+C100752,Search,10,Promoter,2024-06-26
+C101346,Email,10,Promoter,2024-08-16
+C101054,Email,6,Detractor,2024-08-20
+C100242,Email,6,Detractor,2024-06-12
+C101332,Search,6,Detractor,2024-06-20
+C100641,Search,7,Passive,2024-08-12
+C100696,Social,6,Detractor,2024-06-03
+C100209,Social,10,Promoter,2024-07-21
+C101996,Email,9,Promoter,2024-06-22
+C100770,Email,10,Promoter,2024-09-21
+C101742,Email,8,Passive,2024-07-06
+C100435,Price comparison site,3,Detractor,2024-07-15
+C101063,Social,9,Promoter,2024-06-20
+C100974,Search,5,Detractor,2024-07-24
+C100551,Social,8,Passive,2024-08-11
+C101385,Search,9,Promoter,2024-08-22
+C101539,Search,9,Promoter,2024-09-14
+C101013,Search,10,Promoter,2024-06-21
+C101873,Search,9,Promoter,2024-09-08
+C100466,Price comparison site,8,Passive,2024-08-22
+C101466,Referral,5,Detractor,2024-07-27
+C101297,Price comparison site,7,Passive,2024-09-13
+C100277,Search,8,Passive,2024-09-03
+C101069,Price comparison site,5,Detractor,2024-08-06
+C101017,Referral,8,Passive,2024-09-03
+C101313,Referral,9,Promoter,2024-08-17
+C100722,Referral,10,Promoter,2024-08-16
+C101939,Price comparison site,2,Detractor,2024-06-18
+C100786,Social,6,Detractor,2024-09-05
+C101535,Referral,7,Passive,2024-06-06
+C101668,Search,10,Promoter,2024-07-16
+C101360,Search,7,Passive,2024-06-28
+C101294,Price comparison site,9,Promoter,2024-08-29
+C100906,Search,7,Passive,2024-08-13
+C100563,Social,9,Promoter,2024-08-02
+C100388,Search,10,Promoter,2024-07-21
+C100022,Price comparison site,7,Passive,2024-08-28
+C101959,Email,6,Detractor,2024-07-09
+C100124,Referral,5,Detractor,2024-08-28
+C101446,Social,9,Promoter,2024-09-26
+C100773,Search,10,Promoter,2024-06-08
+C100880,Email,7,Passive,2024-08-22
+C101144,Referral,10,Promoter,2024-09-09
+C101166,Social,4,Detractor,2024-07-24
+C100050,Email,4,Detractor,2024-06-05
+C101386,Referral,3,Detractor,2024-06-20
+C101448,Email,7,Passive,2024-07-22
+C101105,Referral,8,Passive,2024-07-25
+C100703,Email,5,Detractor,2024-08-10
+C100482,Social,8,Passive,2024-07-10
+C101145,Referral,9,Promoter,2024-09-07
+C101898,Email,7,Passive,2024-06-02
+C100066,Price comparison site,3,Detractor,2024-06-07
+C101709,Social,6,Detractor,2024-06-18
+C100733,Referral,10,Promoter,2024-08-20
+C101772,Search,3,Detractor,2024-06-21
+C100801,Price comparison site,5,Detractor,2024-07-12
+C101975,Referral,10,Promoter,2024-08-28
+C101754,Email,9,Promoter,2024-06-05
+C100907,Social,6,Detractor,2024-09-07
+C100031,Price comparison site,8,Passive,2024-07-10
+C100417,Email,7,Passive,2024-06-18
+C100881,Social,10,Promoter,2024-08-16
+C100632,Email,6,Detractor,2024-07-25
+C101620,Social,10,Promoter,2024-06-10
+C101429,Price comparison site,9,Promoter,2024-08-13
+C100064,Price comparison site,8,Passive,2024-09-10
+C101610,Search,10,Promoter,2024-06-26
+C101595,Price comparison site,7,Passive,2024-06-06
+C100077,Search,3,Detractor,2024-08-02
+C100491,Email,9,Promoter,2024-06-29
+C101867,Email,10,Promoter,2024-08-26
+C101515,Search,9,Promoter,2024-07-10
+C100532,Price comparison site,8,Passive,2024-07-07
+C100065,Search,10,Promoter,2024-06-08
+C101678,Email,6,Detractor,2024-06-17
+C100296,Search,10,Promoter,2024-09-20
+C100591,Referral,7,Passive,2024-08-23
+C100767,Price comparison site,6,Detractor,2024-09-24
+C100724,Search,8,Passive,2024-06-06
+C101929,Search,10,Promoter,2024-09-17
+C100626,Price comparison site,4,Detractor,2024-08-15
+C101941,Search,4,Detractor,2024-06-24
+C101933,Email,5,Detractor,2024-08-11
+C101212,Social,9,Promoter,2024-09-08
+C101600,Search,5,Detractor,2024-07-24
+C100251,Price comparison site,6,Detractor,2024-07-11
+C101807,Referral,6,Detractor,2024-09-23
+C101305,Referral,5,Detractor,2024-07-05
+C101890,Search,8,Passive,2024-09-05
+C100982,Price comparison site,8,Passive,2024-08-22
+C101760,Social,9,Promoter,2024-06-06
+C100706,Price comparison site,7,Passive,2024-06-11
+C100487,Social,7,Passive,2024-06-09
+C100273,Email,5,Detractor,2024-06-01
+C101495,Referral,10,Promoter,2024-07-22
+C101804,Social,8,Passive,2024-09-20
+C100963,Social,7,Passive,2024-08-24
+C100877,Referral,4,Detractor,2024-07-13
+C101949,Social,2,Detractor,2024-08-20
+C101800,Referral,4,Detractor,2024-09-04
+C100411,Search,6,Detractor,2024-06-08
+C100667,Search,10,Promoter,2024-07-22
+C101262,Email,7,Passive,2024-09-03
+C100149,Social,8,Passive,2024-06-12
+C100644,Email,8,Passive,2024-08-03
+C101593,Price comparison site,7,Passive,2024-07-27
+C100218,Social,7,Passive,2024-07-28
+C100239,Price comparison site,6,Detractor,2024-06-21
+C101131,Referral,8,Passive,2024-08-12
+C101216,Referral,4,Detractor,2024-06-10
+C100792,Search,7,Passive,2024-08-29
+C100191,Email,10,Promoter,2024-06-03
+C100333,Social,7,Passive,2024-07-25
+C101312,Price comparison site,5,Detractor,2024-07-19
+C101315,Search,7,Passive,2024-09-09
+C100962,Search,7,Passive,2024-07-02
+C101497,Referral,8,Passive,2024-06-03
+C101937,Email,5,Detractor,2024-07-11
+C101640,Search,6,Detractor,2024-09-12
+C101605,Search,2,Detractor,2024-09-24
+C100582,Referral,7,Passive,2024-06-15
+C101896,Social,4,Detractor,2024-09-08
+C101654,Social,4,Detractor,2024-09-10
+C100839,Email,10,Promoter,2024-08-24
+C100627,Price comparison site,7,Passive,2024-09-17
+C100323,Email,4,Detractor,2024-06-30
+C101631,Referral,10,Promoter,2024-06-13
+C101160,Search,9,Promoter,2024-08-29
+C100778,Search,4,Detractor,2024-08-28
+C101076,Social,9,Promoter,2024-08-23
+C100939,Price comparison site,2,Detractor,2024-06-16
+C100437,Search,6,Detractor,2024-08-03
+C100119,Social,5,Detractor,2024-08-10
+C101966,Social,3,Detractor,2024-06-29
+C101552,Social,10,Promoter,2024-07-25
+C101026,Search,5,Detractor,2024-06-25
+C101253,Search,6,Detractor,2024-08-19
+C101368,Search,6,Detractor,2024-07-21
+C100076,Search,6,Detractor,2024-09-25
+C101053,Social,7,Passive,2024-07-04
+C100900,Price comparison site,7,Passive,2024-08-07
+C100371,Referral,7,Passive,2024-09-15
+C101850,Referral,3,Detractor,2024-06-03
+C101431,Email,7,Passive,2024-07-26
+C101962,Search,6,Detractor,2024-07-11
+C100941,Email,6,Detractor,2024-08-21
+C100577,Price comparison site,6,Detractor,2024-06-08
+C100819,Referral,10,Promoter,2024-09-16
+C101458,Email,4,Detractor,2024-06-15
+C101480,Social,6,Detractor,2024-08-14
+C101720,Social,8,Passive,2024-08-09
+C101369,Price comparison site,7,Passive,2024-06-20
+C100886,Search,4,Detractor,2024-07-19
+C100968,Social,6,Detractor,2024-07-09
+C101699,Search,9,Promoter,2024-08-26
+C100785,Search,9,Promoter,2024-09-19
+C101753,Price comparison site,5,Detractor,2024-08-09
+C101688,Email,8,Passive,2024-06-06
+C100301,Email,10,Promoter,2024-07-03
+C100689,Search,10,Promoter,2024-06-27
+C100812,Search,5,Detractor,2024-07-13
+C101061,Social,8,Passive,2024-08-14
+C100236,Social,8,Passive,2024-08-30
+C101115,Social,9,Promoter,2024-09-11
+C101345,Referral,8,Passive,2024-09-26
+C100499,Referral,7,Passive,2024-09-07
+C101645,Social,7,Passive,2024-08-15
+C101079,Referral,4,Detractor,2024-08-27
+C101326,Price comparison site,8,Passive,2024-08-31
+C100794,Referral,7,Passive,2024-08-24
+C101910,Email,9,Promoter,2024-07-10
+C101520,Email,6,Detractor,2024-07-15
+C101918,Price comparison site,5,Detractor,2024-08-30
+C100990,Email,6,Detractor,2024-06-08
+C101361,Search,3,Detractor,2024-07-25
+C100934,Social,9,Promoter,2024-08-16
+C100387,Referral,7,Passive,2024-08-26
+C101459,Search,9,Promoter,2024-06-09
+C100390,Referral,6,Detractor,2024-08-10
+C100743,Search,8,Passive,2024-09-04
+C100352,Price comparison site,2,Detractor,2024-07-17
+C101217,Social,7,Passive,2024-06-16
+C100235,Search,7,Passive,2024-08-10
+C101695,Social,9,Promoter,2024-06-03
+C100480,Price comparison site,6,Detractor,2024-07-27
+C100567,Price comparison site,5,Detractor,2024-09-28
+C101140,Search,10,Promoter,2024-07-24
+C101670,Social,8,Passive,2024-06-21
+C101851,Price comparison site,6,Detractor,2024-09-04
+C101555,Social,9,Promoter,2024-08-09
+C100120,Search,8,Passive,2024-08-05
+C101715,Search,7,Passive,2024-06-08
+C101024,Referral,9,Promoter,2024-08-09
+C101086,Price comparison site,5,Detractor,2024-09-26
+C101272,Search,9,Promoter,2024-09-02
+C100926,Referral,10,Promoter,2024-06-02
+C100515,Price comparison site,7,Passive,2024-06-07
+C100223,Search,7,Passive,2024-08-22
+C101467,Social,5,Detractor,2024-09-19
+C100613,Referral,8,Passive,2024-09-10
+C100843,Search,8,Passive,2024-06-10
+C101245,Search,10,Promoter,2024-07-06
+C100052,Search,7,Passive,2024-08-13
+C101831,Email,7,Passive,2024-06-01
+C100485,Search,7,Passive,2024-07-23
+C101902,Search,7,Passive,2024-06-05
+C100818,Price comparison site,5,Detractor,2024-07-09
+C100155,Referral,10,Promoter,2024-06-08
+C101366,Email,8,Passive,2024-08-11
+C100600,Search,9,Promoter,2024-08-30
+C101591,Email,8,Passive,2024-06-24
+C100248,Price comparison site,6,Detractor,2024-08-03
+C100761,Search,9,Promoter,2024-08-11
+C101815,Price comparison site,6,Detractor,2024-09-16
+C101130,Search,6,Detractor,2024-06-17
+C100542,Price comparison site,4,Detractor,2024-08-15
+C100793,Search,8,Passive,2024-09-03
+C101141,Social,5,Detractor,2024-08-11
+C101445,Social,9,Promoter,2024-07-31
+C100628,Price comparison site,8,Passive,2024-06-25
+C100150,Email,9,Promoter,2024-09-10
+C101677,Social,5,Detractor,2024-06-27
+C100291,Price comparison site,3,Detractor,2024-09-11
+C100381,Social,5,Detractor,2024-09-26
+C100686,Social,6,Detractor,2024-08-16
+C101367,Email,9,Promoter,2024-09-23
+C101224,Referral,9,Promoter,2024-07-10
+C100897,Social,4,Detractor,2024-07-23
+C100854,Social,6,Detractor,2024-08-20
+C101071,Referral,4,Detractor,2024-09-04
+C101984,Search,5,Detractor,2024-08-23
+C101517,Email,5,Detractor,2024-08-26
+C101676,Referral,4,Detractor,2024-06-22
+C100891,Social,10,Promoter,2024-07-04
+C101744,Referral,3,Detractor,2024-06-05
+C101988,Social,10,Promoter,2024-06-24
+C101364,Search,10,Promoter,2024-08-09
+C100615,Social,8,Passive,2024-08-29
+C100154,Search,5,Detractor,2024-06-23
+C101193,Search,4,Detractor,2024-09-24
+C101702,Social,8,Passive,2024-09-12
+C101982,Price comparison site,7,Passive,2024-09-27
+C101768,Search,8,Passive,2024-08-04
+C100322,Social,7,Passive,2024-07-13
+C101537,Email,10,Promoter,2024-08-10
+C101282,Price comparison site,6,Detractor,2024-06-08
+C100082,Email,9,Promoter,2024-08-06
+C100512,Referral,8,Passive,2024-07-09
+C101516,Social,6,Detractor,2024-06-06
+C101476,Social,6,Detractor,2024-06-09
+C100929,Referral,9,Promoter,2024-06-09
+C101621,Social,8,Passive,2024-09-27
+C101357,Price comparison site,4,Detractor,2024-07-05
+C100010,Search,10,Promoter,2024-07-07
+C100831,Search,6,Detractor,2024-07-21
+C100032,Price comparison site,4,Detractor,2024-09-10
+C101749,Referral,8,Passive,2024-06-06
+C100413,Social,4,Detractor,2024-06-30
+C100580,Search,6,Detractor,2024-08-14
+C101406,Email,5,Detractor,2024-09-24
+C101914,Price comparison site,3,Detractor,2024-08-16
+C101563,Email,8,Passive,2024-07-29
+C101893,Referral,9,Promoter,2024-09-16
+C100614,Social,10,Promoter,2024-09-09
+C101045,Price comparison site,7,Passive,2024-09-23
+C101402,Email,10,Promoter,2024-08-11
+C101014,Search,7,Passive,2024-07-04
+C100089,Search,7,Passive,2024-08-31
+C101764,Social,10,Promoter,2024-08-10
+C100601,Search,7,Passive,2024-06-09
+C101237,Social,7,Passive,2024-09-14
+C101826,Social,10,Promoter,2024-06-11
+C100133,Search,9,Promoter,2024-08-25
+C101370,Email,8,Passive,2024-07-13
+C100555,Referral,9,Promoter,2024-06-23
+C101031,Price comparison site,7,Passive,2024-09-14
+C101556,Referral,5,Detractor,2024-08-15
+C100320,Price comparison site,5,Detractor,2024-09-18
+C101759,Referral,6,Detractor,2024-07-09
+C101211,Price comparison site,6,Detractor,2024-08-25
+C101726,Email,7,Passive,2024-09-05
+C100634,Search,10,Promoter,2024-08-11
+C100552,Email,9,Promoter,2024-07-05
+C101328,Social,6,Detractor,2024-06-06
+C101055,Search,8,Passive,2024-07-30
+C101549,Social,3,Detractor,2024-09-20
+C100796,Social,8,Passive,2024-07-09
+C101651,Price comparison site,6,Detractor,2024-08-19
+C101264,Social,8,Passive,2024-08-22
+C101700,Search,4,Detractor,2024-08-13
+C100174,Referral,7,Passive,2024-07-17
+C100766,Social,9,Promoter,2024-09-10
+C100245,Email,6,Detractor,2024-07-16
+C101080,Search,10,Promoter,2024-06-29
+C101725,Price comparison site,5,Detractor,2024-09-16
+C100145,Email,6,Detractor,2024-08-14
+C100090,Search,7,Passive,2024-06-12
+C101416,Social,8,Passive,2024-08-21
+C100682,Search,9,Promoter,2024-07-04
+C100310,Social,7,Passive,2024-08-30
+C101383,Search,7,Passive,2024-09-19
+C100093,Email,6,Detractor,2024-06-12
+C101558,Search,6,Detractor,2024-06-04
+C100924,Referral,3,Detractor,2024-08-27
+C101675,Referral,9,Promoter,2024-07-17
+C101035,Search,8,Passive,2024-09-17
+C101400,Search,5,Detractor,2024-08-23
+C100243,Email,6,Detractor,2024-08-15
+C101111,Price comparison site,5,Detractor,2024-09-09
+C100214,Price comparison site,8,Passive,2024-06-21
+C101969,Search,10,Promoter,2024-07-16
+C101197,Social,9,Promoter,2024-09-19
+C100998,Social,4,Detractor,2024-08-10
+C100853,Search,8,Passive,2024-06-13
+C100425,Price comparison site,6,Detractor,2024-06-10
+C101751,Referral,9,Promoter,2024-06-28
+C101142,Referral,9,Promoter,2024-07-07
+C101143,Social,7,Passive,2024-09-11
+C100226,Search,10,Promoter,2024-07-07
+C101616,Search,10,Promoter,2024-08-10
+C100000,Price comparison site,5,Detractor,2024-09-13
+C101418,Referral,6,Detractor,2024-07-11
+C100401,Social,10,Promoter,2024-07-09
+C101428,Email,7,Passive,2024-09-05
+C900000,Search,3,Passive,2024-07-01
+C900001,Social,3,Passive,2024-07-01
+C900002,Social,6,Passive,2024-07-01
+C900003,Search,5,Passive,2024-07-01
+C900004,Search,6,Passive,2024-07-01
+C900005,Search,10,Passive,2024-07-01
+C900006,Search,8,Passive,2024-07-01
+C900007,Social,5,Passive,2024-07-01
+C900008,Search,8,Passive,2024-07-01
+C900009,Social,8,Passive,2024-07-01
+C900010,Social,8,Passive,2024-07-01
+C900011,Search,5,Passive,2024-07-01
+C900012,Search,4,Passive,2024-07-01
+C900013,Social,9,Passive,2024-07-01
+C900014,Social,2,Passive,2024-07-01
+C900015,Social,0,Passive,2024-07-01
+C900016,Search,0,Passive,2024-07-01
+C900017,Search,0,Passive,2024-07-01
+C900018,Social,6,Passive,2024-07-01
+C900019,Search,0,Passive,2024-07-01
+C900020,Social,10,Passive,2024-07-01
+C900021,Search,4,Passive,2024-07-01
+C900022,Search,0,Passive,2024-07-01
+C900023,Social,4,Passive,2024-07-01
+C900024,Search,9,Passive,2024-07-01
+C900025,Social,10,Passive,2024-07-01
+C900026,Search,7,Passive,2024-07-01
+C900027,Search,10,Passive,2024-07-01
+C900028,Social,3,Passive,2024-07-01
+C900029,Social,1,Passive,2024-07-01
+C900030,Social,9,Passive,2024-07-01
+C900031,Social,9,Passive,2024-07-01
+C900032,Social,5,Passive,2024-07-01
+C900033,Search,5,Passive,2024-07-01
+C900034,Search,6,Passive,2024-07-01
+C900035,Search,9,Passive,2024-07-01
+C900036,Search,6,Passive,2024-07-01
+C900037,Search,4,Passive,2024-07-01
+C900038,Search,2,Passive,2024-07-01
+C900039,Search,8,Passive,2024-07-01
+C900040,Search,10,Passive,2024-07-01
+C900041,Search,0,Passive,2024-07-01
+C900042,Search,2,Passive,2024-07-01
+C900043,Search,5,Passive,2024-07-01
+C900044,Search,2,Passive,2024-07-01
+C900045,Social,3,Passive,2024-07-01
+C900046,Search,7,Passive,2024-07-01
+C900047,Social,2,Passive,2024-07-01
+C900048,Social,7,Passive,2024-07-01
+C900049,Search,3,Passive,2024-07-01
+C900050,Search,6,Passive,2024-07-01
+C900051,Social,4,Passive,2024-07-01
+C900052,Social,10,Passive,2024-07-01
+C900053,Social,5,Passive,2024-07-01
+C900054,Social,9,Passive,2024-07-01
+C900055,Social,5,Passive,2024-07-01
+C900056,Search,4,Passive,2024-07-01
+C900057,Social,8,Passive,2024-07-01
+C900058,Social,4,Passive,2024-07-01
+C900059,Social,9,Passive,2024-07-01
+C900060,Search,9,Passive,2024-07-01
+C900061,Social,10,Passive,2024-07-01
+C900062,Search,8,Passive,2024-07-01
+C900063,Social,7,Passive,2024-07-01
+C900064,Search,5,Passive,2024-07-01
+C900065,Social,2,Passive,2024-07-01
+C900066,Search,7,Passive,2024-07-01
+C900067,Social,6,Passive,2024-07-01
+C900068,Social,7,Passive,2024-07-01
+C900069,Search,4,Passive,2024-07-01
+C900070,Search,2,Passive,2024-07-01
+C900071,Search,2,Passive,2024-07-01
+C900072,Social,8,Passive,2024-07-01
+C900073,Search,3,Passive,2024-07-01
+C900074,Search,9,Passive,2024-07-01
+C900075,Social,2,Passive,2024-07-01
+C900076,Social,4,Passive,2024-07-01
+C900077,Social,5,Passive,2024-07-01
+C900078,Social,8,Passive,2024-07-01
+C900079,Search,0,Passive,2024-07-01
+C900080,Search,5,Passive,2024-07-01
+C900081,Search,5,Passive,2024-07-01
+C900082,Social,2,Passive,2024-07-01
+C900083,Search,4,Passive,2024-07-01
+C900084,Search,9,Passive,2024-07-01
+C900085,Social,0,Passive,2024-07-01
+C900086,Social,10,Passive,2024-07-01
+C900087,Social,3,Passive,2024-07-01
+C900088,Social,4,Passive,2024-07-01
+C900089,Social,10,Passive,2024-07-01
+C900090,Search,3,Passive,2024-07-01
+C900091,Social,6,Passive,2024-07-01
+C900092,Social,2,Passive,2024-07-01
+C900093,Social,0,Passive,2024-07-01
+C900094,Social,1,Passive,2024-07-01
+C900095,Social,6,Passive,2024-07-01
+C900096,Social,0,Passive,2024-07-01
+C900097,Social,7,Passive,2024-07-01
+C900098,Search,4,Passive,2024-07-01
+C900099,Social,1,Passive,2024-07-01

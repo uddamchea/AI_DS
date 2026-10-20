@@ -3,6 +3,25 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-20: Several datasets and the Connections page
+
+**What changed**
+- Load more than one file: a picker at the top right chooses which file the pages show.
+- New **Connections** page (under Overview): finds shared customer IDs, shared categories and
+  overlapping dates between your files, and shows findings that only appear when they are combined
+  (for example churn by acquisition channel or by satisfaction score). Each finding has an
+  **Explore in Ask** button.
+- New sample: *customer survey (pairs with churn)*, which shares customer IDs with the churn sample.
+- The AI in Ask is told to join files on shared columns when a question spans them.
+- Fixed: a campaign file without a revenue column made the pages fail.
+
+**How to test**
+1. Pull the update, restart the app, reload with Cmd+Shift+R.
+2. Open **Connections** and click "Add sample: customer churn", then "Add sample: customer survey".
+3. You should see "Shared ID: telco_churn.customer_id matches customer_survey.customer_id" and three
+   charts under "What the files show together".
+4. Use the picker at the top right to switch to customer_survey; the Command center changes to that file.
+
 ## 2026-10-20: One menu for everyone
 
 **What changed**

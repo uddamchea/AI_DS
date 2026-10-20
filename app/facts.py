@@ -146,7 +146,9 @@ def _segment_series(df: pd.DataFrame, col: str) -> pd.Series:
 
 
 def _fmt_edge(x: float) -> str:
-    return f"{x:,.0f}" if abs(x) >= 10 else f"{x:.1f}"
+    if abs(x) >= 10 or float(x).is_integer() or abs(x - round(x)) < 0.05:
+        return f"{round(x) + 0:,.0f}"   # "+ 0" turns -0 into 0
+    return f"{x:.1f}"
 
 
 def _period(df: pd.DataFrame, col: str | None) -> tuple[pd.Series | None, dict]:
@@ -392,7 +394,7 @@ def _customer_alerts(f: dict, roles: dict, overall: float, leak_auc: dict) -> li
 # ---------------------------------------------------------------- campaign performance
 
 def _ratio(a, b):
-    return float(a) / float(b) if b else None
+    return float(a) / float(b) if a is not None and b else None
 
 
 def _campaign_metrics(g: pd.DataFrame, r: dict) -> dict:

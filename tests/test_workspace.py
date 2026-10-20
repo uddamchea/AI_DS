@@ -232,3 +232,43 @@ def test_review_regressions_dotted_columns_empty_include_and_validator():
     v = briefing.validate("We called 987,654 customers and 31.4159% converted.", f)
     assert v["unverified"]
     assert briefing.validate("This happened in 2010.", f)["unverified"] == []
+
+
+def test_links_find_shared_ids_and_combined_insights():
+    from app.links import find_links
+
+    fr = {n: pd.read_csv(SAMPLES / f"{n}.csv") for n in ("telco_churn", "customer_survey", "marketing_campaigns")}
+    fa = {n: build_facts(d, n) for n, d in fr.items()}
+    r = find_links(fr, fa)
+    key = [l for l in r["links"] if l["type"] == "key"]
+    assert len(key) == 1 and key[0]["left_col"] == key[0]["right_col"] == "customer_id"
+    assert key[0]["relation"] == "one-to-one" and key[0]["matched"] == 1500
+    assert any(l["type"] == "period" and not l["overlap"] for l in r["links"])
+    cols = [i["column"] for i in r["insights"]]
+    assert "customer_survey.acquisition_channel" in cols
+    top = r["insights"][0]
+    assert top["matched_rows"] == 1500 and top["strength"] > 0
+    assert all(row["n"] >= 50 for row in top["rows"])
+
+
+def test_links_shared_dimension_and_no_false_keys():
+    from app.links import find_links
+
+    a = pd.DataFrame({"channel": ["Search", "Social", "Email"] * 100, "spend": range(300), "clicks": range(300),
+                      "conversions": [1] * 300})
+    b = pd.DataFrame({"Channel": ["search", "social", "tv"] * 100, "y": ["yes", "no"] * 150, "age": range(300)})
+    fr = {"a": a, "b": b}
+    r = find_links(fr, {n: build_facts(d, n) for n, d in fr.items()})
+    types = {l["type"] for l in r["links"]}
+    assert "dimension" in types and "key" not in types
+
+
+def test_links_api_needs_two_datasets(api):
+    c, sid = api
+    c.post(f"/api/sessions/{sid}/samples/telco_churn")
+    assert c.get(f"/api/sessions/{sid}/links").json()["links"] == []
+    c.post(f"/api/sessions/{sid}/samples/customer_survey")
+    r = c.get(f"/api/sessions/{sid}/links").json()
+    assert r["insights"] and r["links"][0]["type"] == "key"
+    f = c.get(f"/api/sessions/{sid}/facts", params={"dataset": "customer_survey"}).json()
+    assert f["meta"]["dataset"] == "customer_survey.csv"

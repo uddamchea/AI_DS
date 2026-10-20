@@ -85,6 +85,8 @@ omit a section only when it has nothing to say):
    ### Next questions
    - 2 or 3 specific follow-up questions the user could ask next, each on its own bullet.
 5. Do not paste code into your final answer unless the user asks for it.
+6. When several datasets are loaded and the question spans them, look for shared ID or category \
+columns, join or compare on them, say how many rows matched, and treat combined findings as associations.
 
 # Charts
 - Use matplotlib/seaborn. The house style is already applied; do not override colors except with \

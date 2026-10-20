@@ -99,8 +99,27 @@ def campaigns(weeks: int = 52) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def survey(customers: pd.DataFrame) -> pd.DataFrame:
+    """Customer survey keyed on customer_id: pairs with telco_churn.csv to show cross-file insights."""
+    r = np.random.default_rng(7)
+    sub = customers.sample(1500, random_state=7)
+    churned = (sub["churn"] == "Yes").to_numpy()
+    channel = np.where(r.random(len(sub)) < np.where(churned, 0.45, 0.06), "Price comparison site",
+                       r.choice(["Search", "Social", "Referral", "Email"], len(sub), p=[0.35, 0.25, 0.2, 0.2]))
+    nps = np.clip(np.round(r.normal(np.where(churned, 5.5, 8), 2)), 0, 10).astype(int)
+    out = pd.DataFrame({"customer_id": sub["customer_id"].to_numpy(), "acquisition_channel": channel,
+                        "satisfaction_0_10": nps, "would_recommend": np.where(nps >= 9, "Promoter", np.where(nps >= 7, "Passive", "Detractor")),
+                        "survey_date": pd.Timestamp("2024-06-01") + pd.to_timedelta(r.integers(0, 120, len(sub)), "D")})
+    extra = pd.DataFrame({"customer_id": [f"C9{i:05d}" for i in range(100)], "acquisition_channel": r.choice(["Search", "Social"], 100),
+                          "satisfaction_0_10": r.integers(0, 11, 100), "would_recommend": "Passive",
+                          "survey_date": pd.Timestamp("2024-07-01")})   # respondents not in the churn file
+    return pd.concat([out, extra], ignore_index=True)
+
+
 if __name__ == "__main__":
-    churn().to_csv(OUT / "telco_churn.csv", index=False)
+    c = churn()
+    c.to_csv(OUT / "telco_churn.csv", index=False)
     sales().to_csv(OUT / "retail_sales.csv", index=False)
     campaigns().to_csv(OUT / "marketing_campaigns.csv", index=False)
-    print("wrote telco_churn.csv, retail_sales.csv and marketing_campaigns.csv")
+    survey(c).to_csv(OUT / "customer_survey.csv", index=False)
+    print("wrote telco_churn.csv, retail_sales.csv, marketing_campaigns.csv and customer_survey.csv")

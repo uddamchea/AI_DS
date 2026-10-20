@@ -9,7 +9,7 @@
   const nf = new Intl.NumberFormat();
 
   const PAGES = [
-    { group: "Overview", items: [["command", "Command center", "▣"], ["segments", "Segments", "◫"]] },
+    { group: "Overview", items: [["command", "Command center", "▣"], ["segments", "Segments", "◫"], ["connections", "Connections", "⛓"]] },
     { group: "Analyze & plan", items: [["planner", "Contact planner", "⇄"], ["campaign", "Campaign planner", "◎"]] },
     { group: "Operations", items: [["alerts", "Alerts", "⚠"]] },
     { group: "Intelligence", items: [["briefing", "AI briefing", "✦"], ["updates", "Industry updates", "☰"],
@@ -107,9 +107,13 @@
   function esc(s) { return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
   /* ---------- data ---------- */
+  function activeDataset() {
+    return state.datasets.find((d) => d.name === ws.active) || state.datasets[state.datasets.length - 1];
+  }
+
   async function getFacts(force = false) {
     if (!state.datasets.length) { ws.facts = null; return null; }
-    const name = state.datasets[state.datasets.length - 1].name;
+    const name = activeDataset().name;
     if (!force && ws.facts && ws.factsFor === name) return ws.facts;
     ws.facts = await api(`/api/sessions/${state.sid}/facts?dataset=${encodeURIComponent(name)}`);
     ws.factsFor = name;
@@ -150,8 +154,8 @@
       head("Overview", "Command center", `${f.meta.dataset} · ${f.meta.period.label}. Every figure is computed from your data; hover ⓘ for its source.`,
         btn("Brief me", () => go("briefing"), "btn btn-primary")),
       kpiCards(f),
-      el("div", { class: "grid2" },
-        panel(f.meta.kind === "campaign_performance" ? "Return on ad spend over time" : `${cap(word())} rate over time`, "Line: rate · bars: volume", tr),
+      el("div", { class: f.trend ? "grid2" : "" },
+        f.trend ? panel(f.meta.kind === "campaign_performance" ? "Return on ad spend over time" : `${cap(word())} rate over time`, "Line: rate · bars: volume", tr) : null,
         panel("What needs attention", "", attention, btn("See all alerts", () => go("alerts"), "link"))),
       ranked.length ? el("div", { class: "grid2" }, panel("Strongest segments", "Highest lift, large enough to trust", segTable(best)),
         panel("Weakest segments", "Lowest lift", segTable(worst))) : null,
@@ -197,7 +201,7 @@
   function settingsPanel(f) {
     const r = f.meta.roles;
     if (f.meta.kind === "campaign_performance") return null;
-    const cols = state.datasets[state.datasets.length - 1].columns.map((c) => c.name);
+    const cols = activeDataset().columns.map((c) => c.name);
     const outSel = el("select", { "aria-label": "Outcome column" }, el("option", { value: "" }, "(none)"),
       cols.map((c) => el("option", { value: c, selected: r.outcome && r.outcome.column === c }, c)));
     const posIn = el("input", { type: "text", value: (r.outcome && r.outcome.positive) ?? "", "aria-label": "Value meaning yes", size: 8 });
@@ -212,6 +216,46 @@
     return el("details", { class: "panel settings" }, el("summary", {}, "Data settings: outcome column and leakage"),
       el("p", { class: "muted" }, `Detected: outcome ${r.outcome ? `${r.outcome.column} = ${r.outcome.positive}` : "none"}; contacts ${r.contacts || "none"}; left out as leakage: ${(r.leakage || []).join(", ") || "none"}.`),
       el("div", { class: "toolbar" }, el("label", {}, "Outcome ", outSel), el("label", {}, "means yes when = ", posIn), btn("Rebuild", apply, "btn btn-primary")));
+  }
+
+  /* ---- connections between datasets ---- */
+  async function pageConnections() {
+    const intro = head("Overview", "Connections", "How your loaded files relate: shared customer IDs, shared categories and overlapping dates, plus insights that only appear when the files are combined. Computed from the data; no AI.");
+    if (state.datasets.length < 2) {
+      return [intro, el("div", { class: "ws-empty" }, el("h2", {}, "Load a second file to find connections"),
+        el("p", {}, "For example: the churn file plus a customer survey that shares customer IDs. Try the two samples below."),
+        el("div", { class: "empty-actions" }, btn("Add a file", A.chooseFile, "btn btn-primary"),
+          (state.samples || []).filter((s) => !state.datasets.some((d) => d.filename === s.name + ".csv")).map((s) => btn(`Add sample: ${s.label}`, () => A.loadSample(s.name)))))];
+    }
+    const d = await api(`/api/sessions/${state.sid}/links`);
+    const icon = { key: "⛓", dimension: "◫", period: "◷" };
+    const label = { key: "Shared ID", dimension: "Shared category", period: "Dates" };
+    const linkList = d.links.length ? el("ul", { class: "links" }, d.links.map((l) => el("li", {},
+      el("span", { class: `link-kind lk-${l.type}` }, `${icon[l.type]} ${label[l.type]}`), el("span", {}, l.text)))) :
+      el("p", { class: "muted" }, "No shared IDs, categories or dates found between these files. The Ask page can still analyse them side by side.");
+    const cellFor = (m) => {
+      const [k, v] = Object.entries(m)[0];
+      return k === "rate" ? pct(v) : k === "roas" ? `ROAS ${v.toFixed(2)}` : fmt(v, "money");
+    };
+    const sideBySide = (i) => {
+      const headRow = el("tr", {}, el("th", {}, i.column), i.datasets.map((n) => el("th", {}, n)));
+      const bodyRows = i.rows.map((r) => el("tr", {}, el("td", {}, r.value), i.datasets.map((n) => el("td", { class: "num" }, cellFor(r[n])))));
+      return el("div", { class: "tbl-wrap" }, el("table", { class: "tbl ws-tbl" }, el("thead", {}, headRow), el("tbody", {}, bodyRows)));
+    };
+    const insightCard = (i) => {
+      const ov = i.overall;
+      return el("section", { class: "panel" },
+        el("div", { class: "panel-head" }, el("h3", {}, i.title), el("p", {}, i.text)),
+        i.rows && i.rows[0] && i.rows[0].rate != null ? rateBars(i.rows, ov) : sideBySide(i),
+        el("div", { class: "toolbar" }, btn("Explore in Ask", () => ask(`Combine ${i.datasets.join(" and ")} and explain this finding: ${i.text} What should we do about it?`))));
+    };
+    return [intro,
+      el("div", { class: "kpis" }, d.datasets.map((x, k) => card(x.name, nf.format(x.rows) + " rows", `${x.cols} columns`, ["t-teal", "t-blue", "t-green", "t-amber"][k % 4]))),
+      panel("How the files connect", "", linkList),
+      d.insights.length ? el("h3", { class: "section-title" }, "What the files show together") : null,
+      ...d.insights.map(insightCard),
+      el("p", { class: "muted" }, "Rates come from matched rows only. Combined findings are associations, not proof of cause."),
+    ];
   }
 
   /* ---- contact planner ---- */
@@ -530,12 +574,17 @@
     try { f = await getFacts(); if (seq !== renderSeq) return; } catch (e) { page.replaceChildren(el("p", { class: "error-line" }, `Could not analyse the data: ${e.message}`)); return; }
     const b = $("#data-badge");
     b.hidden = !f;
-    if (f) b.textContent = `${f.meta.dataset} · ${f.meta.period.label}`;
+    if (f && state.datasets.length > 1) {
+      const pick = el("select", { "aria-label": "Dataset shown on the pages", onchange: (e) => {
+        ws.active = e.target.value; ws.plan = ws.planParams = ws.briefing = null; render(); } },
+        state.datasets.map((d) => el("option", { value: d.name, selected: d.name === activeDataset().name }, d.name)));
+      b.replaceChildren(pick, ` · ${f.meta.period.label}`);
+    } else if (f) b.textContent = `${f.meta.dataset} · ${f.meta.period.label}`;
     renderNav();
-    const needsData = !["updates", "library", "history"].includes(id);
+    const needsData = !["updates", "library", "history", "connections"].includes(id);
     if (needsData && !f) { page.replaceChildren(head(t[0], t[1], ""), emptyState()); return; }
     const builders = { command: pageCommand, segments: pageSegments, planner: pagePlanner, campaign: pageCampaign, alerts: pageAlerts,
-      briefing: pageBriefing, updates: pageUpdates, library: pageLibrary, present: pagePresent, history: () => pageHistory(arg) };
+      briefing: pageBriefing, updates: pageUpdates, connections: pageConnections, library: pageLibrary, present: pagePresent, history: () => pageHistory(arg) };
     try {
       const nodes = await (builders[id] || pageCommand)(f);
       if (seq !== renderSeq) return;   // a newer page was requested meanwhile

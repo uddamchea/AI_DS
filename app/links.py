@@ -1,0 +1,170 @@
+"""Connections between loaded datasets: shared keys, shared dimensions, overlapping periods, and
+insights that only appear when the files are combined. Pure pandas, no AI calls.
+
+find_links(frames, facts) -> {"datasets": [...], "links": [...], "insights": [...]}
+"""
+from __future__ import annotations
+
+import re
+from itertools import combinations
+
+import pandas as pd
+
+from .facts import MIN_SEGMENT, _segment_series, wilson
+
+MAX_VALUES = 50_000      # unique values compared per column
+MIN_KEY_MATCH = 0.3      # share of one side's keys found in the other side
+
+
+def _norm(name: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", name.lower())
+
+
+def _values(s: pd.Series) -> set:
+    u = s.dropna().astype(str).str.strip().str.lower().unique()
+    return set(u[:MAX_VALUES])
+
+
+def _keyish(s: pd.Series) -> bool:
+    n = s.notna().sum()
+    return n > 0 and s.nunique() / n > 0.9
+
+
+def _period(f: dict) -> tuple[str, str] | None:
+    p = (f or {}).get("meta", {}).get("period", {})
+    return (p["from"], p["to"]) if p.get("has_year") and p.get("from") else None
+
+
+def _pair_links(a: str, da: pd.DataFrame, b: str, db: pd.DataFrame, fa: dict, fb: dict) -> list[dict]:
+    out = []
+    for ca in da.columns:
+        for cb in db.columns:
+            same_name = _norm(ca) == _norm(cb)
+            both_text = not pd.api.types.is_numeric_dtype(da[ca]) and not pd.api.types.is_numeric_dtype(db[cb])
+            if not (same_name or both_text):
+                continue
+            va, vb = _values(da[ca]), _values(db[cb])
+            if not va or not vb:
+                continue
+            common = va & vb
+            if not common:
+                continue
+            ka, kb = _keyish(da[ca]), _keyish(db[cb])
+            if (ka or kb) and len(common) >= 20:
+                share_a, share_b = len(common) / len(va), len(common) / len(vb)
+                if max(share_a, share_b) < MIN_KEY_MATCH:
+                    continue
+                kind = "one-to-one" if ka and kb else "one-to-many" if ka else "many-to-one"
+                out.append({"type": "key", "left": a, "left_col": ca, "right": b, "right_col": cb, "relation": kind,
+                            "matched": len(common), "left_share": share_a, "right_share": share_b,
+                            "text": f"{a}.{ca} matches {b}.{cb}: {len(common):,} shared values "
+                                    f"({share_a:.0%} of {a}, {share_b:.0%} of {b}), {kind}."})
+            elif 2 <= len(va) <= 50 and 2 <= len(vb) <= 50 and len(common) >= 2 and len(common) / min(len(va), len(vb)) >= 0.5:
+                out.append({"type": "dimension", "left": a, "left_col": ca, "right": b, "right_col": cb,
+                            "values": sorted(common)[:20],
+                            "text": f"{a}.{ca} and {b}.{cb} share {len(common)} categories: " + ", ".join(sorted(common)[:6])
+                                    + ("…" if len(common) > 6 else "") + "."})
+    pa, pb = _period(fa), _period(fb)
+    if pa and pb:
+        lo, hi = max(pa[0], pb[0]), min(pa[1], pb[1])
+        out.append({"type": "period", "left": a, "right": b, "overlap": lo <= hi, "from": lo, "to": hi,
+                    "text": (f"Both cover {lo} to {hi}." if lo <= hi else
+                             f"No overlap in time: {a} is {pa[0]}–{pa[1]}, {b} is {pb[0]}–{pb[1]}.")})
+    return out
+
+
+def _outcome(f: dict):
+    o = (f or {}).get("meta", {}).get("roles", {}).get("outcome")
+    return (o["column"], str(o["positive"])) if o else None
+
+
+def _join_insights(link: dict, frames: dict, facts: dict) -> list[dict]:
+    """For a key link where one side has a yes/no outcome: outcome rate by the other side's columns."""
+    out = []
+    for side, other in (("left", "right"), ("right", "left")):
+        name, oname = link[side], link[other]
+        oc = _outcome(facts.get(name))
+        if not oc:
+            continue
+        base = frames[name]
+        extra = frames[oname].drop_duplicates(link[f"{other}_col"])
+        key_b, key_e = link[f"{side}_col"], link[f"{other}_col"]
+        left = base.assign(_k=base[key_b].astype(str).str.strip().str.lower())
+        right = extra.assign(_k=extra[key_e].astype(str).str.strip().str.lower())
+        cols = [c for c in right.columns if c not in ("_k", key_e) and c not in left.columns]
+        m = left.merge(right[["_k", *cols]], on="_k", how="inner")
+        if len(m) < MIN_SEGMENT:
+            continue
+        y = (m[oc[0]].astype(str) == oc[1]).astype(int)
+        overall = float(y.mean())
+        word = "churn" if re.search(r"churn|cancel|lapse|attrit", oc[0], re.I) else "conversion"
+        for c in cols:
+            if pd.api.types.is_datetime64_any_dtype(m[c]) or (m[c].nunique() > 30 and not pd.api.types.is_numeric_dtype(m[c])):
+                continue
+            seg = _segment_series(m, c)
+            rows = []
+            for v, g in y.groupby(seg, observed=True):
+                if len(g) < 50:
+                    continue
+                k, n = int(g.sum()), int(len(g))
+                ci = wilson(k, n)
+                rows.append({"value": str(v), "n": n, "rate": k / n, "ci": ci, "lift": (k / n) / overall if overall else None})
+            if len(rows) < 2:
+                continue
+            rows.sort(key=lambda r: -r["rate"])
+            hi, lo = rows[0], rows[-1]
+            separated = hi["ci"][0] > lo["ci"][1]
+            out.append({"id": f"join:{name}:{oname}:{c}", "datasets": [name, oname], "column": f"{oname}.{c}",
+                        "outcome": f"{name}.{oc[0]}", "matched_rows": int(len(m)), "overall": overall, "rows": rows,
+                        "strength": (hi["rate"] - lo["rate"]) if separated else 0.0,
+                        "title": f"{word.title()} by {c} (from {oname})",
+                        "text": (f"Joining {name} with {oname} on {key_b} ({len(m):,} matched customers): {word} is "
+                                 f"{hi['rate']:.1%} for {c} = {hi['value']} vs {lo['rate']:.1%} for {lo['value']}"
+                                 + ("." if separated else " (ranges overlap; may be noise)."))})
+    return out
+
+
+def _dimension_insight(link: dict, facts: dict) -> dict | None:
+    """Side-by-side view of a shared category: each file's own headline metric per value."""
+    rows = []
+    for side in ("left", "right"):
+        f = facts.get(link[side]) or {}
+        seg = f.get("segments", {}).get(link[f"{side}_col"])
+        if not seg:
+            return None
+        rows.append({str(r["value"]).lower(): r for r in seg})
+    common = [v for v in link["values"] if v in rows[0] and v in rows[1]]
+    if len(common) < 2:
+        return None
+
+    def metric(r):
+        if r.get("rate") is not None:
+            return ("rate", r["rate"])
+        if r.get("roas") is not None:
+            return ("roas", r["roas"])
+        return ("cpa", r.get("cpa"))
+
+    table = [{"value": v, link["left"]: dict([metric(rows[0][v])]), link["right"]: dict([metric(rows[1][v])])} for v in common]
+    return {"id": f"dim:{link['left']}:{link['right']}:{link['left_col']}", "datasets": [link["left"], link["right"]],
+            "column": link["left_col"], "rows": table, "strength": 0.0,
+            "title": f"{link['left_col']} in both files",
+            "text": f"{link['left']} and {link['right']} can be compared side by side by {link['left_col']} ({len(common)} shared values)."}
+
+
+def find_links(frames: dict[str, pd.DataFrame], facts: dict[str, dict]) -> dict:
+    links, insights = [], []
+    for a, b in combinations(frames, 2):
+        pl = _pair_links(a, frames[a], b, frames[b], facts.get(a), facts.get(b))
+        links += pl
+        for l in pl:
+            if l["type"] == "key":
+                insights += _join_insights(l, frames, facts)
+            elif l["type"] == "dimension":
+                d = _dimension_insight(l, facts)
+                if d:
+                    insights.append(d)
+    insights.sort(key=lambda i: -i["strength"])
+    order = {"key": 0, "dimension": 1, "period": 2}
+    links.sort(key=lambda l: order[l["type"]])
+    return {"datasets": [{"name": n, "rows": int(len(df)), "cols": int(df.shape[1])} for n, df in frames.items()],
+            "links": links, "insights": insights[:12]}
