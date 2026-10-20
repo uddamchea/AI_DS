@@ -474,7 +474,7 @@
   function pagePresent(f) {
     const ov = overall(f);
     const segs = Object.entries(f.segments).flatMap(([col, rows]) => rows.filter((r) => !r.small && r.lift != null).map((r) => ({ ...r, col }))).sort((a, b) => b.lift - a.lift);
-    const slides = [
+    const makeSlides = () => [
       el("div", { class: "slide title" }, el("p", { class: "ws-eyebrow" }, "Marketing review"), el("h2", {}, f.meta.dataset), el("p", {}, f.meta.period.label)),
       el("div", { class: "slide" }, el("h2", {}, "Headline numbers"), kpiCards(f)),
       f.trend ? el("div", { class: "slide" }, el("h2", {}, "Trend"), trendChart(f.trend.points, f.meta.kind === "campaign_performance" ? "roas" : "rate")) : null,
@@ -483,13 +483,25 @@
         el("p", {}, `Expected ${word()}s: ${nf.format(Math.round(ws.plan.expected))} (${ws.plan.vs_even != null ? (ws.plan.vs_even >= 0 ? "+" : "") + pct(ws.plan.vs_even, 0) : ""} vs even split)`)) : null,
       el("div", { class: "slide" }, el("h2", {}, "Alerts"), el("ul", { class: "attn" }, f.alerts.slice(0, 5).map((a) => el("li", {}, sevTag(a.severity), " ", a.title.replace(/`/g, ""))))),
     ].filter(Boolean);
+    const slides = makeSlides();
     ws.slide = Math.min(ws.slide || 0, slides.length - 1);
     const holder = el("div", { class: "deck" }, slides[ws.slide]);
     const nav = (d) => { ws.slide = Math.max(0, Math.min(slides.length - 1, ws.slide + d)); holder.replaceChildren(slides[ws.slide]); count.textContent = `${ws.slide + 1} / ${slides.length}`; };
     const count = el("span", {}, `${ws.slide + 1} / ${slides.length}`);
     ws.keyNav = nav;
-    return [head("Intelligence", "Presentation", "Slides for the weekly meeting, built from this workspace. Use ← → to move; Print saves a PDF.",
-      btn("Print / PDF", () => window.print())), holder, el("div", { class: "deck-nav" }, btn("← Back", () => nav(-1)), count, btn("Next →", () => nav(1)))];
+    return [head("Intelligence", "Presentation", "Slides for the weekly meeting, built from this workspace. Use ← → to move. Download saves every slide as a PDF (choose \"Save as PDF\" in the print dialog).",
+      btn("Download all slides (PDF)", () => printDeck(makeSlides(), f))), holder, el("div", { class: "deck-nav" }, btn("← Back", () => nav(-1)), count, btn("Next →", () => nav(1)))];
+  }
+
+  // Print every slide, one per page: the browser's print dialog offers "Save as PDF".
+  function printDeck(slides, f) {
+    const deck = el("div", { class: "print-deck" }, slides.map((sl, k) => el("section", { class: "print-page" }, sl,
+      el("p", { class: "print-foot" }, `${f.meta.dataset} · ${f.meta.period.label} · ${k + 1} / ${slides.length}`))));
+    document.body.append(deck);
+    document.documentElement.classList.add("printing-deck");
+    const done = () => { deck.remove(); document.documentElement.classList.remove("printing-deck"); window.removeEventListener("afterprint", done); };
+    window.addEventListener("afterprint", done);
+    setTimeout(() => window.print(), 50);   // let the charts lay out first
   }
 
   /* ---- history ---- */

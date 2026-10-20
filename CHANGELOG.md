@@ -3,6 +3,19 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-20: Download the whole presentation
+
+**What changed**
+- On **Presentation**, the button is now **Download all slides (PDF)**. It puts every slide on its
+  own landscape page (with a small footer: file, period, page number) instead of only the slide on
+  screen. The PDF always uses light, print-friendly colors, even in dark mode.
+
+**How to test**
+1. Pull the update, restart the app, reload with Cmd+Shift+R.
+2. Load a sample, open **Presentation**, click **Download all slides (PDF)**.
+3. In the print window choose **Save as PDF** (Mac: "PDF" → "Save as PDF") and open the file:
+   one page per slide.
+
 ## 2026-10-20: Faster "Fetch latest news", dates on every article
 
 **What changed**

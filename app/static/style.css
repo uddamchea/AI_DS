@@ -495,3 +495,25 @@ button { cursor: pointer; }
 .news-img { position: relative; }
 .news-date { position: absolute; left: 10px; top: 10px; z-index: 1; background: rgba(11, 18, 25, .78); color: #fff; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; font-variant-numeric: tabular-nums; }
 .fetched { margin-left: auto; font-size: 12.5px; }
+/* full-deck printing: every slide on its own landscape page */
+.print-deck { display: none; }
+@media print {
+  @page { size: landscape; margin: 12mm; }
+  html.printing-deck .app, html.printing-deck .dropveil, html.printing-deck #notice { display: none !important; }
+  html.printing-deck .print-deck { display: block; }
+  html.printing-deck body { background: #fff; }
+  .print-page { break-after: page; page-break-after: always; min-height: 170mm; display: flex; flex-direction: column; justify-content: center; }
+  .print-page:last-child { break-after: auto; page-break-after: auto; }
+  .print-page .slide { flex: 1; }
+  .print-foot { margin-top: auto; font-size: 10px; color: #666; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+@media print {
+  :root.printing-deck[data-theme] {
+    color-scheme: light; --paper: #fff; --sheet: #fff; --ink: #14181f; --ink-2: #444e59; --ink-3: #5c6672;
+    --rule: #cfd5dc; --rule-soft: #dfe3e8; --ws-card: #fff; --ws-card-2: #f4f6f8;
+    --c1: #2563eb; --c1-soft: #2563eb1f; --c2: #ea7a1a; --c2-soft: #ea7a1a24; background: #fff;
+  }
+  .print-page { justify-content: flex-start; }
+  .print-page .slide h2 { font-size: 26px; margin: 0 0 18px; }
+}
