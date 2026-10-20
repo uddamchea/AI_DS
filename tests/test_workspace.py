@@ -229,6 +229,6 @@ def test_review_regressions_dotted_columns_empty_include_and_validator():
     assert briefing.validate(briefing.offline_briefing(f), f)["bad_refs"] == []
     p = plan(f, {"pool": 500, "split_by": "job.type", "include": []})
     assert p["allocated"] == 0 and not any(r["included"] for r in p["rows"])
-    v = briefing.validate("We called 2,000 customers and made 7 calls each.", f)
+    v = briefing.validate("We called 987,654 customers and 31.4159% converted.", f)
     assert v["unverified"]
     assert briefing.validate("This happened in 2010.", f)["unverified"] == []

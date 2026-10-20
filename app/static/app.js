@@ -149,6 +149,70 @@
     }
   }
 
+
+  /* ---------- insight card: answer, key numbers, evidence, caveats, next questions ----------
+     Restructures a finished turn whose final text follows the prompt's answer format
+     (Amplitude-style: concise answer, supporting evidence, follow-ups). Older answers are left as they are. */
+  function sectionsOf(prose) {
+    const out = { _rest: [] };
+    let cur = "_rest";
+    for (const n of [...prose.children]) {
+      if (/^H[2-4]$/.test(n.tagName)) { cur = n.textContent.trim().toLowerCase(); out[cur] = []; continue; }
+      out[cur].push(n);
+    }
+    return out;
+  }
+
+  function tileNode(text) {
+    const m = text.match(/^(.+?):\s*(.+?)(?:\s*\(([^()]*)\))?\s*$/);
+    if (!m) return el("div", { class: "tile" }, el("p", { class: "tile-value small" }, text));
+    const cmp = m[3] || "";
+    const dir = /\b(up|higher|more|above|increase|\+)/i.test(cmp) ? "up" : /\b(down|lower|less|below|decrease|-\d)/i.test(cmp) ? "down" : "";
+    return el("div", { class: "tile" }, el("p", { class: "tile-label" }, m[1]), el("p", { class: "tile-value" }, m[2]),
+      cmp ? el("p", { class: `tile-cmp ${dir}` }, (dir === "up" ? "▲ " : dir === "down" ? "▼ " : "") + cmp) : null);
+  }
+
+  function formatTurn(turn) {
+    if (turn.dataset.formatted) return;
+    const steps = [...turn.querySelectorAll(":scope > .step")];
+    if (steps.length) {
+      const how = el("details", { class: "how" }, el("summary", {}, `How this was calculated (${steps.length} step${steps.length > 1 ? "s" : ""})`));
+      steps[0].before(how);
+      how.append(...steps);
+    }
+    const proses = [...turn.querySelectorAll(":scope > .prose")];
+    const prose = proses[proses.length - 1];
+    const first = prose && prose.firstElementChild;
+    const label = first && first.tagName === "P" && first.firstElementChild && first.firstElementChild.tagName === "STRONG"
+      && /^answer:?$/i.test(first.firstElementChild.textContent.trim()) ? first.firstElementChild : null;
+    if (!label) return;
+    turn.dataset.formatted = "1";
+    label.remove();
+    const sec = sectionsOf(prose);
+    const card = el("article", { class: "insight" });
+    card.append(el("div", { class: "insight-answer" }, ...first.childNodes));
+    first.remove();
+    const nums = (sec["key numbers"] || []).flatMap((n) => [...n.querySelectorAll("li")].map((li) => li.textContent.trim()));
+    if (nums.length) card.append(el("div", { class: "tiles" }, nums.slice(0, 4).map(tileNode)));
+    const evidence = [...turn.querySelectorAll(":scope > .figure, :scope > .table-block, :scope > .files")];
+    if (evidence.length) card.append(el("div", { class: "evidence" }, evidence));
+    const meaning = [...(sec["what it means"] || []), ...sec._rest];
+    if (meaning.length) card.append(el("div", { class: "prose" }, meaning));
+    for (const [k, v] of Object.entries(sec)) {
+      if (["_rest", "key numbers", "what it means", "caveats", "next questions"].includes(k) || !v.length) continue;
+      card.append(el("div", { class: "prose" }, el("h4", {}, k.charAt(0).toUpperCase() + k.slice(1)), v));
+    }
+    if ((sec.caveats || []).length) card.append(el("div", { class: "caveats" }, el("span", { class: "caveats-label" }, "Caveats"), sec.caveats));
+    const qs = (sec["next questions"] || []).flatMap((n) => [...n.querySelectorAll("li")].map((li) => li.textContent.trim())).filter(Boolean);
+    prose.replaceWith(card);
+    if (qs.length) turn.append(el("div", { class: "next-qs" }, el("span", {}, "Ask next"),
+      qs.slice(0, 3).map((q) => el("button", { type: "button", class: "chip", onclick: () => send(q) }, q))));
+    const how = turn.querySelector(":scope > .how");
+    if (how) turn.append(how);   // evidence first, method after
+    const src = turn.querySelector(":scope > .sources, :scope > .sources-empty");
+    if (src) turn.append(src);
+  }
+
   /* ---------- rail (data dictionary) ---------- */
   const KIND_GLYPH = { numeric: "#", categorical: "Aa", datetime: "dt", boolean: "T/F", id: "id", text: "¶", empty: "–" };
 
@@ -283,6 +347,7 @@
         const turn = el("section", { class: "turn" });
         for (const ev of t.events || []) turn.append(...nodesFor(ev));
         thread.append(turn);
+        formatTurn(turn);
       }
     }
     if (!items.some((t) => t.role === "user")) renderEmpty();
@@ -386,6 +451,7 @@
       turn.insertBefore(errorNode(`Something went wrong: ${e.message}`), status);
     } finally {
       status.remove();
+      formatTurn(turn);
       setBusy(false);
       input.focus();
       if (window.DSWorkspace) window.DSWorkspace.onHistory();
@@ -502,7 +568,7 @@
   window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
 
   // Bridge for workspace.js (the manager pages); the chat above is the "Ask" page.
-  window.DSApp = { state, el, api, send, nodesFor, askNode, sysNode, loadSample, showNotice, renderUsage,
+  window.DSApp = { state, el, api, send, nodesFor, formatTurn, askNode, sysNode, loadSample, showNotice, renderUsage,
                    chooseFile: () => fileInput.click(), markdown };
 
   boot();

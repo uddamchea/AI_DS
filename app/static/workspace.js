@@ -486,8 +486,12 @@
       for (const t of h.transcript || []) {
         if (t.role === "user") body.append(A.askNode(t.text));
         else if (t.role === "system") body.append(A.sysNode(t.text));
-        else if (t.role === "assistant") body.append(el("section", { class: "turn" }, ...(t.events || []).filter((e) => e.type !== "usage" && e.type !== "figure").flatMap(A.nodesFor),
-          (t.events || []).some((e) => e.type === "figure") ? el("p", { class: "muted" }, "(Charts from past sessions are not kept.)") : null));
+        else if (t.role === "assistant") {
+          const turn = el("section", { class: "turn" }, ...(t.events || []).filter((e) => e.type !== "usage" && e.type !== "figure").flatMap(A.nodesFor),
+            (t.events || []).some((e) => e.type === "figure") ? el("p", { class: "muted" }, "(Charts from past sessions are not kept.)") : null);
+          body.append(turn);
+          A.formatTurn(turn);
+        }
       }
     }
     const dl = h.kind === "briefing" ? btn("Download .md", () => download("briefing.md", h.markdown)) : null;

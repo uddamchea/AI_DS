@@ -3,6 +3,25 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-20: "Ask" answers as insight cards (Amplitude-style)
+
+**What changed**
+- Modelled on Amplitude's AI assistant (amplitude.com/docs, "Global Agent" response structure:
+  concise answer, supporting evidence, follow-up suggestions). Each AI answer in **Ask** is now a card:
+  1. **Answer** in 2–5 sentences at the top;
+  2. **Key number tiles** with ▲/▼ comparisons;
+  3. **Evidence**: the charts and tables;
+  4. what it means, and **Caveats** in a highlighted box;
+  5. **Ask next**: 2–3 clickable follow-up questions.
+- "How this was calculated" (the code steps) and "Sources consulted" are folded away below the card.
+- Older answers, and offline-mode answers, still display as before.
+
+**How to test** (needs your API key in `.env`)
+1. Pull the update, restart the app, reload the page (Cmd+Shift+R).
+2. Load your bank file, open **Ask**, and ask "Which customer groups convert best?".
+3. The answer should appear as a card with number tiles at the top and "Ask next" buttons below.
+   Click one: it asks that question for you.
+
 ## 2026-10-18: Step-by-step setup guide for teammates
 
 **What changed**
