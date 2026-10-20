@@ -459,6 +459,50 @@ def _campaign_facts(df: pd.DataFrame, roles: dict, meta: dict) -> dict:
 
 # ---------------------------------------------------------------- entry points
 
+# ---------------------------------------------------------------- date range
+
+def _as_dates(s: pd.Series) -> pd.Series:
+    return s if pd.api.types.is_datetime64_any_dtype(s) else pd.to_datetime(s, errors="coerce", format="mixed")
+
+
+def date_bounds(df: pd.DataFrame, roles: dict) -> dict | None:
+    """What the date-range picker can offer: full dates (from/to) or month names only."""
+    col = roles.get("date")
+    if not col or col not in df.columns:
+        return None
+    low = df[col].astype(str).str.lower().str[:3]
+    if not pd.api.types.is_datetime64_any_dtype(df[col]) and low.isin(MONTHS).mean() > 0.9:
+        months = [m for m in MONTHS if m in set(low)]
+        return {"column": col, "kind": "month", "options": months, "min": months[0], "max": months[-1]} if len(months) > 1 else None
+    d = _as_dates(df[col])
+    if d.notna().mean() < 0.9 or d.min() == d.max():
+        return None
+    return {"column": col, "kind": "date", "min": str(d.min().date()), "max": str(d.max().date())}
+
+
+def apply_range(df: pd.DataFrame, roles: dict, rng: dict | None) -> pd.DataFrame:
+    """Keep rows inside {"from", "to"} (inclusive). Months are compared in calendar order."""
+    b = date_bounds(df, roles)
+    if not rng or not b or not (rng.get("from") or rng.get("to")):
+        return df
+    col = b["column"]
+    if b["kind"] == "month":
+        pos = df[col].astype(str).str.lower().str[:3].map({m: i for i, m in enumerate(MONTHS)})
+        ok = lambda v, dflt: v if v in MONTHS else dflt   # noqa: E731 - a date from another file: ignore it
+        lo = MONTHS.index(ok(rng.get("from"), b["min"]))
+        hi = MONTHS.index(ok(rng.get("to"), b["max"]))
+        return df[pos.between(min(lo, hi), max(lo, hi))]
+    d = _as_dates(df[col])
+    keep = pd.Series(True, index=df.index)
+    for key, cmp in (("from", lambda t: d >= t), ("to", lambda t: d < t + pd.Timedelta(days=1))):
+        try:
+            if rng.get(key):
+                keep &= cmp(pd.Timestamp(rng[key]))
+        except ValueError:   # a month name from another file: ignore it
+            pass
+    return df[keep]
+
+
 def build_facts(df: pd.DataFrame, name: str, roles: dict | None = None) -> dict:
     t0 = time.perf_counter()
     profile = profile_dataframe(df, name)

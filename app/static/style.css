@@ -517,3 +517,7 @@ button { cursor: pointer; }
   .print-page { justify-content: flex-start; }
   .print-page .slide h2 { font-size: 26px; margin: 0 0 18px; }
 }
+.range { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; background: var(--ws-card); border: 1px solid var(--rule); border-radius: 10px; padding: 5px 10px; }
+.range-label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.range select, .range input { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 4px 6px; color: var(--ink); color-scheme: inherit; }
+.range-flag { color: var(--c2); font-weight: 600; }

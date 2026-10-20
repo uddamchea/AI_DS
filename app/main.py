@@ -306,16 +306,59 @@ def _facts_path(s: Session, d: dict) -> Path:
     return s.dir / f"facts_{re.sub(r'[^\w-]', '_', d['name'])}.json"
 
 
+def _range(s: Session, name: str | None = None) -> dict:
+    """The date range chosen for one dataset (each file has its own)."""
+    ranges = getattr(s, "date_ranges", None) or {}
+    return ranges.get(name, {}) if name else {}
+
+
 def _get_facts(s: Session, name: str | None = None, roles: dict | None = None) -> dict:
+    """Facts for a dataset, limited to the session's date range. Role fixes are kept across ranges."""
+    import hashlib
+
     import pandas as pd
 
     d = _dataset(s, name)
-    p = _facts_path(s, d)
-    if roles is None and p.exists():
+    rng = _range(s, d["name"])
+    tag = hashlib.sha1(json.dumps(rng, sort_keys=True).encode()).hexdigest()[:8] if rng else "all"
+    p = _facts_path(s, d).with_name(_facts_path(s, d).stem + f"_{tag}.json")
+    rp = _facts_path(s, d).with_name(_facts_path(s, d).stem + "_roles.json")
+    if roles is not None:
+        rp.write_text(json.dumps(roles), encoding="utf-8")
+        for old in p.parent.glob(_facts_path(s, d).stem + "_*.json"):
+            if old != rp:
+                old.unlink(missing_ok=True)
+    elif p.exists():
         return json.loads(p.read_text(encoding="utf-8"))
-    f = facts_mod.build_facts(pd.read_pickle(d["pkl"]), d["filename"], roles=roles)
+    df = pd.read_pickle(d["pkl"])
+    saved = json.loads(rp.read_text(encoding="utf-8")) if rp.exists() else None
+    full_roles = saved or facts_mod.detect_roles(df)
+    bounds = facts_mod.date_bounds(df, full_roles)
+    part = facts_mod.apply_range(df, full_roles, rng)
+    if len(part) < 30:
+        raise HTTPException(400, f"Only {len(part)} rows fall in the chosen date range; widen it.")
+    f = facts_mod.build_facts(part, d["filename"], roles=json.loads(json.dumps(full_roles)) if saved or rng else None)
+    f["meta"]["date_bounds"] = bounds
+    f["meta"]["date_range"] = rng if bounds and rng else None
+    f["meta"]["rows_total"] = int(len(df))
     p.write_text(json.dumps(f), encoding="utf-8")
     return f
+
+
+class RangeRequest(BaseModel):
+    dataset: str | None = None
+    start: str | None = None   # ISO date, or a month name ("may") for month-only data
+    end: str | None = None
+
+
+@app.post("/api/sessions/{sid}/range")
+def set_range(sid: str, req: RangeRequest):
+    s = _session(sid)
+    name = _dataset(s, req.dataset)["name"]
+    ranges = getattr(s, "date_ranges", None) or {}
+    ranges[name] = {k: v for k, v in (("from", req.start), ("to", req.end)) if v}
+    s.date_ranges = {k: v for k, v in ranges.items() if v}
+    return {"dataset": name, "date_range": ranges[name]}
 
 
 def _dataset_ref(f: dict) -> dict:

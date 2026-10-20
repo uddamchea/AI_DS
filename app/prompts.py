@@ -122,7 +122,7 @@ Reply in the language the user writes in.
 """
 
 
-def build_system_prompt(datasets: list[dict]) -> str:
+def build_system_prompt(datasets: list[dict], date_ranges: dict | None = None) -> str:
     if not datasets:
         body = (
             "(No dataset has been uploaded yet. If the user asks for analysis, ask them to "
@@ -140,4 +140,9 @@ def build_system_prompt(datasets: list[dict]) -> str:
                 "joined on, or summarised per ID (`<file>_count`, `_total_`, `_avg_`, `_top_`, `_last_`), plus "
                 "`in_<file>` = yes/no. Use `combined` for questions that span files; the original tables remain "
                 "available under their own names.\n\n" + body)
+    if date_ranges:
+        lines = [f"- `{n}`: from {r.get('from', 'the start')} to {r.get('to', 'the end')} (inclusive)" for n, r in date_ranges.items()]
+        body = ("Date ranges chosen by the user in the workspace:\n" + "\n".join(lines) + "\nFilter each dataset to its "
+                "range on its date or month column before analysing, and say so in the answer, unless the user asks "
+                "about another period.\n\n" + body)
     return SYSTEM_TEMPLATE.format(datasets=body, domain=domain.prompt_section())

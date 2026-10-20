@@ -138,6 +138,34 @@
     return el("div", { class: "kpis" }, cards);
   }
 
+  /* date range: applies to every page, the planner, the presentation and Ask */
+  function rangePicker(f) {
+    const b = f.meta.date_bounds;
+    if (!b) return null;
+    const cur = f.meta.date_range || {};
+    const apply = async (start, end) => {
+      try {
+        await api(`/api/sessions/${state.sid}/range`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dataset: ws.factsFor, start, end }) });
+        ws.facts = null; ws.plan = ws.planParams = null; render();
+      } catch (e) { A.showNotice(e.message); }
+    };
+    let from, to;
+    if (b.kind === "month") {
+      const opt = (sel) => b.options.map((m) => el("option", { value: m, selected: m === sel }, m.charAt(0).toUpperCase() + m.slice(1)));
+      from = el("select", { "aria-label": "From month" }, opt(cur.from || b.min));
+      to = el("select", { "aria-label": "To month" }, opt(cur.to || b.max));
+    } else {
+      from = el("input", { type: "date", min: b.min, max: b.max, value: cur.from || b.min, "aria-label": "From date" });
+      to = el("input", { type: "date", min: b.min, max: b.max, value: cur.to || b.max, "aria-label": "To date" });
+    }
+    const onChange = () => apply(from.value === b.min ? null : from.value, to.value === b.max ? null : to.value);
+    from.addEventListener("change", onChange);
+    to.addEventListener("change", onChange);
+    return el("div", { class: "range", title: `Analyse only this period (${b.column})` },
+      el("span", { class: "range-label" }, "Date range"), from, el("span", {}, "to"), to,
+      f.meta.date_range ? btn("All dates", () => apply(null, null), "link") : null);
+  }
+
   function overall(f) { const k = f.kpis.find((k) => k.id === "conversion_rate"); return k ? k.value : null; }
 
   function pageCommand(f) {
@@ -151,8 +179,8 @@
     const attention = el("ul", { class: "attn" }, f.alerts.slice(0, 4).map((a) => el("li", {}, sevTag(a.severity), " ", a.title.replace(/`/g, ""))));
     const tr = f.trend ? trendChart(f.trend.points, f.meta.kind === "campaign_performance" ? "roas" : "rate") : el("p", { class: "muted" }, "No date column, so no trend.");
     return [
-      head("Overview", "Command center", `${f.meta.dataset} · ${f.meta.period.label}. Every figure is computed from your data; hover ⓘ for its source.`,
-        btn("Ask about this data", () => go("ask"), "btn btn-primary")),
+      head("Overview", "Command center", `${f.meta.dataset} · ${f.meta.period.label}${f.meta.date_range ? ` · ${nf.format(f.meta.rows)} of ${nf.format(f.meta.rows_total)} rows in the chosen range` : ""}. Every figure is computed from your data; hover ⓘ for its source.`,
+        rangePicker(f), btn("Ask about this data", () => go("ask"), "btn btn-primary")),
       kpiCards(f),
       el("div", { class: f.trend ? "grid2" : "" },
         f.trend ? panel(f.meta.kind === "campaign_performance" ? "Return on ad spend over time" : `${cap(word())} rate over time`, "Line: rate · bars: volume", tr) : null,
@@ -578,6 +606,7 @@
         state.datasets.map((d) => el("option", { value: d.name, selected: d.name === activeDataset().name }, d.name)));
       b.replaceChildren(pick, ` · ${f.meta.period.label}`);
     } else if (f) b.textContent = `${f.meta.dataset} · ${f.meta.period.label}`;
+    if (f && f.meta.date_range) b.append(el("span", { class: "range-flag" }, " · filtered"));
     renderNav();
     const needsData = !["updates", "history", "connections"].includes(id);
     if (needsData && !f) { page.replaceChildren(head(t[0], t[1], ""), emptyState()); return; }

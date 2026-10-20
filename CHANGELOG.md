@@ -3,6 +3,24 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-20: Choose the date range to analyse
+
+**What changed**
+- When a file has dates, the **Command center** shows a **Date range** picker at the top right:
+  a from/to calendar for real dates, or a from/to month list for files with month names only (like
+  the bank file). **All dates** resets it.
+- The range applies to every page (cards, charts, segments, alerts, contact planner, campaign
+  planner, presentation), and Ask is told to analyse the same period. Each file keeps its own range.
+- The header shows how many rows fall in the range (e.g. "997 of 2,000 rows"), and the data badge
+  says "filtered". Ranges with fewer than 30 rows are refused with a message to widen them.
+
+**How to test**
+1. Pull the update, restart the app, reload with Cmd+Shift+R.
+2. Load the customer churn sample. On the Command center set "Date range" from 01/01/2023:
+   the customer count drops to 997 of 2,000 and the trend chart starts in 2023.
+3. Load your bank file: its picker shows months (May … Nov). Pick Jun to Aug and check the numbers change.
+4. Open Segments or the Contact planner: they use the same range. Click "All dates" to reset.
+
 ## 2026-10-20: Download the whole presentation
 
 **What changed**

@@ -187,7 +187,7 @@ def run_turn(session: Session, user_text: str) -> Iterator[dict]:
         return
 
     client = anthropic.Anthropic(api_key=config.ANTHROPIC_API_KEY)
-    system = build_system_prompt(session.datasets)
+    system = build_system_prompt(session.datasets, getattr(session, "date_ranges", None))
     base_history = _compact_history(budget.collapse_old_turns(list(session.messages), config.KEEP_TURNS))
     user_content, lookups = user_text, 0
     if domain.is_marketing_domain() and domain.is_marketing_query(user_text):

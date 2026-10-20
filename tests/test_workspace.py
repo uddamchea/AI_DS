@@ -333,3 +333,49 @@ def test_updates_sync_stops_at_the_time_limit(tmp_path, monkeypatch):
     assert _t.monotonic() - t0 < 1.5
     assert "no answer within" in st["feeds"]["Banking Dive"]["skipped"]
     assert st["feeds"]["Payments Dive"]["items"] == 3
+
+
+def test_date_range_on_month_and_date_columns():
+    from app.facts import apply_range, date_bounds, detect_roles
+
+    bank = bankish(3000)
+    r = detect_roles(bank)
+    b = date_bounds(bank, r)
+    assert b["kind"] == "month" and b["min"] == "may" and b["max"] == "nov"
+    part = apply_range(bank, r, {"from": "jun", "to": "aug"})
+    assert set(part["month"]) == {"jun", "jul", "aug"}
+    churn = pd.read_csv(SAMPLES / "telco_churn.csv")
+    rc = detect_roles(churn)
+    assert date_bounds(churn, rc)["kind"] == "date"
+    part = apply_range(churn, rc, {"from": "2023-01-01", "to": "2023-12-31"})
+    d = pd.to_datetime(part["signup_date"])
+    assert len(part) and d.min() >= pd.Timestamp("2023-01-01") and d.max() <= pd.Timestamp("2023-12-31")
+    assert apply_range(churn, rc, None) is churn
+
+
+def test_range_api_filters_every_page_and_tells_ask(api):
+    from app.prompts import build_system_prompt
+    from app.sessions import manager
+
+    c, sid = api
+    c.post(f"/api/sessions/{sid}/samples/telco_churn")
+    full = c.get(f"/api/sessions/{sid}/facts").json()
+    assert full["meta"]["date_bounds"]["kind"] == "date" and full["meta"]["date_range"] is None
+    c.post(f"/api/sessions/{sid}/range", json={"start": "2023-01-01", "end": "2023-12-31"})
+    f = c.get(f"/api/sessions/{sid}/facts").json()
+    assert f["meta"]["rows"] < full["meta"]["rows"] == f["meta"]["rows_total"]
+    assert f["meta"]["date_range"] == {"from": "2023-01-01", "to": "2023-12-31"}
+    p = c.post(f"/api/sessions/{sid}/plan", json={"pool": 300, "split_by": "contract"}).json()
+    assert sum(r["n"] for r in p["rows"]) == f["meta"]["rows"]
+    assert "2023-01-01" in build_system_prompt(manager.get(sid).datasets, manager.get(sid).date_ranges)
+    bank = bankish(2000)
+    import io
+    c.post(f"/api/sessions/{sid}/upload", files={"files": ("bank.csv", io.BytesIO(bank.to_csv(index=False).encode()), "text/csv")})
+    fb = c.get(f"/api/sessions/{sid}/facts", params={"dataset": "bank"}).json()
+    assert fb["meta"]["date_range"] is None and fb["meta"]["date_bounds"]["kind"] == "month"   # other file unaffected
+    c.post(f"/api/sessions/{sid}/range", json={"dataset": "bank", "start": "jun", "end": "aug"})
+    assert c.get(f"/api/sessions/{sid}/facts", params={"dataset": "bank"}).json()["meta"]["period"]["label"].startswith("Jun–Aug")
+    c.post(f"/api/sessions/{sid}/range", json={"dataset": "telco_churn"})
+    assert c.get(f"/api/sessions/{sid}/facts", params={"dataset": "telco_churn"}).json()["meta"]["rows"] == full["meta"]["rows"]
+    c.post(f"/api/sessions/{sid}/range", json={"dataset": "telco_churn", "start": "2030-01-01"})
+    assert c.get(f"/api/sessions/{sid}/facts", params={"dataset": "telco_churn"}).status_code == 400

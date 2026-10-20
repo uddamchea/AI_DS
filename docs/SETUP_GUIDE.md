@@ -120,7 +120,7 @@ for other commands.
 ## Part 3. A 5-minute tour
 
 1. Click **Try sample: customer churn** (or **Choose a file** to load your own CSV/Excel file).
-2. **Command center:** headline numbers, a trend chart and "What needs attention". Hover any **ⓘ**
+2. **Command center:** use **Date range** (top right) to analyse one period only. Headline numbers, a trend chart and "What needs attention". Hover any **ⓘ**
    to see how a number was calculated.
 3. **Segments:** pick "Split by" to compare customer groups; the whiskers show the likely range.
 4. **Contact planner** (needs a customer file with a yes/no result, such as the bank marketing
