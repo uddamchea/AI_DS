@@ -397,14 +397,32 @@ def make_plan(sid: str, req: PlanRequest):
 
 
 @app.get("/api/updates")
-def get_updates(source: str | None = None, topic: str | None = None):
-    return {"items": updates_mod.items(source, topic), "topics": list(updates_mod.TOPICS),
-            "sources": [s.short for s, _ in updates_mod.FEEDS]}
+def get_updates(industry: str | None = None, source: str | None = None, topic: str | None = None):
+    iid = updates_mod.resolve(industry)[0] if industry else None
+    got = updates_mod.items(source, topic, industry=iid)
+    return {"items": got, "topics": list(updates_mod.TOPICS), "sources": sorted({i["source"] for i in got}),
+            "industries": updates_mod.industries()}
+
+
+@app.get("/api/sessions/{sid}/industry")
+def detect_industry(sid: str, dataset: str | None = None):
+    s = _session(sid)
+    d = _dataset(s, dataset)
+    p = d["profile"]
+    values = [str(v[0]) for c in p["columns"] for v in (c.get("top") or [])][:400]
+    names = [c["name"] for c in p["columns"]]
+    if d.get("combined"):   # include the joined files' names
+        names += [st["table"] for st in d["model"]["steps"]] + [d["model"]["base"]]
+    return updates_mod.detect_industry(names, values, d["filename"])
+
+
+class UpdatesSync(BaseModel):
+    industry: str = "marketing"
 
 
 @app.post("/api/updates/sync")
-def sync_updates():
-    return updates_mod.sync(log=lambda m: None)
+def sync_updates(req: UpdatesSync | None = None):
+    return updates_mod.sync((req or UpdatesSync()).industry, log=lambda m: None)
 
 
 @app.get("/api/history")

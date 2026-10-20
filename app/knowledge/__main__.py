@@ -28,7 +28,8 @@ def main(argv=None) -> int:
     sq = sub.add_parser("search", help="search the local library")
     sq.add_argument("query", nargs="+")
     sub.add_parser("clear", help="delete the local library")
-    sub.add_parser("updates", help="fetch industry-update headlines (IAB, ANA, Marketing Dive)")
+    su = sub.add_parser("updates", help="fetch industry news headlines and pictures")
+    su.add_argument("--industry", default="marketing", help="banking, telecom, retail, ... or any text")
     sf = sub.add_parser("add-file", help="index a PDF you downloaded yourself (for sources whose robots.txt blocks crawlers)")
     sf.add_argument("path")
     sf.add_argument("--source", default="openstax", help="source id the file belongs to (default: openstax)")
@@ -71,7 +72,7 @@ def main(argv=None) -> int:
         return 0
     if a.cmd == "updates":
         from . import updates
-        print(updates.sync())
+        print(updates.sync(a.industry))
         return 0
     if a.cmd == "add-file":
         import hashlib

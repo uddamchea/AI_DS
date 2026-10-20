@@ -3,6 +3,29 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-20: Industry updates follow your data, with pictures
+
+**What changed**
+- The app now guesses your **industry from the data** (column names, values and file name), for
+  example banking, telecom, retail, digital advertising, healthcare, insurance, travel, software,
+  education or food. It shows what it based the guess on.
+- If it can't tell, the page asks **"Which industry is this data from?"**: pick one, or type any
+  industry (e.g. "luxury fashion"). You can change it at any time.
+- News comes from **trade publications for that industry** (for example Banking Dive and The
+  Financial Brand for banking), plus a Google News search for any industry you type. Only that
+  industry's news is shown.
+- Each article is shown as a **card with its picture** (from the feed, or the article's own preview
+  image), source, date, headline and summary. Articles without a picture get a simple placeholder.
+- Sites that don't allow automated reading are skipped automatically.
+
+**How to test** (needs internet)
+1. Pull the update, restart the app, reload with Cmd+Shift+R.
+2. Load the churn sample and open **Industry updates**: it should say "Industry: Telecom &
+   subscriptions — detected from your data".
+3. Click **Fetch latest news**. Paste the message that pops up back to Claude (it lists each source).
+4. Load only the customer survey sample: the page should ask which industry it is. Type
+   "luxury fashion" and fetch again.
+
 ## 2026-10-20: Knowledge library hidden from the screen
 
 **What changed**

@@ -104,47 +104,6 @@ def test_history_save_list_get_delete_and_trim(tmp_path, monkeypatch):
     assert history.clear() == 2
 
 
-RSS = b"""<?xml version="1.0"?><rss version="2.0"><channel>
-<item><title>New cookie consent guidance</title><link>https://www.iab.com/news/a</link>
-<pubDate>Tue, 14 Oct 2026 10:00:00 GMT</pubDate><description>&lt;p&gt;Privacy and consent update for measurement.&lt;/p&gt;</description></item>
-<item><title>Off-site link</title><link>https://evil.example/x</link></item>
-</channel></rss>"""
-
-
-def test_parse_feed_keeps_own_domain_dates_and_topics():
-    src = updates.FEEDS[0][0]
-    items = updates.parse_feed(RSS, "IAB", src.owns)
-    assert len(items) == 1
-    it = items[0]
-    assert it["published"] == "2026-10-14" and it["summary"].startswith("Privacy and consent")
-    assert {"privacy", "measurement"} <= set(it["topics"])
-
-
-def test_updates_sync_skips_blocked_feeds(tmp_path, monkeypatch):
-    from app.knowledge.fetcher import Blocked
-
-    monkeypatch.setattr(config, "KNOWLEDGE_DB", tmp_path / "kb.sqlite")
-
-    class Fake:
-        def __init__(self, sources):
-            pass
-
-        def get(self, url):
-            if "marketingdive" in url:
-                raise Blocked("disallowed by robots.txt")
-            if "ana.net" in url:
-                raise OSError("down")
-            return type("F", (), {"body": RSS})()
-
-        def close(self):
-            pass
-
-    st = updates.sync(fetcher_cls=Fake, log=lambda m: None)
-    assert st["IAB"]["new"] == 1 and "skipped" in st["Marketing Dive"] and "error" in st["ANA"]
-    assert [i["source"] for i in updates.items()] == ["IAB"]
-    assert updates.items(topic="AI") == []
-
-
 @pytest.fixture()
 def api(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "")
@@ -171,6 +130,7 @@ def test_workspace_api_end_to_end(api):
     r = c.post(f"/api/sessions/{sid}/facts/roles", json={"roles": {"segment_candidates": ["contract"]}}).json()
     assert list(r["segments"]) == ["contract"]
     assert c.get("/api/updates").json()["items"] == []
+    assert c.get(f"/api/sessions/{sid}/industry").json()["id"] == "telecom"
 
 
 def test_chat_is_saved_to_history(api):
@@ -272,3 +232,78 @@ def test_combined_dataset_is_built_on_upload_and_used_by_pages_and_chat(api):
     assert [x["name"] for x in links["datasets"]] == ["telco_churn", "customer_survey"]
     prompt = build_system_prompt(manager.get(sid).datasets)
     assert "How the files connect" in prompt and "`combined`" in prompt
+
+
+RSS = b"""<?xml version="1.0"?><rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel>
+<item><title>New cookie consent guidance</title><link>https://www.bankingdive.com/news/a</link>
+<pubDate>Tue, 14 Oct 2026 10:00:00 GMT</pubDate><description>&lt;p&gt;Privacy and consent update for measurement.&lt;/p&gt;</description>
+<media:content url="https://www.bankingdive.com/img/a.jpg" medium="image"/></item>
+<item><title>Deposit rates rise</title><link>https://www.bankingdive.com/news/b</link>
+<description>&lt;img src="/img/b.png"&gt; Banks compete for deposits.</description></item>
+<item><title>No picture here</title><link>https://www.bankingdive.com/news/c</link><pubDate>Wed, 15 Oct 2026 10:00:00 GMT</pubDate></item>
+<item><title>Off-site link</title><link>https://evil.example/x</link></item>
+</channel></rss>"""
+
+
+def test_detect_industry_from_columns_values_and_file_name():
+    tel = updates.detect_industry(["customer_id", "tenure_months", "contract", "internet_service", "monthly_charges", "churn"], ["Fiber", "DSL"], "telco.csv")
+    assert tel["id"] == "telecom" and tel["confident"]
+    vague = updates.detect_industry(["customer_id", "acquisition_channel", "score"], [], "survey.csv")
+    assert not vague["confident"]
+    assert updates.detect_industry(["a", "b"], [], "x.csv")["id"] is None
+
+
+def test_resolve_known_and_custom_industries():
+    iid, label, feeds = updates.resolve("banking")
+    assert iid == "banking" and any("bankingdive" in u for _, u in feeds)
+    iid, label, feeds = updates.resolve("Luxury fashion")
+    assert iid == "custom:luxury-fashion" and label == "Luxury fashion"
+    assert feeds[0][0] == "Google News" and "luxury+fashion" in feeds[0][1].lower()
+
+
+def test_parse_feed_pictures_dates_topics_and_own_domain_only():
+    src = updates._source_for("Banking Dive", "https://www.bankingdive.com/feeds/news/")
+    items = {i["title"]: i for i in updates.parse_feed(RSS, "Banking Dive", src.owns, "banking")}
+    assert set(items) == {"New cookie consent guidance", "Deposit rates rise", "No picture here"}
+    a = items["New cookie consent guidance"]
+    assert a["image"] == "https://www.bankingdive.com/img/a.jpg" and a["published"] == "2026-10-14"
+    assert {"privacy", "measurement"} <= set(a["topics"]) and a["industry"] == "banking"
+    assert items["Deposit rates rise"]["image"] == "https://www.bankingdive.com/img/b.png"
+    assert items["No picture here"]["image"] == ""
+
+
+def test_og_image_reads_either_attribute_order():
+    page = b'<html><head><meta content="https://x.com/p.jpg" property="og:image"></head></html>'
+    assert updates.og_image(page, "https://x.com/a") == "https://x.com/p.jpg"
+    assert updates.og_image(b"<meta property='og:image' content='http://x.com/insecure.jpg'>", "https://x.com/a") == ""
+
+
+def test_updates_sync_fills_missing_pictures_and_skips_blocked_feeds(tmp_path, monkeypatch):
+    from app.knowledge.fetcher import Blocked
+
+    monkeypatch.setattr(config, "KNOWLEDGE_DB", tmp_path / "kb.sqlite")
+    calls = []
+
+    class Fake:
+        def __init__(self, sources):
+            self.domains = [d for s in sources for d in s.domains]
+
+        def get(self, url):
+            calls.append(url)
+            if "bankingdive.com/feeds" in url:
+                return type("F", (), {"body": RSS})()
+            if url.endswith("/news/c"):
+                return type("F", (), {"body": b'<meta property="og:image" content="https://www.bankingdive.com/og/c.jpg">'})()
+            if "thefinancialbrand" in url:
+                raise Blocked("disallowed by robots.txt")
+            raise OSError("down")
+
+        def close(self):
+            pass
+
+    st = updates.sync("banking", fetcher_cls=Fake, log=lambda m: None)
+    assert st["industry"]["id"] == "banking"
+    assert st["feeds"]["Banking Dive"]["new"] == 3 and "skipped" in st["feeds"]["The Financial Brand"]
+    got = {i["title"]: i for i in updates.items(industry="banking")}
+    assert got["No picture here"]["image"] == "https://www.bankingdive.com/og/c.jpg"
+    assert updates.items(industry="retail") == []

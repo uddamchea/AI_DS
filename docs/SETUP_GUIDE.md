@@ -125,7 +125,8 @@ for other commands.
 3. **Segments:** pick "Split by" to compare customer groups; the whiskers show the likely range.
 4. **Contact planner** (needs a customer file with a yes/no result, such as the bank marketing
    file): set the number of calls, move the sliders, then **Save draft** or **Export CSV**.
-5. **Industry updates:** click **Fetch latest** for recent IAB, ANA and Marketing Dive headlines.
+5. **Industry updates:** the app guesses your industry from the data (or asks you), then
+   **Fetch latest news** shows recent articles with pictures.
 6. **Ask:** the chat. Type a question about your data.
 7. **Presentation:** meeting slides; use the ← → keys.
 8. Use **◐** (top right) for a light or dark theme.

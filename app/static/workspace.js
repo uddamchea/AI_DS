@@ -401,27 +401,64 @@
 
   /* ---- industry updates ---- */
   async function pageUpdates() {
+    let saved = null;
+    try { saved = localStorage.getItem("ws_industry"); } catch (_) {}
+    let det = null;
+    if (state.datasets.length) {
+      try { det = await api(`/api/sessions/${state.sid}/industry?dataset=${encodeURIComponent(activeDataset().name)}`); } catch (_) {}
+    }
+    const industry = saved || (det && det.confident ? det.id : null);
+    const setIndustry = (v) => { try { v ? localStorage.setItem("ws_industry", v) : localStorage.removeItem("ws_industry"); } catch (_) {} render(); };
     const q = new URLSearchParams();
-    if (ws.updSource) q.set("source", ws.updSource);
+    if (industry) q.set("industry", industry);
     if (ws.updTopic) q.set("topic", ws.updTopic);
     const d = await api(`/api/updates?${q}`);
-    const chips = (list, key) => el("div", { class: "chips" }, btn("All", () => { ws[key] = null; render(); }, ws[key] ? "chip" : "chip on"),
-      list.map((v) => btn(v, () => { ws[key] = v; render(); }, ws[key] === v ? "chip on" : "chip")));
-    const fetchBtn = btn("Fetch latest", async () => {
-      fetchBtn.disabled = true; fetchBtn.textContent = "Fetching… (ANA asks for slow requests)";
-      try { const st = await api("/api/updates/sync", { method: "POST" });
-        A.showNotice(Object.entries(st).map(([k, v]) => `${k}: ${v.new != null ? v.new + " new" : v.skipped ? "skipped (site doesn't allow automated reading)" : "error"}`).join(" · ")); render(); }
-      catch (e) { A.showNotice(e.message); fetchBtn.disabled = false; }
+    const label = (d.industries.find((x) => x.id === industry) || {}).label || industry;
+
+    const other = el("input", { type: "text", placeholder: "Type any industry, e.g. luxury fashion", "aria-label": "Your industry" });
+    const picker = el("div", { class: "industry-pick" },
+      el("div", { class: "chips" }, d.industries.map((x) => btn(x.label, () => setIndustry(x.id), x.id === industry ? "chip on" : "chip"))),
+      el("form", { class: "follow", onsubmit: (e) => { e.preventDefault(); if (other.value.trim()) setIndustry(other.value.trim()); } },
+        other, el("button", { type: "submit", class: "btn btn-quiet" }, "Use this industry")));
+
+    const fetchBtn = btn("Fetch latest news", async () => {
+      fetchBtn.disabled = true; fetchBtn.textContent = "Fetching news and pictures…";
+      try {
+        const st = await api("/api/updates/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ industry: industry || "marketing" }) });
+        A.showNotice(Object.entries(st.feeds).map(([k, v]) => `${k}: ${v.new != null ? v.new + " new" : v.skipped ? "skipped (site doesn't allow automated reading)" : "unreachable"}`).join(" · "));
+        render();
+      } catch (e) { A.showNotice(e.message); fetchBtn.disabled = false; fetchBtn.textContent = "Fetch latest news"; }
     }, "btn btn-primary");
+
+    let banner;
+    if (!industry) {
+      banner = panel("Which industry is this data from?",
+        det && det.alternatives.length ? `The data could fit ${det.alternatives.map((a) => a.label).join(" or ")}. Pick one, or type your own.` : "We couldn't tell from the data. Pick one, or type your own.",
+        picker);
+    } else {
+      const why = !saved && det && det.confident ? `Detected from your data (${det.evidence.slice(0, 4).join(", ")}).` : saved ? "Chosen by you." : "";
+      banner = el("details", { class: "panel industry-now" }, el("summary", {}, el("span", {}, "Industry: ", el("b", {}, label)), el("span", { class: "muted" }, ` ${why} Change`)),
+        picker, saved ? btn("Go back to the detected industry", () => setIndustry(null), "link") : null);
+    }
+
+    const topicChips = el("div", { class: "chips" }, btn("All topics", () => { ws.updTopic = null; render(); }, ws.updTopic ? "chip" : "chip on"),
+      d.topics.map((t) => btn(t, () => { ws.updTopic = t; render(); }, ws.updTopic === t ? "chip on" : "chip")));
+    const initial = (n) => (n || "?").trim().charAt(0).toUpperCase();
+    const cardFor = (i) => el("article", { class: "news" },
+      el("a", { href: i.url, target: "_blank", rel: "noopener", class: "news-img", "aria-label": i.title },
+        i.image ? el("img", { src: i.image, alt: "", loading: "lazy", referrerpolicy: "no-referrer",
+          onerror: (e) => { e.target.replaceWith(el("span", { class: "news-ph" }, initial(i.source))); } })
+          : el("span", { class: "news-ph" }, initial(i.source))),
+      el("div", { class: "news-body" },
+        el("p", { class: "news-meta" }, el("span", { class: "news-src" }, i.source), i.published ? ` · ${i.published}` : ""),
+        el("a", { href: i.url, target: "_blank", rel: "noopener", class: "news-title" }, i.title),
+        i.summary ? el("p", { class: "muted news-sum" }, i.summary) : null));
     return [
-      head("Intelligence", "Industry updates", "Dated headlines from IAB, ANA and Marketing Dive. Only the headline, date, link and a short summary are stored.", fetchBtn),
-      el("div", { class: "toolbar" }, el("span", {}, "Source"), chips(d.sources, "updSource")),
-      el("div", { class: "toolbar" }, el("span", {}, "Topic"), chips(d.topics, "updTopic")),
-      d.items.length ? el("ol", { class: "timeline" }, d.items.map((i) => el("li", {},
-        el("time", {}, i.published || "undated"), el("span", { class: `org` }, i.source),
-        el("div", {}, el("a", { href: i.url, target: "_blank", rel: "noopener" }, i.title), el("p", { class: "muted" }, i.summary),
-          i.topics.length ? el("p", { class: "tags" }, i.topics.map((t) => el("span", { class: "tag" }, t))) : null))))
-        : el("p", { class: "muted" }, "No updates yet. Click Fetch latest (needs internet)."),
+      head("Intelligence", "Industry updates", "Recent news for your industry, chosen from trade publications that match your data (or a news search for any industry you type). Only headlines, dates, links, short summaries and picture links are stored.", industry ? fetchBtn : null),
+      banner,
+      industry ? el("div", { class: "toolbar" }, topicChips) : null,
+      industry ? (d.items.length ? el("div", { class: "news-grid" }, d.items.map(cardFor))
+        : el("p", { class: "muted" }, `No ${label} news yet. Click "Fetch latest news" (needs internet).`)) : null,
     ];
   }
 
