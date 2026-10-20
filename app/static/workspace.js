@@ -398,7 +398,7 @@
       `- Who: ${nf.format(s.n)} customers, ${word()} rate ${pct(s.rate)} (${ci(s.ci)}) vs ${pct(ov)} overall (lift ${s.lift.toFixed(2)}×).`,
       bestCh ? `- Channel: ${bestCh.value} has the best ${word()} rate overall (${pct(bestCh.rate)}).` : "",
       month ? `- Timing: ${month.period} had the best rate (${pct(month.rate)}).` : "",
-      f.fatigue && f.fatigue.drop_after ? `- Frequency: cap at ${f.fatigue.drop_after} contacts; results fall sharply after that.` : "",
+      frequencyLine(f, s),
       prior ? `- Previous campaign: customers with outcome "${prior.value}" convert at ${pct(prior.rate)}; prioritise them.` : "",
       "", "Figures describe past results (correlation, not proven uplift).",
     ].filter((l) => l !== "").join("\n");
@@ -411,7 +411,38 @@
         card(`${cap(word())} rate`, pct(s.rate), ci(s.ci), "t-blue"), card("Lift", s.lift.toFixed(2) + "×", `vs ${pct(ov)} overall`, "t-green"),
         card("Share of all " + word() + "s", pct(s.share_conv), "", "t-amber")),
       el("div", { class: "panel prose", html: A.markdown(brief) }),
+      groupFatigue(f, s),
     ];
+  }
+
+  // The group's own fatigue point when its curve is reliable, otherwise the all-customer one.
+  function groupDrop(f, s) {
+    const curve = f.fatigue && f.fatigue.by_segment && f.fatigue.by_segment[s.id];
+    if (!curve || curve.length < 2) return null;
+    const drop = curve.find((p) => p.k > 1 && p.n >= 100 && p.rate < curve[0].rate / 2);
+    return { curve, drop, maxK: curve[curve.length - 1].k };
+  }
+
+  function frequencyLine(f, s) {
+    const g = groupDrop(f, s);
+    if (g && g.drop) return `- Frequency: for this group, cap at ${g.drop.k - 1} contact${g.drop.k - 1 > 1 ? "s" : ""}; results fall sharply after that.`;
+    if (g) return `- Frequency: this group still converts at contact ${g.maxK} about as well as at its first, so extra calls pay off better here than for most customers.`;
+    return f.fatigue && f.fatigue.drop_after ? `- Frequency: cap at ${f.fatigue.drop_after} contacts (all customers; too few in this group for its own curve).` : "";
+  }
+
+  // Contact fatigue for the chosen group, next to all customers at the same contact number.
+  function groupFatigue(f, s) {
+    const curve = f.fatigue && f.fatigue.by_segment && f.fatigue.by_segment[s.id];
+    if (!curve || curve.length < 2) {
+      return f.fatigue ? panel(`How often to contact: ${s.col} = ${s.value}`, "", el("p", { class: "muted" }, "Too few customers in this group at each contact number to show a reliable curve.")) : null;
+    }
+    const all = Object.fromEntries(f.fatigue.overall.map((p) => [p.k, p.rate]));
+    const rows = curve.map((p) => ({ value: `contact ${p.k}${p.k === 10 ? "+" : ""} (all: ${pct(all[p.k])})`, rate: p.rate, ci: p.ci, small: p.n < 100 }));
+    const drop = groupDrop(f, s).drop;
+    const note = drop ? `For this group, results fall below half the first-contact rate at contact ${drop.k}: cap at ${drop.k - 1}.`
+      : "This group keeps responding at a similar rate across the contact numbers shown.";
+    return panel(`How often to contact: ${s.col} = ${s.value}`, `${cap(word())} rate by contact number for this group only; in brackets: all customers at the same contact. Line = this group's average.`,
+      rateBars(rows, s.rate), el("p", {}, note));
   }
 
   /* ---- alerts ---- */

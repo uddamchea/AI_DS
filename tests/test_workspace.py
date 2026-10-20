@@ -379,3 +379,10 @@ def test_range_api_filters_every_page_and_tells_ask(api):
     assert c.get(f"/api/sessions/{sid}/facts", params={"dataset": "telco_churn"}).json()["meta"]["rows"] == full["meta"]["rows"]
     c.post(f"/api/sessions/{sid}/range", json={"dataset": "telco_churn", "start": "2030-01-01"})
     assert c.get(f"/api/sessions/{sid}/facts", params={"dataset": "telco_churn"}).status_code == 400
+
+
+def test_fatigue_by_segment_for_the_campaign_planner(bank_facts):
+    by = bank_facts["fatigue"]["by_segment"]
+    assert "job=student" in by and by["job=student"][0]["k"] == 1
+    assert all(p["n"] >= 30 for p in by["job=student"])
+    assert all(len(bank_facts["segments"][c]) for c in {k.split("=")[0] for k in by})

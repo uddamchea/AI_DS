@@ -283,7 +283,16 @@ def _customer_facts(df: pd.DataFrame, roles: dict, meta: dict) -> dict:
                 if pt["n"] >= MIN_SEGMENT and pt["rate"] < r1 / 2:
                     drop_after = pt["k"] - 1
                     break
-        f["fatigue"] = {"column": cc, "overall": overall_curve, "drop_after": drop_after, "capped_at": 10}
+        by_seg = {}
+        for col in roles.get("segment_candidates", []):   # per group, for the Campaign planner
+            seg = _segment_series(df, col)
+            for v, idx in seg.groupby(seg, observed=True).groups.items():
+                if len(idx) < MIN_SEGMENT:
+                    continue
+                yy, kk = y.loc[idx], c.loc[idx]
+                by_seg[f"{col}={v}"] = [{"k": int(k), "n": int(len(g)), "rate": float(g.mean()), "ci": wilson(g.sum(), len(g))}
+                                        for k, g in yy.groupby(kk) if len(g) >= 30]
+        f["fatigue"] = {"column": cc, "overall": overall_curve, "drop_after": drop_after, "capped_at": 10, "by_segment": by_seg}
     if roles.get("prior_outcome"):
         pc = roles["prior_outcome"]
         f["prior"] = {"column": pc, "table": [

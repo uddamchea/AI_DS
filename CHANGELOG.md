@@ -3,6 +3,19 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-20: Contact fatigue for the chosen group
+
+**What changed**
+- The **Campaign planner** has a "How often to contact" chart for **the chosen group only**: its
+  conversion rate at contact 1, 2, 3…, with all customers' rate at the same contact in brackets.
+- The brief's "Frequency" line now follows the group's own curve (where to cap, or that the group
+  keeps responding), and falls back to all customers only when the group is too small.
+
+**How to test**
+1. Pull the update, restart the app, reload with Cmd+Shift+R.
+2. Load your bank file, open **Campaign planner** and pick different segments: the chart and the
+   brief's "Frequency" line change with the group.
+
 ## 2026-10-20: Campaign planner without the duplicate fatigue chart
 
 **What changed**
