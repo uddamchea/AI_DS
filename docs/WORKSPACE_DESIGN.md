@@ -135,7 +135,7 @@ position the offer" note (OpenStax segmentation/positioning excerpts). Export as
 List grouped by severity (high / medium / info). Each item: title, one-line why, evidence numbers,
 "Ask about this" button (opens Ask with the alert as context). Rules in section 4.4.
 
-### 2.6 AI briefing (FoodBridge "AI briefing")
+### 2.6 AI briefing (removed 2026-10-20: repeated the Command center, Alerts and Ask)
 
 ```
 INTELLIGENCE · AI briefing

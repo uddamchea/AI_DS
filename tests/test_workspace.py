@@ -1,4 +1,4 @@
-"""Workspace: facts layer, contact planner, briefing, history, industry updates and their API."""
+"""Workspace: facts layer, contact planner, history, industry updates and their API."""
 import json
 
 import pandas as pd
@@ -7,7 +7,7 @@ from bankish import bankish
 from conftest import SAMPLES
 from fastapi.testclient import TestClient
 
-from app import briefing, config, history
+from app import config, history
 from app.facts import build_facts, lookup, plan, wilson
 from app.knowledge import updates
 
@@ -92,41 +92,6 @@ def test_churn_outcome_is_worded_as_churn_and_high_churn_is_a_risk():
     assert highs and all(a["kind"] == "risk" for a in highs)
 
 
-def test_offline_briefing_has_all_headings_and_only_verified_numbers(bank_facts):
-    md = briefing.offline_briefing(bank_facts)
-    for h in briefing.HEADINGS:
-        assert f"## {h}" in md
-    v = briefing.validate(md, bank_facts)
-    assert v["bad_refs"] == [] and v["unverified"] == []
-
-
-def test_validator_flags_invented_numbers_and_bad_citations(bank_facts):
-    md = ("## Headline\nConversion is 11.0% [fact:kpis.conversion_rate].\n"
-          "Students convert at 87.3% [fact:segments.job.job=nobody].")
-    v = briefing.validate(md, bank_facts)
-    assert v["bad_refs"] == ["segments.job.job=nobody"]
-    assert any("87.3%" in s for s in v["unverified"])
-
-
-class _FakeClient:
-    def __init__(self, text):
-        self.text, self.calls = text, []
-        self.messages = self
-
-    def create(self, **kw):
-        self.calls.append(kw)
-        return type("R", (), {"content": [type("B", (), {"text": self.text})()]})()
-
-
-def test_briefing_with_model_sends_facts_not_data_and_validates(bank_facts):
-    fake = _FakeClient("## Headline\nRate 99.9% [fact:kpis.conversion_rate].")
-    out = briefing.generate(bank_facts, "weekly", "manager", [], client=fake)
-    sent = fake.calls[0]["messages"][0]["content"]
-    assert "<facts>" in sent and "conversion_rate" in sent and "duration" in sent   # leakage noted
-    assert "tools" not in fake.calls[0]
-    assert out["offline"] is False and out["unverified"]
-
-
 def test_history_save_list_get_delete_and_trim(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "WORKSPACE", tmp_path)
     monkeypatch.setattr(history, "MAX_ITEMS", 3)
@@ -200,10 +165,9 @@ def test_workspace_api_end_to_end(api):
     assert f["meta"]["kind"] == "customer_outcome" and f["kpis"]
     p = c.post(f"/api/sessions/{sid}/plan", json={"pool": 500, "split_by": "contract", "save": True}).json()
     assert p["allocated"] == 450 and p["saved"]["kind"] == "plan"
-    b = c.post(f"/api/sessions/{sid}/briefing", json={"type": "weekly"}).json()
-    assert b["offline"] and "## Headline" in b["markdown"] and b["unverified"] == []
+    assert c.post(f"/api/sessions/{sid}/briefing", json={}).status_code in (404, 405)   # briefing removed
     kinds = {i["kind"] for i in c.get("/api/history").json()["items"]}
-    assert kinds == {"plan", "briefing"}
+    assert kinds == {"plan"}
     r = c.post(f"/api/sessions/{sid}/facts/roles", json={"roles": {"segment_candidates": ["contract"]}}).json()
     assert list(r["segments"]) == ["contract"]
     assert c.get("/api/updates").json()["items"] == []
@@ -221,17 +185,13 @@ def test_chat_is_saved_to_history(api):
     assert c.delete(f"/api/history/{chat[0]['id']}").json()["deleted"]
 
 
-def test_review_regressions_dotted_columns_empty_include_and_validator():
+def test_review_regressions_dotted_columns_and_empty_include():
     df = bankish(3000).rename(columns={"job": "job.type"})
     f = build_facts(df, "dotted.csv")
     rid = f["segments"]["job.type"][0]["id"]
     assert lookup(f, f"segments.job.type.{rid}")["id"] == rid
-    assert briefing.validate(briefing.offline_briefing(f), f)["bad_refs"] == []
     p = plan(f, {"pool": 500, "split_by": "job.type", "include": []})
     assert p["allocated"] == 0 and not any(r["included"] for r in p["rows"])
-    v = briefing.validate("We called 987,654 customers and 31.4159% converted.", f)
-    assert v["unverified"]
-    assert briefing.validate("This happened in 2010.", f)["unverified"] == []
 
 
 def test_links_find_shared_ids_and_combined_insights():

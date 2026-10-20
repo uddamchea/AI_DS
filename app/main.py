@@ -10,11 +10,9 @@ from pathlib import Path
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from typing import Literal
-
 from pydantic import BaseModel
 
-from . import agent, briefing, config, facts as facts_mod, fallback, history, knowledge
+from . import agent, config, facts as facts_mod, fallback, history, knowledge
 from .knowledge import updates as updates_mod
 from .sessions import Session, manager
 
@@ -396,24 +394,6 @@ def make_plan(sid: str, req: PlanRequest):
         saved = history.save("plan", title, {"plan": dict(p), "params": req.model_dump()}, _dataset_ref(f))
         p["saved"] = {k: saved[k] for k in ("id", "kind", "title")} if saved else None
     return p
-
-
-class BriefingRequest(BaseModel):
-    dataset: str | None = None
-    type: Literal["weekly", "segments", "plan", "quality"] = "weekly"
-    audience: Literal["manager", "analyst"] = "manager"
-
-
-@app.post("/api/sessions/{sid}/briefing")
-def make_briefing(sid: str, req: BriefingRequest):
-    s = _session(sid)
-    f = _get_facts(s, req.dataset)
-    out = briefing.generate(f, req.type, req.audience, updates_mod.items(limit=5), session=s)
-    title = f"{briefing.TYPES.get(req.type, 'Briefing')} · {f['meta']['dataset']}"
-    saved = history.save("briefing", title, {"markdown": out["markdown"], "type": req.type,
-                                                     "model": out["model"]}, _dataset_ref(f))
-    out["saved"] = {k: saved[k] for k in ("id", "kind", "title")} if saved else None
-    return out
 
 
 @app.get("/api/updates")

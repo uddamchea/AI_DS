@@ -12,11 +12,11 @@
     { group: "Overview", items: [["command", "Command center", "▣"], ["segments", "Segments", "◫"], ["connections", "Data model", "⛓"]] },
     { group: "Analyze & plan", items: [["planner", "Contact planner", "⇄"], ["campaign", "Campaign planner", "◎"]] },
     { group: "Operations", items: [["alerts", "Alerts", "⚠"]] },
-    { group: "Intelligence", items: [["briefing", "AI briefing", "✦"], ["updates", "Industry updates", "☰"],
+    { group: "Intelligence", items: [["updates", "Industry updates", "☰"],
       ["library", "Knowledge library", "⌕"], ["ask", "Ask", "💬"], ["present", "Presentation", "▭"]] },
   ];
   const TITLES = Object.fromEntries(PAGES.flatMap((g) => g.items.map(([id, t]) => [id, [g.group, t]])));
-  const ws = { facts: null, factsFor: null, plan: null, planParams: null, briefing: null, history: [] };
+  const ws = { facts: null, factsFor: null, plan: null, planParams: null, history: [] };
 
   /* ---------- formatting ---------- */
   const pct = (x, d = 1) => (x == null ? "–" : (x * 100).toFixed(d) + "%");
@@ -153,7 +153,7 @@
     const tr = f.trend ? trendChart(f.trend.points, f.meta.kind === "campaign_performance" ? "roas" : "rate") : el("p", { class: "muted" }, "No date column, so no trend.");
     return [
       head("Overview", "Command center", `${f.meta.dataset} · ${f.meta.period.label}. Every figure is computed from your data; hover ⓘ for its source.`,
-        btn("Brief me", () => go("briefing"), "btn btn-primary")),
+        btn("Ask about this data", () => go("ask"), "btn btn-primary")),
       kpiCards(f),
       el("div", { class: f.trend ? "grid2" : "" },
         f.trend ? panel(f.meta.kind === "campaign_performance" ? "Return on ad spend over time" : `${cap(word())} rate over time`, "Line: rate · bars: volume", tr) : null,
@@ -221,7 +221,7 @@
 
   /* ---- connections between datasets ---- */
   async function pageConnections() {
-    const intro = head("Overview", "Data model", "How your files fit together. Files that share an ID are joined into one combined table, which every page, the briefing and Ask use by default. Computed from the data; no AI.");
+    const intro = head("Overview", "Data model", "How your files fit together. Files that share an ID are joined into one combined table, which every page and Ask use by default. Computed from the data; no AI.");
     if (state.datasets.length < 2) {
       return [intro, el("div", { class: "ws-empty" }, el("h2", {}, "Load a second file to find connections"),
         el("p", {}, "For example: the churn file plus a customer survey that shares customer IDs. Try the two samples below."),
@@ -400,60 +400,6 @@
     ];
   }
 
-  /* ---- AI briefing ---- */
-  function pageBriefing(f) {
-    const type = el("select", { "aria-label": "Briefing type" }, [["weekly", "Weekly manager briefing"], ["segments", "Segment deep-dive"], ["plan", "Contact plan rationale"], ["quality", "Data quality report"]]
-      .map(([v, l]) => el("option", { value: v, selected: ws.briefType === v }, l)));
-    const aud = el("select", { "aria-label": "Audience" }, ["manager", "analyst"].map((v) => el("option", { value: v, selected: (ws.briefAud || "manager") === v }, cap(v))));
-    const out = el("div", { class: "brief-out" });
-    const gen = async () => {
-      ws.briefType = type.value; ws.briefAud = aud.value;
-      out.replaceChildren(el("p", { class: "muted" }, "Writing the briefing…"));
-      try { ws.briefing = await api(`/api/sessions/${state.sid}/briefing`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: type.value, audience: aud.value, dataset: ws.factsFor }) });
-        drawBriefing(out, ws.briefing); loadHistory(); } catch (e) { out.replaceChildren(el("p", { class: "error-line" }, e.message)); }
-    };
-    if (ws.briefing) drawBriefing(out, ws.briefing);
-    else out.append(el("p", { class: "muted" }, "Pick a briefing type and click Generate. It takes a few seconds."));
-    const follow = el("input", { type: "text", placeholder: "Ask a follow-up, e.g. Why do students convert better?", "aria-label": "Follow-up question" });
-    return [
-      head("Intelligence · Agentic briefing", "Marketing briefing", "The AI reads the computed facts, alerts, reference library and industry updates, then writes a cited briefing. It explains and retrieves; it never computes a number, and every figure names its source."),
-      el("div", { class: "brief" },
-        el("div", { class: "panel brief-ctl" }, el("h3", {}, "What do you need?"), el("label", {}, "Briefing type", type), el("label", {}, "Written for", aud),
-          el("p", { class: "muted" }, `Uses: facts from ${f.meta.dataset}, ${f.alerts.length} alerts, the IAB/ANA/OpenStax library and industry updates. ${state.health && state.health.mode === "llm" ? "Model: " + state.health.model : "No API key: an offline briefing is built from the same facts."}`),
-          btn("Generate briefing", gen, "btn btn-primary"),
-          btn("Download .md", () => ws.briefing && download("briefing.md", ws.briefing.markdown.replace(/\[fact:([^\]]+)\]/g, "[$1]")))),
-        el("div", {}, out, el("form", { class: "follow", onsubmit: (e) => { e.preventDefault(); if (follow.value.trim()) ask(`Follow-up on the latest briefing (${type.selectedOptions[0].text}): ${follow.value.trim()}`); } },
-          follow, el("button", { type: "submit", class: "btn btn-quiet" }, "Ask")))),
-    ];
-  }
-
-  function drawBriefing(out, b) {
-    const f = ws.facts;
-    const html = A.markdown(b.markdown).replace(/\[fact:([^\]]+)\]/g, (_, id) => {
-      const src = describeFact(f, id);
-      return `<span class="ws-i fact" tabindex="0" title="${esc(src)}">ⓘ</span>`;
-    });
-    out.replaceChildren(el("article", { class: "panel brief-doc" },
-      el("div", { class: "brief-meta" }, el("div", {}, el("h3", {}, "Briefing"), el("p", { class: "muted" }, `${f.meta.dataset} · ${f.meta.period.label}`)),
-        el("span", { class: "badge" }, b.offline ? "offline template" : b.model)),
-      b.error ? el("p", { class: "error-line" }, b.error) : null,
-      (b.unverified && b.unverified.length) || (b.bad_refs && b.bad_refs.length) ? el("div", { class: "warn-box" },
-        el("b", {}, "Check before sharing: "), `${b.unverified.length} sentence(s) contain numbers not found in the facts`,
-        b.bad_refs.length ? `, ${b.bad_refs.length} citation(s) point to nothing` : "", ".",
-        el("ul", {}, b.unverified.map((s) => el("li", {}, s)))) : el("p", { class: "ok-line" }, "✓ Every number matches the computed facts."),
-      el("div", { class: "prose", html })));
-  }
-
-  function describeFact(f, id) {
-    const k = f && f.kpis.find((k) => "kpis." + k.id === id);
-    if (k) return `${k.label}: ${fmt(k.value, k.format)} · ${k.source}`;
-    const m = id.match(/^segments\.([^.]+)\.(.+)$/);
-    if (m && f && f.segments[m[1]]) { const r = f.segments[m[1]].find((r) => r.id === m[2]); if (r) return `${r.id}: ${r.rate != null ? pct(r.rate) + " of " + nf.format(r.n) : "ROAS " + (r.roas || 0).toFixed(2)}`; }
-    const a = f && f.alerts.find((a) => "alerts." + a.id === id);
-    if (a) return `Alert: ${a.title.replace(/`/g, "")}`;
-    return `fact: ${id}`;
-  }
-
   /* ---- industry updates ---- */
   async function pageUpdates() {
     const q = new URLSearchParams();
@@ -469,7 +415,7 @@
       catch (e) { A.showNotice(e.message); fetchBtn.disabled = false; }
     }, "btn btn-primary");
     return [
-      head("Intelligence", "Industry updates", "Dated headlines from IAB, ANA and Marketing Dive. Only the headline, date, link and a short summary are stored. The AI briefing uses the latest five.", fetchBtn),
+      head("Intelligence", "Industry updates", "Dated headlines from IAB, ANA and Marketing Dive. Only the headline, date, link and a short summary are stored.", fetchBtn),
       el("div", { class: "toolbar" }, el("span", {}, "Source"), chips(d.sources, "updSource")),
       el("div", { class: "toolbar" }, el("span", {}, "Topic"), chips(d.topics, "updTopic")),
       d.items.length ? el("ol", { class: "timeline" }, d.items.map((i) => el("li", {},
@@ -508,7 +454,6 @@
       segs.length ? el("div", { class: "slide" }, el("h2", {}, "Best and worst groups"), rateBars([...segs.slice(0, 4), ...segs.slice(-3)].map((r) => ({ ...r, value: `${r.col}=${r.value}` })), ov)) : null,
       ws.plan ? el("div", { class: "slide" }, el("h2", {}, "Contact plan (draft)"), stacked(ws.plan.rows, ws.plan.pool, ws.plan.reserve),
         el("p", {}, `Expected ${word()}s: ${nf.format(Math.round(ws.plan.expected))} (${ws.plan.vs_even != null ? (ws.plan.vs_even >= 0 ? "+" : "") + pct(ws.plan.vs_even, 0) : ""} vs even split)`)) : null,
-      ws.briefing ? el("div", { class: "slide prose", html: A.markdown(ws.briefing.markdown.split(/\n## /).find((s) => s.startsWith("Recommended")) ? "## " + ws.briefing.markdown.split(/\n## /).find((s) => s.startsWith("Recommended")) : "").replace(/\[fact:[^\]]+\]/g, "") }) : null,
       el("div", { class: "slide" }, el("h2", {}, "Alerts"), el("ul", { class: "attn" }, f.alerts.slice(0, 5).map((a) => el("li", {}, sevTag(a.severity), " ", a.title.replace(/`/g, ""))))),
     ].filter(Boolean);
     ws.slide = Math.min(ws.slide || 0, slides.length - 1);
@@ -590,7 +535,7 @@
     b.hidden = !f;
     if (f && state.datasets.length > 1) {
       const pick = el("select", { "aria-label": "Dataset shown on the pages", onchange: (e) => {
-        ws.active = e.target.value; ws.plan = ws.planParams = ws.briefing = null; render(); } },
+        ws.active = e.target.value; ws.plan = ws.planParams = null; render(); } },
         state.datasets.map((d) => el("option", { value: d.name, selected: d.name === activeDataset().name }, d.name)));
       b.replaceChildren(pick, ` · ${f.meta.period.label}`);
     } else if (f) b.textContent = `${f.meta.dataset} · ${f.meta.period.label}`;
@@ -598,7 +543,7 @@
     const needsData = !["updates", "library", "history", "connections"].includes(id);
     if (needsData && !f) { page.replaceChildren(head(t[0], t[1], ""), emptyState()); return; }
     const builders = { command: pageCommand, segments: pageSegments, planner: pagePlanner, campaign: pageCampaign, alerts: pageAlerts,
-      briefing: pageBriefing, updates: pageUpdates, connections: pageConnections, library: pageLibrary, present: pagePresent, history: () => pageHistory(arg) };
+      updates: pageUpdates, connections: pageConnections, library: pageLibrary, present: pagePresent, history: () => pageHistory(arg) };
     try {
       const nodes = await (builders[id] || pageCommand)(f);
       if (seq !== renderSeq) return;   // a newer page was requested meanwhile
@@ -620,7 +565,7 @@
   $("#theme").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
 
   window.DSWorkspace = {
-    onData: () => { ws.facts = null; ws.plan = null; ws.planParams = null; ws.briefing = null; render(); },
+    onData: () => { ws.facts = null; ws.plan = null; ws.planParams = null; render(); },
     onHistory: loadHistory,
   };
   loadHistory();

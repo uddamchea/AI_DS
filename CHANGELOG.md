@@ -3,6 +3,18 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-20: AI briefing removed
+
+**What changed**
+- Removed the **AI briefing** page: it repeated what the Command center, Alerts and Ask already
+  show. The Command center's "Brief me" button is now **Ask about this data**. Briefings you saved
+  earlier can still be opened from *History*.
+
+**How to test**
+1. Pull the update, restart the app, reload with Cmd+Shift+R.
+2. The menu's Intelligence group starts with **Industry updates**; there is no AI briefing.
+3. On the Command center, click **Ask about this data**: it opens Ask.
+
 ## 2026-10-20: Complementary blue and orange color scheme
 
 **What changed**

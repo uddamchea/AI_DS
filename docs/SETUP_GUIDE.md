@@ -66,7 +66,7 @@ environment… select it for the workspace?", click **Yes**.
 ### Step 5 (recommended). Add an API key for AI features
 
 Without a key the app still works: all pages, numbers, charts, the contact planner and a
-template briefing. With a key you also get AI-written briefings and free-form chat answers.
+built-in analyses. With a key you also get free-form AI answers in Ask.
 
 1. Get a key at https://platform.claude.com (API keys). Each person uses **their own key**; usage is
    billed to that account. Never share it or paste it in chat.
@@ -125,14 +125,12 @@ for other commands.
 3. **Segments:** pick "Split by" to compare customer groups; the whiskers show the likely range.
 4. **Contact planner** (needs a customer file with a yes/no result, such as the bank marketing
    file): set the number of calls, move the sliders, then **Save draft** or **Export CSV**.
-5. **AI briefing:** click **Generate briefing**. A green line means every number was checked
-   against the data.
-6. **Industry updates:** click **Fetch latest** for recent IAB, ANA and Marketing Dive headlines.
-7. **Ask:** the chat. Type a question about your data.
-8. **Presentation:** meeting slides; use the ← → keys.
-9. Use **◐** (top right) for a light or dark theme.
+5. **Industry updates:** click **Fetch latest** for recent IAB, ANA and Marketing Dive headlines.
+6. **Ask:** the chat. Type a question about your data.
+7. **Presentation:** meeting slides; use the ← → keys.
+8. Use **◐** (top right) for a light or dark theme.
 
-Closing the tab deletes your uploaded data from the app. Past chats, briefings and saved plans
+Closing the tab deletes your uploaded data from the app. Past chats and saved plans
 stay under **History** in the menu.
 
 ---
