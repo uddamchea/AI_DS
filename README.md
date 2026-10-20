@@ -13,7 +13,7 @@ It runs **on your own computer**. Your data files stay on your machine; see
 
 | Change | What it means for you |
 |---|---|
-| **Marketing workspace (new)** | Load a file and the app builds ready-made pages in the left menu: **Command center** (headline numbers and what needs attention), **Segments** (which customer groups convert best, with honest ranges), **Contact planner** (split a pool of calls across groups and see expected results), **Campaign planner**, **Alerts**, **Industry updates** (IAB, ANA and Marketing Dive headlines), **Knowledge library**, **Ask** (the chat) and **Presentation** (meeting slides). |
+| **Marketing workspace (new)** | Load a file and the app builds ready-made pages in the left menu: **Command center** (headline numbers and what needs attention), **Segments** (which customer groups convert best, with honest ranges), **Contact planner** (split a pool of calls across groups and see expected results), **Campaign planner**, **Alerts**, **Industry updates** (IAB, ANA and Marketing Dive headlines), **Ask** (the chat) and **Presentation** (meeting slides). |
 | **Related files become one dataset (new)** | Load several files that share an ID (for example customers, a survey and support tickets). The app joins them into one **combined** table: one-row-per-customer files add their columns; files with many rows per customer are summarised (count, totals, averages, most common value, latest date). Every page and Ask use the combined table, so findings draw on all files at once. The **Data model** page shows how the files were joined and how many rows matched. Try the samples *customer churn* + *customer survey*. |
 | **History** | Past chats and saved contact plans are listed under *History* in the menu and kept on your computer. Data files still need re-uploading each visit. |
 | **Third source: OpenStax** | The free textbook *Principles of Marketing* (OpenStax) can be added to the reference library next to IAB and ANA. See [Getting the textbook](#getting-the-textbook). |
@@ -151,7 +151,7 @@ What to expect: IAB and ANA focus on advertising and media. Many everyday direct
 material, so those answers will usually carry the *general knowledge* label. That is the assistant
 being honest, not a fault.
 
-The sidebar shows how many documents are in the library and has an **Update sources** button.
+The library updates itself in the background when the app starts; to refresh it by hand run `uv run python -m app.knowledge sync`.
 
 ### Example: bank marketing data
 

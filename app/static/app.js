@@ -264,7 +264,7 @@
 
   function renderLibrary(st) {
     const box = $("#library");
-    if (!st || st.domain !== "marketing") { box.hidden = true; return; }
+    if (!st || st.domain !== "marketing" || box.dataset.ui === "off") { box.hidden = true; return; }   // library runs in the background only
     const parts = st.sources.map((s) => `${s.short} ${nf.format(s.docs)}`).join(" · ");
     const sync = st.sync || {};
     $("#library-text").textContent = sync.running

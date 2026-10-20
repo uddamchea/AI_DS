@@ -3,6 +3,19 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-20: Knowledge library hidden from the screen
+
+**What changed**
+- The **Knowledge library** page and the sidebar's "Reference library … Update sources" line are
+  gone. The library itself still works in the background: answers still look up IAB, ANA and
+  OpenStax and show "Sources consulted". To refresh it by hand: `uv run python -m app.knowledge sync`.
+
+**How to test**
+1. Pull the update, restart the app, reload with Cmd+Shift+R.
+2. The menu has no Knowledge library and the sidebar has no "Reference library" line.
+3. With your API key, ask a marketing question in Ask (e.g. "What is CTR?"): "Sources consulted"
+   still appears under the answer.
+
 ## 2026-10-20: AI briefing removed
 
 **What changed**

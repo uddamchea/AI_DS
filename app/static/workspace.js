@@ -12,8 +12,7 @@
     { group: "Overview", items: [["command", "Command center", "▣"], ["segments", "Segments", "◫"], ["connections", "Data model", "⛓"]] },
     { group: "Analyze & plan", items: [["planner", "Contact planner", "⇄"], ["campaign", "Campaign planner", "◎"]] },
     { group: "Operations", items: [["alerts", "Alerts", "⚠"]] },
-    { group: "Intelligence", items: [["updates", "Industry updates", "☰"],
-      ["library", "Knowledge library", "⌕"], ["ask", "Ask", "💬"], ["present", "Presentation", "▭"]] },
+    { group: "Intelligence", items: [["updates", "Industry updates", "☰"], ["ask", "Ask", "💬"], ["present", "Presentation", "▭"]] },
   ];
   const TITLES = Object.fromEntries(PAGES.flatMap((g) => g.items.map(([id, t]) => [id, [g.group, t]])));
   const ws = { facts: null, factsFor: null, plan: null, planParams: null, history: [] };
@@ -426,23 +425,6 @@
     ];
   }
 
-  /* ---- knowledge library ---- */
-  async function pageLibrary() {
-    const st = await api("/api/knowledge");
-    const results = el("div", {});
-    const qIn = el("input", { type: "search", placeholder: "Search definitions, e.g. viewable impression", "aria-label": "Search the library" });
-    const search = async (e) => { e.preventDefault(); const hits = await api(`/api/knowledge/search?q=${encodeURIComponent(qIn.value)}`);
-      results.replaceChildren(...(hits.length ? hits.map((h) => el("div", { class: "src" }, el("span", { class: `org org-${h.source_id}` }, h.org),
-        el("a", { href: h.url, target: "_blank", rel: "noopener" }, h.title + (h.page ? `, p. ${h.page}` : "")), el("p", { class: "snip" }, h.snippet))) : [el("p", { class: "muted" }, "No matches.")])); };
-    return [
-      head("Intelligence", "Knowledge library", "The reference shelf the AI cites: IAB, ANA and the OpenStax Principles of Marketing textbook.",
-        btn("Update sources", async () => { await api("/api/knowledge/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }); A.showNotice("Updating in the background."); })),
-      el("div", { class: "kpis" }, st.sources.map((s) => card(s.short, nf.format(s.docs) + " docs", `${nf.format(s.passages || 0)} passages · last ${s.last_fetched ? s.last_fetched.slice(0, 10) : "never"}`, "t-teal"))),
-      el("form", { class: "follow", onsubmit: search }, qIn, el("button", { type: "submit", class: "btn btn-quiet" }, "Search")), results,
-      el("p", { class: "muted" }, "To add the OpenStax book: download its PDF in your browser, then run: uv run python -m app.knowledge add-file ~/Downloads/principles-marketing_-_WEB.pdf"),
-    ];
-  }
-
   /* ---- presentation ---- */
   function pagePresent(f) {
     const ov = overall(f);
@@ -540,10 +522,10 @@
       b.replaceChildren(pick, ` · ${f.meta.period.label}`);
     } else if (f) b.textContent = `${f.meta.dataset} · ${f.meta.period.label}`;
     renderNav();
-    const needsData = !["updates", "library", "history", "connections"].includes(id);
+    const needsData = !["updates", "history", "connections"].includes(id);
     if (needsData && !f) { page.replaceChildren(head(t[0], t[1], ""), emptyState()); return; }
     const builders = { command: pageCommand, segments: pageSegments, planner: pagePlanner, campaign: pageCampaign, alerts: pageAlerts,
-      updates: pageUpdates, connections: pageConnections, library: pageLibrary, present: pagePresent, history: () => pageHistory(arg) };
+      updates: pageUpdates, connections: pageConnections, present: pagePresent, history: () => pageHistory(arg) };
     try {
       const nodes = await (builders[id] || pageCommand)(f);
       if (seq !== renderSeq) return;   // a newer page was requested meanwhile
