@@ -304,6 +304,32 @@ def test_updates_sync_fills_missing_pictures_and_skips_blocked_feeds(tmp_path, m
     st = updates.sync("banking", fetcher_cls=Fake, log=lambda m: None)
     assert st["industry"]["id"] == "banking"
     assert st["feeds"]["Banking Dive"]["new"] == 3 and "skipped" in st["feeds"]["The Financial Brand"]
+    assert "error" in st["feeds"]["Payments Dive"] and st["fetched_at"]
+    assert updates.last_fetched("banking") == st["fetched_at"]
     got = {i["title"]: i for i in updates.items(industry="banking")}
     assert got["No picture here"]["image"] == "https://www.bankingdive.com/og/c.jpg"
     assert updates.items(industry="retail") == []
+
+
+def test_updates_sync_stops_at_the_time_limit(tmp_path, monkeypatch):
+    import time as _t
+
+    monkeypatch.setattr(config, "KNOWLEDGE_DB", tmp_path / "kb.sqlite")
+
+    class Slow:
+        def __init__(self, sources):
+            self.slow = "bankingdive" in sources[0].domains[0]
+
+        def get(self, url):
+            if self.slow:
+                _t.sleep(2)
+            return type("F", (), {"body": RSS.replace(b"bankingdive", b"paymentsdive")})()
+
+        def close(self):
+            pass
+
+    t0 = _t.monotonic()
+    st = updates.sync("banking", fetcher_cls=Slow, log=lambda m: None, time_limit=0.5)
+    assert _t.monotonic() - t0 < 1.5
+    assert "no answer within" in st["feeds"]["Banking Dive"]["skipped"]
+    assert st["feeds"]["Payments Dive"]["items"] == 3

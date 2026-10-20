@@ -401,7 +401,8 @@ def get_updates(industry: str | None = None, source: str | None = None, topic: s
     iid = updates_mod.resolve(industry)[0] if industry else None
     got = updates_mod.items(source, topic, industry=iid)
     return {"items": got, "topics": list(updates_mod.TOPICS), "sources": sorted({i["source"] for i in got}),
-            "industries": updates_mod.industries()}
+            "industries": updates_mod.industries(), "last_fetched": updates_mod.last_fetched(industry) if industry else None,
+            "time_limit": updates_mod.TIME_LIMIT}
 
 
 @app.get("/api/sessions/{sid}/industry")

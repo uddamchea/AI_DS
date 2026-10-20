@@ -422,10 +422,11 @@
         other, el("button", { type: "submit", class: "btn btn-quiet" }, "Use this industry")));
 
     const fetchBtn = btn("Fetch latest news", async () => {
-      fetchBtn.disabled = true; fetchBtn.textContent = "Fetching news and pictures…";
+      fetchBtn.disabled = true; fetchBtn.textContent = `Fetching… (up to ${Math.round(d.time_limit || 20)} s)`;
       try {
         const st = await api("/api/updates/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ industry: industry || "marketing" }) });
-        A.showNotice(Object.entries(st.feeds).map(([k, v]) => `${k}: ${v.new != null ? v.new + " new" : v.skipped ? "skipped (site doesn't allow automated reading)" : "unreachable"}`).join(" · "));
+        A.showNotice(Object.entries(st.feeds).map(([k, v]) => `${k}: ${v.new != null ? v.new + " new"
+          : v.skipped && v.skipped.startsWith("no answer") ? "too slow, skipped" : v.skipped ? "skipped (site doesn't allow automated reading)" : "unreachable"}`).join(" · "));
         render();
       } catch (e) { A.showNotice(e.message); fetchBtn.disabled = false; fetchBtn.textContent = "Fetch latest news"; }
     }, "btn btn-primary");
@@ -444,19 +445,26 @@
     const topicChips = el("div", { class: "chips" }, btn("All topics", () => { ws.updTopic = null; render(); }, ws.updTopic ? "chip" : "chip on"),
       d.topics.map((t) => btn(t, () => { ws.updTopic = t; render(); }, ws.updTopic === t ? "chip on" : "chip")));
     const initial = (n) => (n || "?").trim().charAt(0).toUpperCase();
+    const ago = (iso) => {
+      const days = Math.floor((Date.now() - new Date(iso + (iso.length === 10 ? "T00:00:00Z" : "")).getTime()) / 864e5);
+      return days <= 0 ? "today" : days === 1 ? "yesterday" : days < 30 ? `${days} days ago` : days < 365 ? `${Math.floor(days / 30)} months ago` : `${Math.floor(days / 365)} years ago`;
+    };
+    const longDate = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
     const cardFor = (i) => el("article", { class: "news" },
       el("a", { href: i.url, target: "_blank", rel: "noopener", class: "news-img", "aria-label": i.title },
+        i.published ? el("time", { class: "news-date", datetime: i.published }, `${longDate(i.published)} · ${ago(i.published)}`) : null,
         i.image ? el("img", { src: i.image, alt: "", loading: "lazy", referrerpolicy: "no-referrer",
           onerror: (e) => { e.target.replaceWith(el("span", { class: "news-ph" }, initial(i.source))); } })
           : el("span", { class: "news-ph" }, initial(i.source))),
       el("div", { class: "news-body" },
-        el("p", { class: "news-meta" }, el("span", { class: "news-src" }, i.source), i.published ? ` · ${i.published}` : ""),
+        el("p", { class: "news-meta" }, el("span", { class: "news-src" }, i.source), i.published ? "" : " · undated"),
         el("a", { href: i.url, target: "_blank", rel: "noopener", class: "news-title" }, i.title),
         i.summary ? el("p", { class: "muted news-sum" }, i.summary) : null));
     return [
       head("Intelligence", "Industry updates", "Recent news for your industry, chosen from trade publications that match your data (or a news search for any industry you type). Only headlines, dates, links, short summaries and picture links are stored.", industry ? fetchBtn : null),
       banner,
-      industry ? el("div", { class: "toolbar" }, topicChips) : null,
+      industry ? el("div", { class: "toolbar" }, topicChips,
+        el("span", { class: "muted fetched" }, d.last_fetched ? `Last fetched ${ago(d.last_fetched.slice(0, 10))} (${longDate(d.last_fetched.slice(0, 10))}) · newest first` : "Not fetched yet")) : null,
       industry ? (d.items.length ? el("div", { class: "news-grid" }, d.items.map(cardFor))
         : el("p", { class: "muted" }, `No ${label} news yet. Click "Fetch latest news" (needs internet).`)) : null,
     ];

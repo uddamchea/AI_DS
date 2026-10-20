@@ -492,3 +492,6 @@ button { cursor: pointer; }
 .news-title { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; line-height: 1.35; }
 .news-title:hover { color: var(--c1); }
 .news-sum { margin: 0; font-size: 13px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.news-img { position: relative; }
+.news-date { position: absolute; left: 10px; top: 10px; z-index: 1; background: rgba(11, 18, 25, .78); color: #fff; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.fetched { margin-left: auto; font-size: 12.5px; }

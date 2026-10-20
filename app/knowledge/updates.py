@@ -18,6 +18,7 @@ from __future__ import annotations
 import html
 import json
 import re
+import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -27,11 +28,10 @@ from .. import config
 from .fetcher import Blocked, PoliteFetcher
 from .sources import Source
 
-MARKETING_FEEDS = [
-    ("IAB", "https://www.iab.com/feed/"),
-    ("ANA", "https://www.ana.net/static/ana_all_mkc_content.rss"),
+MARKETING_FEEDS = [   # ANA is left out: it asks for 15 s between requests (it stays in the reference library)
     ("Marketing Dive", "https://www.marketingdive.com/feeds/news/"),
     ("MarTech", "https://martech.org/feed/"),
+    ("IAB", "https://www.iab.com/feed/"),
 ]
 
 # id: label, keywords that point to it in the data, and its trade-news feeds
@@ -85,7 +85,9 @@ TOPICS = {
     "email/SMS": r"\bemail\b|\bsms\b|text messag|telemarket|do not call|tcpa",
 }
 MAX_ITEMS = 400
-MAX_OG_LOOKUPS = 12          # article pages opened per sync to find a picture
+TIME_LIMIT = 20.0            # seconds for a whole "Fetch latest news"
+REQUEST_TIMEOUT = 8.0        # seconds per request
+OG_PER_SOURCE = 3            # article pages opened per source to find a missing picture
 MIN_SCORE, MIN_MARGIN = 3, 1.5
 
 
@@ -246,40 +248,20 @@ def items(source: str | None = None, topic: str | None = None, limit: int = 100,
 def _source_for(name: str, url: str) -> Source:
     host = (urlsplit(url).hostname or "").lower()
     domain = host[4:] if host.startswith("www.") else host
-    delay = 15.0 if domain.endswith("ana.net") else 2.0
     return Source(id=re.sub(r"[^a-z0-9]", "", name.lower())[:20] or "src", name=name, short=name,
-                  domains=(domain,), min_delay=delay)
+                  domains=(domain,), min_delay=1.0)
 
 
-def sync(industry: str = "marketing", fetcher_cls=PoliteFetcher, log=print) -> dict:
-    iid, label, feeds = resolve(industry)
-    have = {i["url"]: i for i in load()}
-    sources = [(_source_for(n, u), u) for n, u in feeds]
-    stats: dict = {"industry": {"id": iid, "label": label}, "feeds": {}}
-    fetcher = fetcher_cls([s for s, _ in sources])
-    fresh: list[dict] = []
+def _fetch_source(src: Source, url: str, iid: str, fetcher_cls, deadline: float) -> tuple[list[dict], dict]:
+    """One feed plus up to OG_PER_SOURCE picture lookups, stopping at the deadline. Runs in its own thread."""
+    kw = {"timeout": REQUEST_TIMEOUT} if fetcher_cls is PoliteFetcher else {}
+    fetcher = fetcher_cls([src], **kw)
     try:
-        for src, url in sources:
-            try:
-                got = fetcher.get(url)
-                new = parse_feed(got.body, src.short, src.owns, iid)
-                added = [i for i in new if i["url"] not in have or not have[i["url"]].get("image")]
-                for i in new:
-                    old = have.get(i["url"])
-                    if old and old.get("image") and not i["image"]:
-                        i["image"] = old["image"]
-                    have[i["url"]] = i
-                fresh += added
-                stats["feeds"][src.short] = {"items": len(new), "new": len(added)}
-            except Blocked as e:
-                stats["feeds"][src.short] = {"skipped": str(e)}
-            except Exception as e:  # noqa: BLE001 - one bad feed must not stop the others
-                stats["feeds"][src.short] = {"error": f"{e.__class__.__name__}: {e}"}
-            log(f"{src.short}: {stats['feeds'][src.short]}")
-        # pictures for the newest items that came without one, read from the article's own site
-        looked = 0
-        for i in sorted(fresh, key=lambda i: i.get("published") or "", reverse=True):
-            if looked >= MAX_OG_LOOKUPS:
+        new = parse_feed(fetcher.get(url).body, src.short, src.owns, iid)
+        slow = getattr(fetcher, "delay_for", None)
+        looked = OG_PER_SOURCE if slow and new and slow(new[0]["url"], src) > 3 else 0   # site asks for long pauses: no extra pages
+        for i in sorted(new, key=lambda i: i.get("published") or "", reverse=True):
+            if looked >= OG_PER_SOURCE or time.monotonic() > deadline - REQUEST_TIMEOUT:
                 break
             if i["image"] or i["via"] == "Google News":
                 continue
@@ -288,9 +270,61 @@ def sync(industry: str = "marketing", fetcher_cls=PoliteFetcher, log=print) -> d
                 i["image"] = og_image(fetcher.get(i["url"]).body, i["url"])
             except Exception:  # noqa: BLE001 - a missing picture is fine
                 pass
-        stats["pictures"] = sum(1 for i in have.values() if i.get("industry") == iid and i.get("image"))
+        return new, {"items": len(new)}
+    except Blocked as e:
+        return [], {"skipped": str(e)}
+    except Exception as e:  # noqa: BLE001 - one bad feed must not stop the others
+        return [], {"error": f"{e.__class__.__name__}: {e}"}
     finally:
         fetcher.close()
+
+
+def sync(industry: str = "marketing", fetcher_cls=PoliteFetcher, log=print, time_limit: float = TIME_LIMIT) -> dict:
+    """Fetch every source for the industry in parallel, giving up on any still running after time_limit."""
+    from concurrent.futures import ThreadPoolExecutor, wait
+
+    iid, label, feeds = resolve(industry)
+    have = {i["url"]: i for i in load()}
+    stats: dict = {"industry": {"id": iid, "label": label}, "feeds": {}}
+    deadline = time.monotonic() + time_limit
+    pool = ThreadPoolExecutor(max_workers=max(1, len(feeds)))
+    futs = {pool.submit(_fetch_source, _source_for(n, u), u, iid, fetcher_cls, deadline): n for n, u in feeds}
+    done, pending = wait(futs, timeout=time_limit)
+    pool.shutdown(wait=False, cancel_futures=True)   # a slow site keeps running in the background, unused
+    for f in done:
+        name = futs[f]
+        new, st = f.result()
+        st["new"] = sum(1 for i in new if i["url"] not in have) if "items" in st else None
+        if st["new"] is None:
+            st.pop("new")
+        for i in new:
+            old = have.get(i["url"])
+            if old and old.get("image") and not i["image"]:
+                i["image"] = old["image"]
+            have[i["url"]] = i
+        stats["feeds"][name] = st
+    for f in pending:
+        stats["feeds"][futs[f]] = {"skipped": f"no answer within {time_limit:.0f} s"}
+    for name, st in stats["feeds"].items():
+        log(f"{name}: {st}")
+    stats["pictures"] = sum(1 for i in have.values() if i.get("industry") == iid and i.get("image"))
+    stats["fetched_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     merged = sorted(have.values(), key=lambda i: i.get("published") or "", reverse=True)[:MAX_ITEMS]
     _path().write_text(json.dumps(merged), encoding="utf-8")
+    _meta_path().write_text(json.dumps({**_meta(), iid: stats["fetched_at"]}), encoding="utf-8")
     return stats
+
+
+def _meta_path():
+    return config.KNOWLEDGE_DB.parent / "updates_meta.json"
+
+
+def _meta() -> dict:
+    try:
+        return json.loads(_meta_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def last_fetched(industry: str) -> str | None:
+    return _meta().get(resolve(industry)[0])

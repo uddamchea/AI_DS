@@ -3,6 +3,22 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-20: Faster "Fetch latest news", dates on every article
+
+**What changed**
+- **Fetch latest news** now takes at most about 20 seconds: all sources are fetched at the same time,
+  each request gives up after 8 seconds, and any source that hasn't answered by then is reported as
+  "too slow, skipped". The ANA feed is no longer used for news (it asks for 15 seconds between
+  requests); ANA stays in the reference library behind Ask.
+- Each article card shows its date on the picture, e.g. "Oct 18, 2026 · 2 days ago", and the page
+  shows when news was last fetched. Newest articles come first.
+
+**How to test** (needs internet)
+1. Pull the update, restart the app, reload with Cmd+Shift+R.
+2. Open **Industry updates** and click **Fetch latest news**: the button says "Fetching… (up to 20 s)"
+   and finishes within about 20 seconds.
+3. Each card shows a date badge; the line above the cards says "Last fetched today".
+
 ## 2026-10-20: Industry updates follow your data, with pictures
 
 **What changed**
