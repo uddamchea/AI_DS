@@ -130,8 +130,7 @@ for other commands.
 6. **Industry updates:** click **Fetch latest** for recent IAB, ANA and Marketing Dive headlines.
 7. **Ask:** the chat. Type a question about your data.
 8. **Presentation:** meeting slides; use the ← → keys.
-9. Use **Manager / Analyst** at the top of the menu to switch views, and **◐** (top right) for a
-   light or dark theme.
+9. Use **◐** (top right) for a light or dark theme.
 
 Closing the tab deletes your uploaded data from the app. Past chats, briefings and saved plans
 stay under **History** in the menu.

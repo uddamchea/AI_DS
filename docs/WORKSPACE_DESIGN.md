@@ -40,8 +40,9 @@ Contact planner, Ask). First data shape: one row per contacted customer with an 
 └──────────────────────┴───────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Manager / Analyst toggle** only reorders the sidebar and the default landing page (Manager →
-  Command center, Analyst → Segments). No permissions.
+- **One menu for everyone** (2026-10-20: the Manager / Analyst toggle was removed because both views
+  showed the same pages). The app opens on the Command center. The AI briefing keeps a
+  "Written for: manager / analyst" choice, which changes the briefing's depth.
 - **No data loaded:** every page shows one empty state: "Upload a file or pick a sample", with the
   three samples plus the bank file. The upload sets the data for all pages.
 - **Data badge** = file name + date range (from facts `meta.period`), or row count if there are no dates.

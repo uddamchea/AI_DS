@@ -3,6 +3,16 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-20: One menu for everyone
+
+**What changed**
+- Removed the Manager / Analyst switch at the top of the menu: both showed the same pages. The app
+  always opens on the Command center. (The AI briefing still lets you choose who it's written for.)
+
+**How to test**
+1. Pull the update, restart the app, reload the page (Cmd+Shift+R).
+2. The menu starts directly with "Overview"; there are no Manager / Analyst buttons.
+
 ## 2026-10-20: "Ask" answers as insight cards (Amplitude-style)
 
 **What changed**

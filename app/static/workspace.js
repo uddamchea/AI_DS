@@ -16,8 +16,7 @@
       ["library", "Knowledge library", "⌕"], ["ask", "Ask", "💬"], ["present", "Presentation", "▭"]] },
   ];
   const TITLES = Object.fromEntries(PAGES.flatMap((g) => g.items.map(([id, t]) => [id, [g.group, t]])));
-  const ws = { facts: null, factsFor: null, role: "manager", plan: null, planParams: null, briefing: null, history: [] };
-  try { ws.role = localStorage.getItem("ws_role") || "manager"; } catch (_) {}
+  const ws = { facts: null, factsFor: null, plan: null, planParams: null, briefing: null, history: [] };
 
   /* ---------- formatting ---------- */
   const pct = (x, d = 1) => (x == null ? "–" : (x * 100).toFixed(d) + "%");
@@ -347,7 +346,7 @@
   function pageBriefing(f) {
     const type = el("select", { "aria-label": "Briefing type" }, [["weekly", "Weekly manager briefing"], ["segments", "Segment deep-dive"], ["plan", "Contact plan rationale"], ["quality", "Data quality report"]]
       .map(([v, l]) => el("option", { value: v, selected: ws.briefType === v }, l)));
-    const aud = el("select", { "aria-label": "Audience" }, ["manager", "analyst"].map((v) => el("option", { value: v, selected: (ws.briefAud || ws.role) === v }, cap(v))));
+    const aud = el("select", { "aria-label": "Audience" }, ["manager", "analyst"].map((v) => el("option", { value: v, selected: (ws.briefAud || "manager") === v }, cap(v))));
     const out = el("div", { class: "brief-out" });
     const gen = async () => {
       ws.briefType = type.value; ws.briefAud = aud.value;
@@ -475,7 +474,7 @@
 
   async function pageHistory(id) {
     const h = await api(`/api/history/${id}`);
-    const del = btn("Delete", async () => { if (!confirm("Delete this item?")) return; await api(`/api/history/${id}`, { method: "DELETE" }); loadHistory(); go(ws.role === "analyst" ? "segments" : "command"); });
+    const del = btn("Delete", async () => { if (!confirm("Delete this item?")) return; await api(`/api/history/${id}`, { method: "DELETE" }); loadHistory(); go("command"); });
     const meta = `${h.created.replace("T", " ")} · ${h.dataset && h.dataset.name ? `${h.dataset.name} (${nf.format(h.dataset.rows)} rows)` : "no data"}`;
     let body;
     if (h.kind === "briefing") body = el("div", { class: "panel prose", html: A.markdown(h.markdown).replace(/\[fact:([^\]]+)\]/g, (_, id) => `<span class="ws-i" title="${esc(id)}">ⓘ</span>`) });
@@ -501,17 +500,13 @@
   /* ---------- routing ---------- */
   function ask(text) { go("ask"); setTimeout(() => A.send(text), 0); }
   function go(id) { location.hash = `#/${id}`; }
-  function current() { const m = location.hash.match(/^#\/([\w-]+)(?:\/(\w+))?/); return m ? [m[1], m[2]] : [ws.role === "analyst" ? "segments" : "command"]; }
+  function current() { const m = location.hash.match(/^#\/([\w-]+)(?:\/(\w+))?/); return m ? [m[1], m[2]] : ["command"]; }
 
   function renderNav() {
     const nav = $("#ws-nav");
     const [cur] = current();
-    const order = ws.role === "analyst" ? [PAGES[0], PAGES[1], PAGES[3], PAGES[2]] : PAGES;
     nav.replaceChildren(
-      el("div", { class: "role", role: "group", "aria-label": "View as" }, ["manager", "analyst"].map((r) =>
-        el("button", { type: "button", class: ws.role === r ? "on" : "", "aria-pressed": String(ws.role === r), onclick: () => {
-          ws.role = r; try { localStorage.setItem("ws_role", r); } catch (_) {} go(r === "analyst" ? "segments" : "command"); } }, cap(r)))),
-      ...order.map((g) => el("div", {}, el("p", { class: "nav-group" }, g.group), g.items.map(([id, label, ico]) => {
+      ...PAGES.map((g) => el("div", {}, el("p", { class: "nav-group" }, g.group), g.items.map(([id, label, ico]) => {
         const count = id === "alerts" && ws.facts ? ws.facts.alerts.filter((a) => a.severity !== "info").length : 0;
         return el("a", { href: `#/${id}`, class: id === cur ? "on" : "", "aria-current": id === cur ? "page" : null },
           el("span", { class: "ico", "aria-hidden": "true" }, ico), label, count ? el("span", { class: "count" }, String(count)) : null);
