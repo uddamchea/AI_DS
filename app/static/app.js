@@ -39,9 +39,10 @@
   }
 
   let noticeTimer = null;
-  function showNotice(message) {
+  function showNotice(message, kind = "error") {
     const box = $("#notice");
     box.textContent = message;
+    box.classList.toggle("info", kind === "info");
     box.hidden = false;
     clearTimeout(noticeTimer);
     noticeTimer = setTimeout(() => { box.hidden = true; }, 9000);
@@ -382,9 +383,13 @@
     const form = new FormData();
     for (const f of files) form.append("files", f);
     addFileBtn.disabled = true;
-    addFileBtn.textContent = "Uploading…";
+    addFileBtn.textContent = "Uploading and linking…";
+    showNotice(`Uploading ${files.length > 1 ? files.length + " files" : files[0].name} and linking it to your other files… large files can take up to a minute.`, "info");
     try {
-      applyDatasets(await api(`/api/sessions/${state.sid}/upload`, { method: "POST", body: form }));
+      const data = await api(`/api/sessions/${state.sid}/upload`, { method: "POST", body: form });
+      applyDatasets(data);
+      const comb = data.datasets.find((d) => d.combined);
+      showNotice(`Loaded ${files.map((f) => f.name).join(", ")}.` + (comb ? ` Related files are joined into "combined" (${nf.format(comb.rows)} rows); see Data model.` : ""), "info");
     } catch (e) {
       showNotice(`Upload failed: ${e.message}`);
     } finally {

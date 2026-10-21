@@ -100,12 +100,26 @@ def detect_roles(df: pd.DataFrame, profile: dict | None = None) -> dict:
     target = guess_target(profile)
     if target and df[target].nunique() == 2:
         roles["outcome"] = {"column": target, "positive": _py(_positive_value(df[target]))}
+    else:   # a combined table: "this lead appears in the deals / orders file" is the conversion
+        won = [c for c in cols if c.startswith("in_") and re.search(r"deal|won|closed|order|purchase|subscri|convert|sign_?up|customer|sale", c, re.I)
+               and set(df[c].astype(str).unique()) <= {"yes", "no"}]
+        if won:
+            roles["outcome"] = {"column": won[0], "positive": "yes"}
     roles["contacts"] = pick(_CONTACTS, num)
     roles["recency"] = pick(_RECENCY, num)
     roles["prior_outcome"] = pick(_PRIOR, set(cols) - num)
     roles["channel"] = pick(_CHANNEL, set(cols) - num)
     out_col = roles.get("outcome", {}).get("column")
     leak = [c for c in cols if c in num and _LEAK.search(c)]
+    if out_col and out_col.startswith("in_"):   # joined columns that only exist for converted rows leak the outcome
+        pos = df[out_col].astype(str) == "yes"
+        for c in cols:
+            if c == out_col or c in leak or not pos.any() or pos.all():
+                continue
+            neg_vals, pos_vals = df.loc[~pos, c], df.loc[pos, c]
+            only_pos_flag = c.startswith("in_") and set(neg_vals.astype(str).unique()) <= {"no"}
+            if only_pos_flag or ((neg_vals.notna().mean() < 0.05 or neg_vals.nunique(dropna=True) <= 1) and pos_vals.nunique(dropna=True) > 1):
+                leak.append(c)
     roles["leakage"] = leak
     ids = [c for c in cols if df[c].nunique() == len(df) and len(df) > 50]
     roles["id"] = ids[0] if ids else None
@@ -342,7 +356,15 @@ def _quality(df: pd.DataFrame, roles: dict) -> dict:
 
 def _customer_alerts(f: dict, roles: dict, overall: float, leak_auc: dict) -> list[dict]:
     out = []
-    for c in roles.get("leakage") or []:
+    leaks = roles.get("leakage") or []
+    if len(leaks) > 3:   # usually columns joined from the file that defines the outcome: one alert, not many
+        out.append({"id": "leakage:joined", "severity": "high", "kind": "data",
+                    "title": f"{len(leaks)} columns are only known after the outcome",
+                    "why": (f"For example {', '.join(leaks[:4])}: they are filled in only for converted rows, so they would "
+                            "make any prediction look perfect. They are left out of segments, the model and the planner."),
+                    "evidence": {"columns": leaks}, "fact_refs": ["meta.roles.leakage"]})
+        leaks = []
+    for c in leaks:
         a = leak_auc.get(c)
         out.append({"id": f"leakage:{c}", "severity": "high", "kind": "data",
                     "title": f"`{c}` would leak into a who-to-contact model",

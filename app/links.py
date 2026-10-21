@@ -12,7 +12,7 @@ import pandas as pd
 
 from .facts import MIN_SEGMENT, _segment_series, wilson
 
-MAX_VALUES = 50_000      # unique values compared per column
+MAX_VALUES = 200_000     # unique values compared per column
 MIN_KEY_MATCH = 0.3      # share of one side's keys found in the other side
 
 
@@ -35,21 +35,34 @@ def _period(f: dict) -> tuple[str, str] | None:
     return (p["from"], p["to"]) if p.get("has_year") and p.get("from") else None
 
 
-def _pair_links(a: str, da: pd.DataFrame, b: str, db: pd.DataFrame, fa: dict, fb: dict) -> list[dict]:
+def _cached(cache: dict, df: pd.DataFrame, col: str) -> tuple[set, bool]:
+    """Each column's value set and key-likeness, computed once per call (columns are compared many times)."""
+    k = (id(df), col)
+    if k not in cache:
+        cache[k] = (_values(df[col]), _keyish(df[col]))
+    return cache[k]
+
+
+def _pair_links(a: str, da: pd.DataFrame, b: str, db: pd.DataFrame, fa: dict, fb: dict, cache: dict | None = None) -> list[dict]:
+    cache = {} if cache is None else cache
     out = []
+    skip = lambda s: pd.api.types.is_float_dtype(s) or pd.api.types.is_bool_dtype(s)   # noqa: E731 - never IDs or categories
     for ca in da.columns:
+        if skip(da[ca]):
+            continue
         for cb in db.columns:
+            if skip(db[cb]):
+                continue
             same_name = _norm(ca) == _norm(cb)
             both_text = not pd.api.types.is_numeric_dtype(da[ca]) and not pd.api.types.is_numeric_dtype(db[cb])
             if not (same_name or both_text):
                 continue
-            va, vb = _values(da[ca]), _values(db[cb])
+            (va, ka), (vb, kb) = _cached(cache, da, ca), _cached(cache, db, cb)
             if not va or not vb:
                 continue
             common = va & vb
             if not common:
                 continue
-            ka, kb = _keyish(da[ca]), _keyish(db[cb])
             if (ka or kb) and len(common) >= 20:
                 share_a, share_b = len(common) / len(va), len(common) / len(vb)
                 if max(share_a, share_b) < MIN_KEY_MATCH:
@@ -152,9 +165,9 @@ def _dimension_insight(link: dict, facts: dict) -> dict | None:
 
 
 def find_links(frames: dict[str, pd.DataFrame], facts: dict[str, dict]) -> dict:
-    links, insights = [], []
+    links, insights, cache = [], [], {}
     for a, b in combinations(frames, 2):
-        pl = _pair_links(a, frames[a], b, frames[b], facts.get(a), facts.get(b))
+        pl = _pair_links(a, frames[a], b, frames[b], facts.get(a), facts.get(b), cache)
         links += pl
         for l in pl:
             if l["type"] == "key":
@@ -173,20 +186,21 @@ def find_links(frames: dict[str, pd.DataFrame], facts: dict[str, dict]) -> dict:
 # ---------------------------------------------------------------- combined data model
 
 def _key_links(frames: dict[str, pd.DataFrame]) -> list[dict]:
-    out = []
+    out, cache = [], {}
     for a, b in combinations(frames, 2):
-        out += [l for l in _pair_links(a, frames[a], b, frames[b], {}, {}) if l["type"] == "key"]
+        out += [l for l in _pair_links(a, frames[a], b, frames[b], {}, {}, cache) if l["type"] == "key"]
     return out
 
 
 def _pick_base(frames: dict[str, pd.DataFrame], keys: list[dict], roles: dict[str, dict]) -> str:
     linked = {l["left"] for l in keys} | {l["right"] for l in keys}
+    order = {n: i for i, n in enumerate(frames)}   # upload order: the first file is usually the top of the funnel
 
     def score(n):
         has_outcome = bool(roles.get(n, {}).get("outcome"))
         entity = any((l["left"] == n and l["relation"] in ("one-to-one", "one-to-many")) or
                      (l["right"] == n and l["relation"] in ("one-to-one", "many-to-one")) for l in keys)
-        return (has_outcome, entity, len(frames[n]))
+        return (has_outcome, entity, -order[n])
     return max(linked, key=score)
 
 

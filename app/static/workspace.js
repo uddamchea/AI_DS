@@ -368,7 +368,7 @@
 
   async function savePlan() {
     try { const d = await api(`/api/sessions/${state.sid}/plan`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...ws.planParams, save: true }) });
-      A.showNotice(`Saved: ${d.saved ? d.saved.title : "history is off"}`); loadHistory(); } catch (e) { A.showNotice(e.message); }
+      A.showNotice(`Saved: ${d.saved ? d.saved.title : "history is off"}`, "info"); loadHistory(); } catch (e) { A.showNotice(e.message); }
   }
   function exportPlan() {
     const r = ws.plan; if (!r) return;
@@ -487,7 +487,7 @@
       try {
         const st = await api("/api/updates/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ industry: industry || "marketing" }) });
         A.showNotice(Object.entries(st.feeds).map(([k, v]) => `${k}: ${v.new != null ? v.new + " new"
-          : v.skipped && v.skipped.startsWith("no answer") ? "too slow, skipped" : v.skipped ? "skipped (site doesn't allow automated reading)" : "unreachable"}`).join(" · "));
+          : v.skipped && v.skipped.startsWith("no answer") ? "too slow, skipped" : v.skipped ? "skipped (site doesn't allow automated reading)" : "unreachable"}`).join(" · "), "info");
         render();
       } catch (e) { A.showNotice(e.message); fetchBtn.disabled = false; fetchBtn.textContent = "Fetch latest news"; }
     }, "btn btn-primary");

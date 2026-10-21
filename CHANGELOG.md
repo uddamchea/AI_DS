@@ -3,6 +3,29 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-21: Uploading several related files (Olist fix)
+
+**What changed**
+- **Faster linking:** each column is read once when files are compared (3–4× faster with large
+  files), so a third, fourth or fifth file uploads in seconds instead of stalling.
+- **You can see what's happening:** a blue message says the file is uploading and linking, then
+  confirms it and whether it was joined into "combined". The sidebar now scrolls as a whole, so
+  every uploaded file stays visible.
+- **The right main table:** the first file you upload (e.g. the leads) is the main table of the
+  combined data, not simply the largest file.
+- **Conversion found automatically:** when a lead appears in a joined deals / orders file, that is
+  used as the yes/no result (e.g. Olist: "appears in closed deals").
+- **No misleading columns:** columns that exist only for converted rows (e.g. a won deal's
+  business segment or the seller's sales) are left out of segments, the model and the planner,
+  with one alert explaining why.
+
+**How to test**
+1. Pull the update, restart the app, reload with Cmd+Shift+R.
+2. Upload the Olist leads file, then the closed deals file, then `olist_order_items_dataset.csv`.
+3. Each upload shows a blue message; all files appear in the sidebar.
+4. The Command center shows ~8,000 leads, the conversion rate to closed deals, dates June 2017 to
+   2018, and segments by `origin` (lead source). Data model shows leads → closed deals → items.
+
 ## 2026-10-21: Presentation tells the story of your data
 
 **What changed**

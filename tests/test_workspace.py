@@ -398,3 +398,30 @@ def test_topics_are_meaning_based_themes_from_fetched_articles():
     assert t["Regulation & legal"] == 2 and t["CTV & streaming"] == 2
     assert not any(k in t for k in ("big", "billion", "google"))   # no single headline words
     assert all(n >= 2 for n in t.values())
+
+
+def test_funnel_files_lead_table_is_main_and_deals_define_conversion():
+    """Olist-style funnel: leads, then closed deals (subset), then many order items per seller."""
+    import numpy as np
+
+    from app.links import build_model
+
+    rng = np.random.default_rng(3)
+    leads = pd.DataFrame({"mql_id": [f"m{i:05d}" for i in range(3000)],
+                          "first_contact_date": pd.to_datetime("2017-06-01") + pd.to_timedelta(rng.integers(0, 365, 3000), "D"),
+                          "origin": rng.choice(["organic_search", "paid_search", "social"], 3000)})
+    won = leads.sample(400, random_state=1)
+    closed = pd.DataFrame({"mql_id": won["mql_id"].to_numpy(), "seller_id": [f"s{i:04d}" for i in range(400)],
+                           "business_segment": rng.choice(["home", "beauty"], 400), "won_date": "2018-01-01"})
+    items = pd.DataFrame({"order_id": [f"o{i:06d}" for i in range(5000)], "seller_id": rng.choice(closed["seller_id"], 5000),
+                          "price": rng.gamma(2, 50, 5000).round(2)})
+    big = pd.DataFrame({"order_id": items["order_id"], "status": "delivered"})   # largest file, linked only to items
+    m = build_model({"leads": leads, "closed": closed, "items": items, "orders": big})
+    assert m["base"] == "leads"                                   # first uploaded, not the largest
+    f = build_facts(m["frame"], "combined")
+    assert f["meta"]["roles"]["outcome"] == {"column": "in_closed", "positive": "yes"}
+    assert {k["id"]: k["value"] for k in f["kpis"]}["conversions"] == 400
+    leak = set(f["meta"]["roles"]["leakage"])
+    assert {"business_segment", "seller_id", "items_count"} <= leak and "origin" not in leak
+    assert list(f["segments"]) == ["origin"]
+    assert [a["id"] for a in f["alerts"]][0] == "leakage:joined"   # one alert, not one per column
