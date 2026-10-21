@@ -637,3 +637,8 @@ button { cursor: pointer; }
 .ds-tools { margin-left: auto; display: inline-flex; gap: 2px; font-size: 11px; font-weight: 400; }
 .ds-btn { border: 0; background: none; color: var(--ink-3); font-size: 15px; line-height: 1; padding: 2px 6px; border-radius: 4px; cursor: pointer; }
 .ds-btn:hover { background: var(--ws-card-2); color: var(--c2); }
+/* the page never scrolls as a whole: the sidebar and the main area scroll on their own */
+html, body { overflow: hidden; }
+.app { grid-template-rows: minmax(0, 1fr); overflow: hidden; }
+.rail, .stage { min-height: 0; max-height: 100dvh; }
+@media print { html, body { overflow: visible; } }

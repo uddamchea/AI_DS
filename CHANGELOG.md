@@ -3,6 +3,18 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-21: Fixed: the page slid away when scrolling
+
+**What changed**
+- When the sidebar got long (menu, recent chats, files, usage), scrolling moved the whole page and
+  left a blank screen with the question box at the top. Now the page stays fixed: the sidebar and
+  the main area each scroll on their own.
+
+**How to test**
+1. Pull the update, reload with Cmd+Shift+R.
+2. Load two files so the sidebar is long. Scroll in the sidebar and in Ask: the question box stays
+   at the bottom and the page never slides off screen.
+
 ## 2026-10-21: The app is now called Backstory
 
 **What changed**
