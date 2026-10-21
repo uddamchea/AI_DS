@@ -642,3 +642,7 @@ html, body { overflow: hidden; }
 .app { grid-template-rows: minmax(0, 1fr); overflow: hidden; }
 .rail, .stage { min-height: 0; max-height: 100dvh; }
 @media print { html, body { overflow: visible; } }
+/* sidebar wordmark: same type and gradient as the Ask greeting */
+.rail-head h1 { font: 500 26px/1.1 var(--serif); letter-spacing: -.01em; width: fit-content;
+  background: linear-gradient(90deg, var(--c1), var(--c2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.rail-head p { margin-top: 2px; }

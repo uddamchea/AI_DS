@@ -3,6 +3,16 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-21: Sidebar logo matches the Ask title
+
+**What changed**
+- "Backstory" in the top-left corner now uses the same serif type and blue-to-orange gradient as
+  "Hi, I'm Backstory." on the Ask page, in light and dark mode.
+
+**How to test**
+1. Pull the update and reload with Cmd+Shift+R.
+2. Compare the top-left "Backstory" with the Ask greeting: same typeface and colors.
+
 ## 2026-10-21: Fixed: the page slid away when scrolling
 
 **What changed**
