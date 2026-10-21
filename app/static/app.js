@@ -383,6 +383,7 @@
     const form = new FormData();
     for (const f of files) form.append("files", f);
     addFileBtn.disabled = true;
+    $("#composer-add").disabled = true;
     addFileBtn.textContent = "Uploading and linking…";
     showNotice(`Uploading ${files.length > 1 ? files.length + " files" : files[0].name} and linking it to your other files… large files can take up to a minute.`, "info");
     try {
@@ -394,6 +395,7 @@
       showNotice(`Upload failed: ${e.message}`);
     } finally {
       addFileBtn.disabled = false;
+      $("#composer-add").disabled = false;
       addFileBtn.textContent = "Add a data file";
       fileInput.value = "";
     }
@@ -505,6 +507,7 @@
   });
 
   addFileBtn.addEventListener("click", () => fileInput.click());
+  $("#composer-add").addEventListener("click", () => fileInput.click());
   fileInput.addEventListener("change", () => uploadFiles([...fileInput.files]));
 
   const veil = $("#dropveil");

@@ -557,3 +557,5 @@ button { cursor: pointer; }
 .rail-foot { margin-top: auto; }
 .hist { max-height: 190px; overflow-y: auto; }
 .notice.info { border-color: var(--c1); background: var(--c1-soft); color: var(--ink); }
+.plus-btn { flex: none; width: 42px; height: 42px; padding: 0; border-radius: 50%; font-size: 22px; line-height: 1; display: grid; place-items: center; }
+.plus-btn:hover { border-color: var(--c1); color: var(--c1); }

@@ -3,6 +3,17 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-21: "+" button in Ask to add files
+
+**What changed**
+- **Ask** has a round **+** button to the left of the question box. Click it to add one or more
+  data files at any time; they are linked to your other files automatically.
+
+**How to test**
+1. Pull the update, restart the app, reload with Cmd+Shift+R.
+2. Open **Ask**, click **+**, choose a file. Click **+** again and add a second file.
+3. Both appear in the sidebar, and a blue message confirms each upload.
+
 ## 2026-10-21: Uploading several related files (Olist fix)
 
 **What changed**
