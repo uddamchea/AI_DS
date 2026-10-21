@@ -1,0 +1,10 @@
+channel_id,channel_name,medium,is_paid
+1,Paid Search,cpc,true
+2,Paid Social,cpc,true
+3,Display,cpm,true
+4,Video,cpm,true
+5,Affiliate,referral,true
+6,Retargeting,cpc,true
+7,Email,email,false
+8,Organic Search,organic,false
+9,Direct,none,false

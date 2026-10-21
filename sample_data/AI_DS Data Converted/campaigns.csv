@@ -1,0 +1,601 @@
+campaign_id,campaign_name,channel_id,objective,started_on,ended_on,budget
+1,Spring Launch UK,4,retention,2025-07-26,,81100.00
+2,Summer Sale UK,2,traffic,2024-03-13,2024-09-08,25000.00
+3,Back to School UK,8,awareness,2025-10-05,2026-01-11,47700.00
+4,Black Friday UK,2,conversions,2024-08-06,2024-10-16,54900.00
+5,Winter Clearance UK,8,traffic,2025-01-26,2025-11-09,56400.00
+6,New Year UK,3,traffic,2025-04-04,2025-12-07,13400.00
+7,Brand Always On UK,7,traffic,2025-09-13,2025-12-08,17400.00
+8,Product Launch UK,9,awareness,2025-06-06,,5400.00
+9,Loyalty Push UK,7,conversions,2024-06-04,2024-09-05,13400.00
+10,Win Back UK,7,awareness,2024-12-29,2025-03-05,9600.00
+11,Category Push UK,7,awareness,2025-07-20,2026-04-29,2500.00
+12,Competitor Conquest UK,4,retention,2024-06-23,2025-02-16,9800.00
+13,Spring Launch US,5,conversions,2024-01-25,,6800.00
+14,Summer Sale US,7,traffic,2025-08-22,2026-02-27,7400.00
+15,Back to School US,9,conversions,2025-02-02,2025-09-17,25300.00
+16,Black Friday US,5,conversions,2025-08-17,2026-04-30,32200.00
+17,Winter Clearance US,5,awareness,2025-04-23,,15700.00
+18,New Year US,4,traffic,2025-05-09,2025-06-19,7300.00
+19,Brand Always On US,3,traffic,2024-01-06,,390800.00
+20,Product Launch US,6,conversions,2024-10-30,2025-06-18,10000.00
+21,Loyalty Push US,1,conversions,2025-05-15,2025-07-10,20600.00
+22,Win Back US,1,conversions,2024-08-14,2024-11-09,15400.00
+23,Category Push US,7,conversions,2025-08-25,2026-03-01,4600.00
+24,Competitor Conquest US,5,traffic,2025-09-14,2026-01-19,5300.00
+25,Spring Launch DE,6,conversions,2024-10-24,2024-12-14,25300.00
+26,Summer Sale DE,3,retention,2024-12-07,2025-08-07,3100.00
+27,Back to School DE,2,conversions,2025-01-28,2025-05-18,2400.00
+28,Black Friday DE,3,traffic,2024-03-19,2024-11-30,39800.00
+29,Winter Clearance DE,5,traffic,2024-10-20,2025-02-06,6000.00
+30,New Year DE,7,awareness,2024-09-25,2025-05-21,16500.00
+31,Brand Always On DE,4,conversions,2025-04-10,,27600.00
+32,Product Launch DE,7,conversions,2025-09-18,2026-02-09,62300.00
+33,Loyalty Push DE,6,conversions,2025-03-11,2025-12-06,11600.00
+34,Win Back DE,4,awareness,2025-07-20,2025-09-30,66500.00
+35,Category Push DE,2,awareness,2024-03-13,2024-12-21,16200.00
+36,Competitor Conquest DE,9,retention,2024-01-24,,5500.00
+37,Spring Launch FR,8,conversions,2024-03-08,2024-11-20,8300.00
+38,Summer Sale FR,5,traffic,2025-10-10,2026-01-31,17800.00
+39,Back to School FR,5,retention,2025-02-01,2025-08-06,5200.00
+40,Black Friday FR,7,awareness,2025-02-24,2025-12-20,18000.00
+41,Winter Clearance FR,3,conversions,2025-10-25,2026-02-06,53700.00
+42,New Year FR,1,awareness,2025-07-20,2025-12-01,23400.00
+43,Brand Always On FR,7,awareness,2024-08-09,,7000.00
+44,Product Launch FR,8,conversions,2024-11-15,,16000.00
+45,Loyalty Push FR,7,conversions,2025-05-23,2025-12-28,43600.00
+46,Win Back FR,7,conversions,2025-02-23,2025-09-02,36600.00
+47,Category Push FR,4,traffic,2024-03-15,2024-10-01,11500.00
+48,Competitor Conquest FR,6,retention,2024-05-28,2025-03-06,47300.00
+49,Spring Launch ES,3,conversions,2024-07-22,2025-03-08,19200.00
+50,Summer Sale ES,7,conversions,2025-07-28,2025-09-01,6500.00
+51,Back to School ES,3,traffic,2025-08-20,2025-10-20,2900.00
+52,Black Friday ES,2,conversions,2025-06-29,2026-01-08,28700.00
+53,Winter Clearance ES,1,conversions,2024-05-22,,12600.00
+54,New Year ES,7,conversions,2025-05-31,2025-08-26,11800.00
+55,Brand Always On ES,8,conversions,2024-08-01,2024-12-01,40500.00
+56,Product Launch ES,7,conversions,2025-10-15,2026-03-25,36500.00
+57,Loyalty Push ES,5,awareness,2025-10-01,2025-12-01,135200.00
+58,Win Back ES,4,traffic,2024-06-21,,8000.00
+59,Category Push ES,8,retention,2024-02-04,2024-02-26,3800.00
+60,Competitor Conquest ES,4,conversions,2024-12-26,2025-04-21,3600.00
+61,Spring Launch NL,3,traffic,2025-01-21,2025-07-22,17100.00
+62,Summer Sale NL,3,retention,2024-10-19,,47100.00
+63,Back to School NL,4,conversions,2025-09-17,,29800.00
+64,Black Friday NL,3,conversions,2024-04-23,2024-10-03,29400.00
+65,Winter Clearance NL,7,awareness,2024-12-14,2025-05-19,39200.00
+66,New Year NL,3,awareness,2024-06-06,2024-08-23,9000.00
+67,Brand Always On NL,2,conversions,2024-07-26,,8200.00
+68,Product Launch NL,4,conversions,2024-02-26,2024-12-04,21100.00
+69,Loyalty Push NL,8,conversions,2024-02-28,2024-08-29,6300.00
+70,Win Back NL,9,conversions,2024-10-27,2025-08-12,16800.00
+71,Category Push NL,2,awareness,2024-05-19,2024-07-11,19000.00
+72,Competitor Conquest NL,6,awareness,2025-07-08,2025-08-01,56600.00
+73,Spring Launch SE,7,traffic,2025-06-21,2026-02-13,33700.00
+74,Summer Sale SE,6,traffic,2025-02-08,2025-07-08,15400.00
+75,Back to School SE,4,awareness,2024-03-12,2024-07-29,8000.00
+76,Black Friday SE,2,retention,2024-05-14,2024-10-24,17400.00
+77,Winter Clearance SE,8,conversions,2025-07-07,2026-02-21,20900.00
+78,New Year SE,9,traffic,2024-10-17,2025-07-01,10600.00
+79,Brand Always On SE,5,retention,2025-03-23,,28500.00
+80,Product Launch SE,3,conversions,2024-10-21,2025-07-21,14100.00
+81,Loyalty Push SE,8,conversions,2024-03-18,2024-12-10,20300.00
+82,Win Back SE,7,traffic,2024-06-01,2024-11-28,71100.00
+83,Category Push SE,3,traffic,2024-01-12,2024-08-26,32100.00
+84,Competitor Conquest SE,6,conversions,2025-09-06,2026-06-27,92000.00
+85,Spring Launch IE,8,conversions,2024-05-04,2024-06-14,25000.00
+86,Summer Sale IE,1,retention,2024-10-11,2025-02-17,7300.00
+87,Back to School IE,2,conversions,2025-06-03,,25100.00
+88,Black Friday IE,9,retention,2025-02-10,,8500.00
+89,Winter Clearance IE,3,traffic,2024-09-01,2025-06-25,4300.00
+90,New Year IE,6,traffic,2025-03-21,2025-08-28,9100.00
+91,Brand Always On IE,7,conversions,2024-04-16,2024-10-12,4400.00
+92,Product Launch IE,9,conversions,2024-10-24,,96200.00
+93,Loyalty Push IE,8,traffic,2024-11-05,2025-01-24,52300.00
+94,Win Back IE,6,conversions,2024-10-07,2024-12-12,9800.00
+95,Category Push IE,2,retention,2025-05-19,2026-02-10,28000.00
+96,Competitor Conquest IE,6,retention,2024-05-21,2024-09-21,15000.00
+97,Spring Launch CA,9,conversions,2024-08-08,2024-12-30,13000.00
+98,Summer Sale CA,3,conversions,2025-09-06,2026-06-25,9500.00
+99,Back to School CA,3,awareness,2025-03-04,2025-09-19,18800.00
+100,Black Friday CA,8,awareness,2025-04-18,2025-12-14,1900.00
+101,Winter Clearance CA,4,traffic,2025-02-19,,2500.00
+102,New Year CA,3,conversions,2024-08-18,2025-02-09,43000.00
+103,Brand Always On CA,3,traffic,2025-06-28,2025-09-12,10700.00
+104,Product Launch CA,8,awareness,2024-05-24,2024-07-09,26000.00
+105,Loyalty Push CA,9,conversions,2025-05-02,,15700.00
+106,Win Back CA,9,conversions,2024-07-05,,15000.00
+107,Category Push CA,2,awareness,2024-07-16,2024-12-23,26200.00
+108,Competitor Conquest CA,2,traffic,2025-05-06,2025-09-30,28200.00
+109,Spring Launch AU,7,conversions,2024-04-17,2024-06-23,4700.00
+110,Summer Sale AU,5,awareness,2024-06-22,2024-07-24,46300.00
+111,Back to School AU,6,conversions,2025-03-29,2025-05-05,25800.00
+112,Black Friday AU,4,traffic,2024-01-02,2024-08-20,36800.00
+113,Winter Clearance AU,8,awareness,2024-07-24,2025-03-11,12000.00
+114,New Year AU,9,conversions,2024-03-12,2024-12-25,5100.00
+115,Brand Always On AU,2,conversions,2024-02-26,2024-11-17,9000.00
+116,Product Launch AU,5,awareness,2024-05-09,2025-01-27,5500.00
+117,Loyalty Push AU,5,conversions,2025-06-26,2026-03-07,23300.00
+118,Win Back AU,3,conversions,2024-10-08,2024-12-29,41400.00
+119,Category Push AU,5,conversions,2024-08-13,2025-04-24,37900.00
+120,Competitor Conquest AU,8,conversions,2024-05-24,2025-02-01,3400.00
+121,Spring Launch UK 2,5,awareness,2024-10-12,,60100.00
+122,Summer Sale UK 2,3,traffic,2024-09-05,,10600.00
+123,Back to School UK 2,2,conversions,2024-01-15,2024-09-24,9400.00
+124,Black Friday UK 2,7,conversions,2025-04-25,2025-10-19,7900.00
+125,Winter Clearance UK 2,8,conversions,2025-05-31,2026-03-01,93700.00
+126,New Year UK 2,3,conversions,2025-03-12,2025-11-09,29500.00
+127,Brand Always On UK 2,2,retention,2025-06-11,2026-02-20,21600.00
+128,Product Launch UK 2,5,conversions,2025-10-15,2026-07-07,14600.00
+129,Loyalty Push UK 2,4,retention,2025-03-26,2025-04-27,17300.00
+130,Win Back UK 2,1,retention,2024-06-16,2025-03-10,4300.00
+131,Category Push UK 2,1,retention,2025-03-09,2025-08-15,14400.00
+132,Competitor Conquest UK 2,3,conversions,2025-01-12,,19100.00
+133,Spring Launch US 2,7,awareness,2024-02-08,2024-04-25,12200.00
+134,Summer Sale US 2,9,retention,2024-09-19,2025-03-30,8000.00
+135,Back to School US 2,9,traffic,2024-10-22,2025-05-25,42000.00
+136,Black Friday US 2,6,conversions,2025-01-08,2025-02-14,35100.00
+137,Winter Clearance US 2,3,conversions,2025-06-30,2025-11-09,6100.00
+138,New Year US 2,3,traffic,2025-07-26,2026-01-22,73400.00
+139,Brand Always On US 2,3,conversions,2024-07-24,,14300.00
+140,Product Launch US 2,2,conversions,2025-05-16,,36600.00
+141,Loyalty Push US 2,3,conversions,2024-02-14,2024-04-26,7200.00
+142,Win Back US 2,4,conversions,2025-01-12,2025-08-14,8700.00
+143,Category Push US 2,4,traffic,2024-11-29,2025-05-31,20500.00
+144,Competitor Conquest US 2,1,conversions,2025-06-17,2026-01-04,18300.00
+145,Spring Launch DE 2,1,traffic,2024-09-27,2025-06-09,11500.00
+146,Summer Sale DE 2,5,conversions,2024-01-15,2024-06-22,3300.00
+147,Back to School DE 2,8,conversions,2024-05-30,2024-08-19,7600.00
+148,Black Friday DE 2,5,conversions,2024-01-09,,18400.00
+149,Winter Clearance DE 2,5,conversions,2025-07-31,,27400.00
+150,New Year DE 2,9,conversions,2024-08-23,2025-03-28,66100.00
+151,Brand Always On DE 2,2,awareness,2024-07-07,2024-11-19,9000.00
+152,Product Launch DE 2,1,conversions,2024-06-17,,51100.00
+153,Loyalty Push DE 2,5,conversions,2025-03-20,,2200.00
+154,Win Back DE 2,4,conversions,2024-07-12,2025-03-14,6200.00
+155,Category Push DE 2,1,awareness,2025-07-17,,94400.00
+156,Competitor Conquest DE 2,7,retention,2024-11-22,,1500.00
+157,Spring Launch FR 2,3,awareness,2024-08-13,,49100.00
+158,Summer Sale FR 2,8,awareness,2024-03-29,2024-12-15,35600.00
+159,Back to School FR 2,3,conversions,2024-03-13,2024-11-21,9600.00
+160,Black Friday FR 2,4,traffic,2025-01-28,2025-06-29,13100.00
+161,Winter Clearance FR 2,8,conversions,2025-04-02,2025-10-30,11300.00
+162,New Year FR 2,8,awareness,2024-02-29,2024-04-19,12200.00
+163,Brand Always On FR 2,2,conversions,2024-06-01,2024-12-10,3000.00
+164,Product Launch FR 2,9,traffic,2024-06-21,2024-11-30,5400.00
+165,Loyalty Push FR 2,9,traffic,2025-08-01,2025-09-23,9500.00
+166,Win Back FR 2,4,traffic,2025-05-19,2025-06-27,20500.00
+167,Category Push FR 2,2,awareness,2025-05-25,2025-09-22,5000.00
+168,Competitor Conquest FR 2,1,conversions,2024-10-31,2024-12-26,23000.00
+169,Spring Launch ES 2,9,traffic,2025-05-16,2025-10-31,31900.00
+170,Summer Sale ES 2,7,retention,2025-02-23,,15200.00
+171,Back to School ES 2,6,conversions,2024-11-27,2025-04-24,2000.00
+172,Black Friday ES 2,4,traffic,2025-03-29,2025-09-04,3100.00
+173,Winter Clearance ES 2,6,traffic,2025-05-16,,21400.00
+174,New Year ES 2,9,conversions,2025-04-29,2026-01-20,2500.00
+175,Brand Always On ES 2,8,conversions,2025-09-10,,70200.00
+176,Product Launch ES 2,6,traffic,2024-11-15,2025-04-22,4000.00
+177,Loyalty Push ES 2,6,traffic,2025-07-31,2025-12-10,14800.00
+178,Win Back ES 2,4,traffic,2024-09-15,2025-01-30,3800.00
+179,Category Push ES 2,6,traffic,2024-02-09,2024-09-02,14900.00
+180,Competitor Conquest ES 2,9,traffic,2025-04-10,2025-12-14,60500.00
+181,Spring Launch NL 2,6,retention,2024-08-25,2024-11-17,19400.00
+182,Summer Sale NL 2,4,conversions,2025-05-20,2025-12-04,9400.00
+183,Back to School NL 2,9,conversions,2024-12-01,,17000.00
+184,Black Friday NL 2,2,conversions,2025-04-11,2025-09-17,3700.00
+185,Winter Clearance NL 2,9,retention,2025-10-03,2026-06-15,7400.00
+186,New Year NL 2,6,awareness,2024-08-26,2024-12-05,12700.00
+187,Brand Always On NL 2,5,retention,2024-09-14,2024-10-31,12000.00
+188,Product Launch NL 2,3,retention,2024-04-20,2024-05-12,15700.00
+189,Loyalty Push NL 2,1,conversions,2024-07-01,2024-10-19,17500.00
+190,Win Back NL 2,9,traffic,2024-07-26,2025-01-27,900.00
+191,Category Push NL 2,5,retention,2025-02-24,2025-07-18,30600.00
+192,Competitor Conquest NL 2,9,conversions,2024-08-17,2024-10-18,26800.00
+193,Spring Launch SE 2,9,awareness,2025-02-25,2025-04-11,249500.00
+194,Summer Sale SE 2,8,awareness,2025-05-18,2026-02-02,12400.00
+195,Back to School SE 2,6,retention,2025-08-11,2026-03-13,189800.00
+196,Black Friday SE 2,7,awareness,2024-05-09,2025-02-28,22300.00
+197,Winter Clearance SE 2,5,conversions,2025-08-28,2025-10-17,4500.00
+198,New Year SE 2,6,conversions,2025-10-20,2026-08-05,22200.00
+199,Brand Always On SE 2,2,conversions,2024-05-11,2024-12-24,17200.00
+200,Product Launch SE 2,7,traffic,2024-05-13,2024-08-09,23000.00
+201,Loyalty Push SE 2,3,conversions,2024-11-15,2025-01-15,14000.00
+202,Win Back SE 2,4,conversions,2025-08-06,2026-03-10,81800.00
+203,Category Push SE 2,4,traffic,2024-03-01,2024-07-21,6700.00
+204,Competitor Conquest SE 2,3,traffic,2025-07-23,2026-03-25,12900.00
+205,Spring Launch IE 2,3,conversions,2025-04-03,,25500.00
+206,Summer Sale IE 2,2,awareness,2025-08-28,2025-10-28,5100.00
+207,Back to School IE 2,4,conversions,2025-10-13,2026-02-16,67900.00
+208,Black Friday IE 2,6,conversions,2025-07-10,,18100.00
+209,Winter Clearance IE 2,9,retention,2025-04-09,,11500.00
+210,New Year IE 2,9,traffic,2024-04-21,2024-12-24,13400.00
+211,Brand Always On IE 2,2,awareness,2024-06-08,2024-11-16,14600.00
+212,Product Launch IE 2,8,conversions,2025-01-10,2025-04-22,9300.00
+213,Loyalty Push IE 2,9,awareness,2024-01-15,2024-03-01,33600.00
+214,Win Back IE 2,6,conversions,2024-07-30,2025-05-18,2700.00
+215,Category Push IE 2,8,conversions,2025-06-02,2025-11-02,10000.00
+216,Competitor Conquest IE 2,9,retention,2025-06-18,,9200.00
+217,Spring Launch CA 2,3,traffic,2025-05-30,2026-03-01,6100.00
+218,Summer Sale CA 2,5,awareness,2025-10-02,2025-12-25,759000.00
+219,Back to School CA 2,3,awareness,2024-02-22,2024-08-17,23300.00
+220,Black Friday CA 2,1,traffic,2025-01-29,2025-06-09,27600.00
+221,Winter Clearance CA 2,2,retention,2024-03-05,2024-08-16,39300.00
+222,New Year CA 2,7,conversions,2024-09-30,2024-11-24,800.00
+223,Brand Always On CA 2,1,retention,2024-04-05,2024-08-08,10300.00
+224,Product Launch CA 2,5,traffic,2024-05-19,2024-12-20,9000.00
+225,Loyalty Push CA 2,1,awareness,2025-06-10,2026-02-12,2700.00
+226,Win Back CA 2,3,traffic,2024-04-07,2024-11-14,17400.00
+227,Category Push CA 2,7,conversions,2024-01-22,,51100.00
+228,Competitor Conquest CA 2,3,conversions,2024-01-15,2024-08-28,9600.00
+229,Spring Launch AU 2,5,retention,2024-12-10,2025-09-18,79200.00
+230,Summer Sale AU 2,3,conversions,2025-07-19,2025-11-13,14700.00
+231,Back to School AU 2,4,traffic,2024-03-10,2024-06-12,3600.00
+232,Black Friday AU 2,7,traffic,2025-02-23,2025-03-17,6800.00
+233,Winter Clearance AU 2,4,awareness,2024-10-30,2025-04-05,27200.00
+234,New Year AU 2,1,conversions,2024-03-11,2024-12-10,11500.00
+235,Brand Always On AU 2,5,retention,2024-07-02,2024-08-25,21200.00
+236,Product Launch AU 2,8,retention,2024-10-07,2025-02-22,8900.00
+237,Loyalty Push AU 2,1,traffic,2024-09-16,,23100.00
+238,Win Back AU 2,5,retention,2024-09-15,2024-10-20,11200.00
+239,Category Push AU 2,7,traffic,2025-04-04,2025-08-24,29900.00
+240,Competitor Conquest AU 2,7,conversions,2025-01-02,2025-08-18,40000.00
+241,Spring Launch UK 3,9,conversions,2024-04-18,2024-10-14,8300.00
+242,Summer Sale UK 3,3,conversions,2025-04-28,,30900.00
+243,Back to School UK 3,2,retention,2024-01-30,2024-09-06,81500.00
+244,Black Friday UK 3,7,conversions,2025-10-18,,8100.00
+245,Winter Clearance UK 3,2,traffic,2024-05-25,2024-09-03,5900.00
+246,New Year UK 3,4,retention,2025-01-24,,30400.00
+247,Brand Always On UK 3,1,conversions,2024-10-21,2025-02-03,5100.00
+248,Product Launch UK 3,5,traffic,2024-05-16,2024-12-28,9400.00
+249,Loyalty Push UK 3,6,conversions,2025-06-23,2026-02-08,50700.00
+250,Win Back UK 3,8,conversions,2024-03-23,2024-05-14,45700.00
+251,Category Push UK 3,6,traffic,2025-09-25,2025-12-19,11800.00
+252,Competitor Conquest UK 3,3,awareness,2025-05-14,2025-07-22,8300.00
+253,Spring Launch US 3,9,retention,2024-06-29,2024-12-07,5500.00
+254,Summer Sale US 3,4,conversions,2024-11-29,2025-01-09,8600.00
+255,Back to School US 3,3,traffic,2024-09-10,,12700.00
+256,Black Friday US 3,2,traffic,2025-07-12,2025-12-16,11600.00
+257,Winter Clearance US 3,5,awareness,2024-10-14,,53100.00
+258,New Year US 3,2,conversions,2024-03-13,,17900.00
+259,Brand Always On US 3,5,traffic,2024-05-03,2024-06-08,2700.00
+260,Product Launch US 3,7,awareness,2025-07-31,2026-05-16,66900.00
+261,Loyalty Push US 3,2,conversions,2024-09-29,,65800.00
+262,Win Back US 3,2,traffic,2024-08-02,2025-01-01,35100.00
+263,Category Push US 3,3,traffic,2024-09-10,2025-03-27,19600.00
+264,Competitor Conquest US 3,3,conversions,2025-04-15,,315100.00
+265,Spring Launch DE 3,1,conversions,2024-07-23,2025-01-04,16300.00
+266,Summer Sale DE 3,8,awareness,2025-05-24,2025-06-17,73300.00
+267,Back to School DE 3,8,retention,2024-07-01,2024-09-16,37900.00
+268,Black Friday DE 3,1,conversions,2024-06-17,2024-11-23,2600.00
+269,Winter Clearance DE 3,4,traffic,2025-09-21,2026-03-04,2700.00
+270,New Year DE 3,1,conversions,2024-04-03,2024-11-03,8700.00
+271,Brand Always On DE 3,9,awareness,2025-06-20,2025-10-01,7000.00
+272,Product Launch DE 3,9,traffic,2024-04-17,2024-08-02,62900.00
+273,Loyalty Push DE 3,6,awareness,2024-06-16,2024-07-09,95100.00
+274,Win Back DE 3,1,awareness,2025-01-25,,27100.00
+275,Category Push DE 3,5,conversions,2025-10-04,2025-11-26,4600.00
+276,Competitor Conquest DE 3,3,conversions,2024-04-10,2025-01-10,24400.00
+277,Spring Launch FR 3,2,conversions,2024-08-03,2024-09-01,117600.00
+278,Summer Sale FR 3,7,conversions,2024-05-01,,26900.00
+279,Back to School FR 3,1,retention,2025-06-12,2025-07-08,6800.00
+280,Black Friday FR 3,9,awareness,2024-05-26,2025-01-28,129300.00
+281,Winter Clearance FR 3,2,conversions,2024-03-21,2024-04-24,5500.00
+282,New Year FR 3,8,conversions,2025-03-22,2025-08-03,2500.00
+283,Brand Always On FR 3,2,awareness,2025-08-02,2026-05-28,7700.00
+284,Product Launch FR 3,7,traffic,2025-08-15,2025-12-10,34200.00
+285,Loyalty Push FR 3,5,conversions,2025-10-23,2026-02-26,5500.00
+286,Win Back FR 3,5,conversions,2025-03-30,2025-05-27,19200.00
+287,Category Push FR 3,1,conversions,2025-05-04,2025-10-08,24600.00
+288,Competitor Conquest FR 3,6,awareness,2025-02-09,2025-10-25,30200.00
+289,Spring Launch ES 3,1,awareness,2024-06-26,2024-10-08,26800.00
+290,Summer Sale ES 3,1,conversions,2024-01-03,,15100.00
+291,Back to School ES 3,9,retention,2024-10-29,,123000.00
+292,Black Friday ES 3,2,conversions,2025-08-25,,26400.00
+293,Winter Clearance ES 3,1,traffic,2024-01-19,,52000.00
+294,New Year ES 3,6,awareness,2024-12-03,2025-08-14,36900.00
+295,Brand Always On ES 3,9,retention,2024-06-28,2025-03-27,13900.00
+296,Product Launch ES 3,6,retention,2024-03-08,2024-09-25,10700.00
+297,Loyalty Push ES 3,6,awareness,2024-09-06,2025-04-09,9700.00
+298,Win Back ES 3,3,retention,2024-03-21,2024-05-07,12600.00
+299,Category Push ES 3,2,traffic,2024-10-17,2024-12-19,4800.00
+300,Competitor Conquest ES 3,6,conversions,2025-09-06,2026-06-15,11500.00
+301,Spring Launch NL 3,5,traffic,2024-04-24,2025-01-25,3200.00
+302,Summer Sale NL 3,1,conversions,2024-01-18,2024-04-04,4100.00
+303,Back to School NL 3,2,traffic,2024-06-08,2024-11-14,19600.00
+304,Black Friday NL 3,4,awareness,2024-08-14,2025-04-11,3500.00
+305,Winter Clearance NL 3,9,conversions,2024-03-02,2024-11-28,12100.00
+306,New Year NL 3,8,conversions,2024-03-06,2024-11-26,11500.00
+307,Brand Always On NL 3,7,retention,2025-03-24,,6000.00
+308,Product Launch NL 3,1,awareness,2024-01-16,2024-05-02,8300.00
+309,Loyalty Push NL 3,1,conversions,2025-04-03,2025-09-01,13600.00
+310,Win Back NL 3,9,conversions,2025-07-08,2025-08-18,14500.00
+311,Category Push NL 3,6,traffic,2025-09-11,2026-07-03,34200.00
+312,Competitor Conquest NL 3,2,awareness,2024-01-01,2024-03-12,17600.00
+313,Spring Launch SE 3,1,conversions,2025-02-14,2025-06-12,33200.00
+314,Summer Sale SE 3,5,traffic,2025-08-02,,13100.00
+315,Back to School SE 3,1,traffic,2024-10-07,,100.00
+316,Black Friday SE 3,2,awareness,2025-08-17,2025-10-11,18400.00
+317,Winter Clearance SE 3,2,awareness,2024-01-17,2024-05-26,39600.00
+318,New Year SE 3,5,awareness,2025-02-26,2025-04-26,20500.00
+319,Brand Always On SE 3,8,conversions,2024-07-07,2024-11-17,12900.00
+320,Product Launch SE 3,7,conversions,2024-12-10,2025-03-06,27100.00
+321,Loyalty Push SE 3,4,awareness,2025-01-30,2025-05-02,27800.00
+322,Win Back SE 3,6,conversions,2025-01-28,2025-10-07,18900.00
+323,Category Push SE 3,1,conversions,2024-03-11,2024-06-08,6800.00
+324,Competitor Conquest SE 3,8,conversions,2024-03-16,2024-10-02,223700.00
+325,Spring Launch IE 3,2,retention,2024-01-07,2024-07-12,9200.00
+326,Summer Sale IE 3,7,conversions,2024-04-21,2025-01-07,19800.00
+327,Back to School IE 3,7,awareness,2024-12-18,,7000.00
+328,Black Friday IE 3,4,awareness,2024-03-24,2024-11-14,3000.00
+329,Winter Clearance IE 3,4,awareness,2024-10-02,,13800.00
+330,New Year IE 3,1,conversions,2025-02-26,2025-11-21,102600.00
+331,Brand Always On IE 3,2,conversions,2025-09-08,2026-03-04,1800.00
+332,Product Launch IE 3,8,awareness,2024-02-18,2024-04-27,25200.00
+333,Loyalty Push IE 3,7,conversions,2025-09-30,2026-02-17,15800.00
+334,Win Back IE 3,1,conversions,2024-12-13,,5600.00
+335,Category Push IE 3,2,traffic,2024-07-25,2024-09-22,9300.00
+336,Competitor Conquest IE 3,8,retention,2025-06-19,,9200.00
+337,Spring Launch CA 3,2,conversions,2025-01-19,,2400.00
+338,Summer Sale CA 3,4,retention,2024-03-13,2024-06-03,25300.00
+339,Back to School CA 3,4,awareness,2025-03-24,,1100.00
+340,Black Friday CA 3,3,traffic,2024-02-07,2024-03-24,11000.00
+341,Winter Clearance CA 3,9,awareness,2024-09-18,2024-12-19,16900.00
+342,New Year CA 3,2,retention,2024-06-27,2024-11-02,14300.00
+343,Brand Always On CA 3,6,conversions,2025-05-09,,13000.00
+344,Product Launch CA 3,3,conversions,2025-06-23,2026-02-19,9900.00
+345,Loyalty Push CA 3,5,awareness,2024-04-13,2024-05-05,3300.00
+346,Win Back CA 3,3,retention,2025-03-30,,24700.00
+347,Category Push CA 3,5,traffic,2025-04-18,,24400.00
+348,Competitor Conquest CA 3,1,conversions,2024-07-02,2025-02-03,28500.00
+349,Spring Launch AU 3,5,traffic,2024-04-06,2024-06-21,4000.00
+350,Summer Sale AU 3,2,traffic,2024-11-19,2025-01-18,4500.00
+351,Back to School AU 3,7,retention,2024-09-20,2025-07-13,3900.00
+352,Black Friday AU 3,8,awareness,2024-12-30,2025-03-05,14100.00
+353,Winter Clearance AU 3,4,conversions,2024-03-27,2024-07-03,37900.00
+354,New Year AU 3,7,awareness,2024-06-30,,29500.00
+355,Brand Always On AU 3,4,traffic,2025-08-03,2026-03-31,1100.00
+356,Product Launch AU 3,6,conversions,2024-11-23,2025-05-11,14100.00
+357,Loyalty Push AU 3,7,traffic,2025-10-01,2025-12-29,2000.00
+358,Win Back AU 3,6,conversions,2024-12-06,,29700.00
+359,Category Push AU 3,6,retention,2024-12-05,2025-05-12,118700.00
+360,Competitor Conquest AU 3,9,retention,2024-12-07,2025-01-14,5700.00
+361,Spring Launch UK 4,9,retention,2025-08-31,2026-05-04,15400.00
+362,Summer Sale UK 4,7,retention,2024-10-19,2025-01-13,27800.00
+363,Back to School UK 4,3,conversions,2025-08-12,,85300.00
+364,Black Friday UK 4,5,traffic,2025-07-12,2025-10-21,13600.00
+365,Winter Clearance UK 4,7,conversions,2025-03-23,,4600.00
+366,New Year UK 4,8,traffic,2024-12-07,2025-02-09,4900.00
+367,Brand Always On UK 4,2,awareness,2025-02-28,2025-04-18,48300.00
+368,Product Launch UK 4,8,awareness,2024-11-18,2025-09-06,16600.00
+369,Loyalty Push UK 4,9,conversions,2024-03-25,,3600.00
+370,Win Back UK 4,1,conversions,2024-11-15,2025-04-10,8300.00
+371,Category Push UK 4,2,conversions,2024-09-08,,19900.00
+372,Competitor Conquest UK 4,7,traffic,2025-03-05,2025-06-10,9000.00
+373,Spring Launch US 4,3,retention,2024-04-20,2024-11-25,4200.00
+374,Summer Sale US 4,8,retention,2025-04-18,2025-11-05,8900.00
+375,Back to School US 4,4,retention,2024-08-02,,5000.00
+376,Black Friday US 4,8,awareness,2024-08-09,,12500.00
+377,Winter Clearance US 4,8,traffic,2024-03-03,2024-10-28,2700.00
+378,New Year US 4,8,traffic,2024-02-10,,6700.00
+379,Brand Always On US 4,6,traffic,2025-07-29,,17400.00
+380,Product Launch US 4,2,retention,2024-03-13,2024-10-22,8000.00
+381,Loyalty Push US 4,9,traffic,2025-08-07,2025-10-14,37500.00
+382,Win Back US 4,9,awareness,2024-04-28,2025-01-31,36400.00
+383,Category Push US 4,3,retention,2025-02-24,2025-10-24,6300.00
+384,Competitor Conquest US 4,8,conversions,2024-06-25,2024-11-24,25100.00
+385,Spring Launch DE 4,1,conversions,2024-02-11,2024-07-16,23500.00
+386,Summer Sale DE 4,3,traffic,2025-08-18,2026-05-13,4400.00
+387,Back to School DE 4,7,conversions,2025-10-23,,22400.00
+388,Black Friday DE 4,9,retention,2025-05-05,2025-11-21,10900.00
+389,Winter Clearance DE 4,4,awareness,2025-01-01,2025-08-20,2300.00
+390,New Year DE 4,6,retention,2024-03-24,2024-08-24,44800.00
+391,Brand Always On DE 4,5,traffic,2024-06-08,2024-08-04,91300.00
+392,Product Launch DE 4,5,conversions,2025-02-14,2025-10-06,7900.00
+393,Loyalty Push DE 4,2,awareness,2024-09-18,2024-11-26,33600.00
+394,Win Back DE 4,8,traffic,2025-10-17,2026-07-02,10500.00
+395,Category Push DE 4,4,conversions,2025-09-11,2026-05-04,2100.00
+396,Competitor Conquest DE 4,7,traffic,2024-04-19,2025-01-14,132900.00
+397,Spring Launch FR 4,1,traffic,2024-01-16,,46400.00
+398,Summer Sale FR 4,4,awareness,2025-10-19,2026-02-27,78400.00
+399,Back to School FR 4,6,awareness,2024-05-16,,83200.00
+400,Black Friday FR 4,3,conversions,2025-02-01,2025-03-26,12300.00
+401,Winter Clearance FR 4,8,retention,2024-02-01,2024-07-16,2700.00
+402,New Year FR 4,7,retention,2024-12-07,2025-07-20,33500.00
+403,Brand Always On FR 4,1,conversions,2025-09-08,,21400.00
+404,Product Launch FR 4,5,awareness,2024-05-18,2024-08-26,15500.00
+405,Loyalty Push FR 4,1,awareness,2024-04-10,2024-06-10,15000.00
+406,Win Back FR 4,5,retention,2025-03-05,2025-05-30,4500.00
+407,Category Push FR 4,3,retention,2024-05-11,2024-08-10,170000.00
+408,Competitor Conquest FR 4,3,traffic,2025-07-28,2025-11-12,24200.00
+409,Spring Launch ES 4,7,retention,2024-03-13,,33100.00
+410,Summer Sale ES 4,3,conversions,2025-04-29,2025-07-27,13300.00
+411,Back to School ES 4,7,retention,2025-01-16,2025-09-09,11900.00
+412,Black Friday ES 4,6,traffic,2024-06-29,2024-09-15,7900.00
+413,Winter Clearance ES 4,7,traffic,2025-05-21,2025-12-07,39800.00
+414,New Year ES 4,6,awareness,2025-03-31,2025-08-07,1600.00
+415,Brand Always On ES 4,2,awareness,2025-05-01,,52400.00
+416,Product Launch ES 4,2,conversions,2024-07-11,2024-10-21,12900.00
+417,Loyalty Push ES 4,9,conversions,2025-07-17,2025-10-17,29700.00
+418,Win Back ES 4,5,retention,2024-08-03,2024-10-06,10200.00
+419,Category Push ES 4,3,traffic,2025-10-27,2026-03-27,7200.00
+420,Competitor Conquest ES 4,4,conversions,2024-03-02,,3200.00
+421,Spring Launch NL 4,6,awareness,2025-06-14,,14700.00
+422,Summer Sale NL 4,9,conversions,2025-05-04,2025-12-11,43200.00
+423,Back to School NL 4,3,conversions,2025-02-21,2025-11-06,21400.00
+424,Black Friday NL 4,6,conversions,2024-09-29,2025-03-25,18200.00
+425,Winter Clearance NL 4,7,awareness,2025-03-04,,10400.00
+426,New Year NL 4,9,awareness,2025-08-23,2026-01-03,16000.00
+427,Brand Always On NL 4,5,traffic,2025-07-19,,35100.00
+428,Product Launch NL 4,7,conversions,2025-07-01,2026-01-25,21400.00
+429,Loyalty Push NL 4,8,conversions,2024-02-11,2024-11-28,3700.00
+430,Win Back NL 4,2,conversions,2025-06-12,,14800.00
+431,Category Push NL 4,9,awareness,2024-08-02,2025-01-15,160600.00
+432,Competitor Conquest NL 4,7,conversions,2024-02-13,2024-04-24,32200.00
+433,Spring Launch SE 4,3,awareness,2025-03-30,2025-08-26,1500.00
+434,Summer Sale SE 4,4,retention,2024-09-14,,7500.00
+435,Back to School SE 4,2,conversions,2025-10-20,,10600.00
+436,Black Friday SE 4,2,conversions,2024-02-07,2024-03-22,38400.00
+437,Winter Clearance SE 4,7,traffic,2024-11-20,,3100.00
+438,New Year SE 4,1,conversions,2025-01-20,,60500.00
+439,Brand Always On SE 4,2,conversions,2024-01-04,2024-10-28,108000.00
+440,Product Launch SE 4,1,conversions,2025-07-01,2026-04-07,11600.00
+441,Loyalty Push SE 4,2,conversions,2024-10-08,2025-07-05,8700.00
+442,Win Back SE 4,2,traffic,2024-10-18,2025-04-21,2600.00
+443,Category Push SE 4,9,retention,2024-02-06,2024-04-23,4700.00
+444,Competitor Conquest SE 4,8,awareness,2024-12-15,,3900.00
+445,Spring Launch IE 4,9,retention,2025-05-30,,47000.00
+446,Summer Sale IE 4,4,awareness,2024-04-15,2025-02-02,30100.00
+447,Back to School IE 4,3,traffic,2024-06-10,2024-09-15,10700.00
+448,Black Friday IE 4,2,traffic,2025-01-18,2025-06-26,102600.00
+449,Winter Clearance IE 4,8,conversions,2025-02-16,2025-08-26,1200.00
+450,New Year IE 4,1,conversions,2024-08-25,2025-01-05,30200.00
+451,Brand Always On IE 4,1,traffic,2025-01-13,2025-05-05,12500.00
+452,Product Launch IE 4,4,traffic,2025-10-31,2026-07-10,13300.00
+453,Loyalty Push IE 4,1,conversions,2025-01-17,2025-10-24,202500.00
+454,Win Back IE 4,9,traffic,2024-05-02,2025-01-05,29000.00
+455,Category Push IE 4,7,conversions,2025-02-14,2025-11-30,11000.00
+456,Competitor Conquest IE 4,2,conversions,2024-01-21,2024-09-08,21100.00
+457,Spring Launch CA 4,5,conversions,2024-04-30,,11300.00
+458,Summer Sale CA 4,3,traffic,2025-09-02,2026-06-22,75000.00
+459,Back to School CA 4,2,traffic,2025-03-25,,34900.00
+460,Black Friday CA 4,5,conversions,2024-11-16,,43000.00
+461,Winter Clearance CA 4,6,awareness,2025-02-24,2025-05-30,12000.00
+462,New Year CA 4,4,conversions,2024-06-17,,10600.00
+463,Brand Always On CA 4,3,awareness,2024-11-03,2025-03-10,49400.00
+464,Product Launch CA 4,3,conversions,2024-06-07,2024-11-08,6800.00
+465,Loyalty Push CA 4,1,conversions,2025-08-26,2026-05-15,6700.00
+466,Win Back CA 4,7,conversions,2025-06-14,2026-02-25,28000.00
+467,Category Push CA 4,1,traffic,2024-04-12,2024-07-18,4100.00
+468,Competitor Conquest CA 4,2,traffic,2024-12-23,,6800.00
+469,Spring Launch AU 4,3,conversions,2024-05-24,2024-08-17,19700.00
+470,Summer Sale AU 4,4,conversions,2024-10-23,2025-02-09,8600.00
+471,Back to School AU 4,2,traffic,2024-10-31,2025-06-19,37400.00
+472,Black Friday AU 4,3,awareness,2024-11-03,,2000.00
+473,Winter Clearance AU 4,2,conversions,2024-09-20,2025-01-01,44200.00
+474,New Year AU 4,9,traffic,2024-11-03,2025-01-20,25600.00
+475,Brand Always On AU 4,2,traffic,2025-10-07,2026-04-15,258600.00
+476,Product Launch AU 4,2,conversions,2025-09-15,2026-03-20,28600.00
+477,Loyalty Push AU 4,8,retention,2024-10-10,2024-12-21,17500.00
+478,Win Back AU 4,6,conversions,2025-07-30,2026-01-30,1500.00
+479,Category Push AU 4,5,traffic,2025-05-10,2025-06-28,26100.00
+480,Competitor Conquest AU 4,4,traffic,2024-02-02,2024-07-03,8000.00
+481,Spring Launch UK 5,4,conversions,2025-08-14,2026-05-19,22300.00
+482,Summer Sale UK 5,4,awareness,2025-08-08,2025-10-01,36000.00
+483,Back to School UK 5,3,conversions,2024-08-12,2025-03-20,8300.00
+484,Black Friday UK 5,3,conversions,2024-09-03,2025-01-07,3900.00
+485,Winter Clearance UK 5,8,retention,2025-04-18,2025-09-11,10200.00
+486,New Year UK 5,9,conversions,2024-11-01,2025-04-06,8400.00
+487,Brand Always On UK 5,9,awareness,2025-03-01,,71500.00
+488,Product Launch UK 5,2,awareness,2025-09-06,,36900.00
+489,Loyalty Push UK 5,9,traffic,2025-09-17,,39200.00
+490,Win Back UK 5,6,conversions,2024-06-21,2024-12-17,6300.00
+491,Category Push UK 5,7,conversions,2024-10-25,,2400.00
+492,Competitor Conquest UK 5,5,traffic,2025-02-11,2025-10-24,27200.00
+493,Spring Launch US 5,1,conversions,2025-08-13,2025-10-16,31700.00
+494,Summer Sale US 5,3,conversions,2025-02-20,2025-05-27,7800.00
+495,Back to School US 5,5,traffic,2024-05-26,2024-08-14,21900.00
+496,Black Friday US 5,6,conversions,2024-02-22,2024-08-30,16900.00
+497,Winter Clearance US 5,6,retention,2025-04-26,2025-08-28,5900.00
+498,New Year US 5,9,conversions,2024-12-20,2025-05-30,3300.00
+499,Brand Always On US 5,6,awareness,2024-06-01,2024-11-27,10800.00
+500,Product Launch US 5,5,conversions,2025-07-27,2026-01-20,16000.00
+501,Loyalty Push US 5,4,conversions,2024-09-21,2024-10-18,5500.00
+502,Win Back US 5,7,conversions,2024-10-09,,41700.00
+503,Category Push US 5,7,conversions,2025-08-26,2026-04-09,1100.00
+504,Competitor Conquest US 5,2,conversions,2025-09-16,2026-05-20,15500.00
+505,Spring Launch DE 5,5,conversions,2024-04-24,2024-08-20,24300.00
+506,Summer Sale DE 5,6,awareness,2025-03-08,,2200.00
+507,Back to School DE 5,9,awareness,2025-08-26,,43400.00
+508,Black Friday DE 5,5,awareness,2025-08-11,2025-11-10,12700.00
+509,Winter Clearance DE 5,6,awareness,2025-07-06,2026-02-07,100500.00
+510,New Year DE 5,7,retention,2025-07-08,2025-10-12,14500.00
+511,Brand Always On DE 5,6,traffic,2025-06-10,2025-08-18,12900.00
+512,Product Launch DE 5,9,retention,2025-02-24,2025-07-29,19400.00
+513,Loyalty Push DE 5,6,awareness,2024-01-06,2024-05-24,30900.00
+514,Win Back DE 5,1,conversions,2024-11-23,2025-03-10,30200.00
+515,Category Push DE 5,2,traffic,2025-01-28,2025-10-20,17200.00
+516,Competitor Conquest DE 5,2,retention,2025-08-23,2025-09-17,16200.00
+517,Spring Launch FR 5,7,traffic,2025-09-26,2026-06-08,40000.00
+518,Summer Sale FR 5,4,conversions,2025-05-04,2025-06-06,21500.00
+519,Back to School FR 5,6,traffic,2024-12-30,2025-08-28,32000.00
+520,Black Friday FR 5,1,conversions,2024-01-22,2024-09-27,6300.00
+521,Winter Clearance FR 5,4,awareness,2024-09-16,2025-01-31,28300.00
+522,New Year FR 5,6,retention,2024-05-06,2024-10-19,900.00
+523,Brand Always On FR 5,3,traffic,2025-04-20,2025-12-11,64900.00
+524,Product Launch FR 5,4,conversions,2025-03-08,,2900.00
+525,Loyalty Push FR 5,1,retention,2024-11-14,2024-12-29,18000.00
+526,Win Back FR 5,2,traffic,2025-03-15,2025-06-09,9600.00
+527,Category Push FR 5,4,conversions,2024-06-26,,7000.00
+528,Competitor Conquest FR 5,2,awareness,2024-09-28,2024-12-31,18700.00
+529,Spring Launch ES 5,2,conversions,2024-03-11,,16000.00
+530,Summer Sale ES 5,9,traffic,2025-07-11,2025-09-20,7800.00
+531,Back to School ES 5,1,traffic,2024-06-28,,21800.00
+532,Black Friday ES 5,7,traffic,2025-06-05,2025-07-08,63900.00
+533,Winter Clearance ES 5,3,conversions,2024-03-27,2024-10-24,8200.00
+534,New Year ES 5,8,conversions,2024-04-13,,3800.00
+535,Brand Always On ES 5,1,retention,2025-03-31,2025-05-01,12500.00
+536,Product Launch ES 5,1,awareness,2024-01-30,2024-03-26,14300.00
+537,Loyalty Push ES 5,3,conversions,2025-07-31,2025-09-06,11600.00
+538,Win Back ES 5,4,awareness,2024-05-11,2025-01-02,11600.00
+539,Category Push ES 5,5,conversions,2025-02-06,2025-07-19,2400.00
+540,Competitor Conquest ES 5,3,awareness,2024-03-22,2024-09-13,20600.00
+541,Spring Launch NL 5,2,conversions,2024-01-11,2024-09-21,4100.00
+542,Summer Sale NL 5,9,traffic,2025-07-09,,23800.00
+543,Back to School NL 5,2,conversions,2024-06-05,2024-07-23,50900.00
+544,Black Friday NL 5,4,awareness,2024-05-04,2024-08-30,8100.00
+545,Winter Clearance NL 5,8,conversions,2024-05-21,2025-02-09,21900.00
+546,New Year NL 5,5,traffic,2024-08-15,,17700.00
+547,Brand Always On NL 5,3,conversions,2025-02-01,,29200.00
+548,Product Launch NL 5,3,awareness,2024-10-02,2024-10-31,10100.00
+549,Loyalty Push NL 5,3,awareness,2024-11-12,2025-08-29,27700.00
+550,Win Back NL 5,8,conversions,2025-04-06,2025-11-08,15100.00
+551,Category Push NL 5,4,retention,2024-03-24,2024-08-09,67800.00
+552,Competitor Conquest NL 5,3,conversions,2025-07-02,2025-12-07,51700.00
+553,Spring Launch SE 5,9,traffic,2025-02-03,2025-05-20,12000.00
+554,Summer Sale SE 5,4,conversions,2025-06-08,,4900.00
+555,Back to School SE 5,7,conversions,2024-06-01,2025-03-12,3300.00
+556,Black Friday SE 5,6,awareness,2024-08-26,2025-04-24,60000.00
+557,Winter Clearance SE 5,6,awareness,2025-04-14,2025-05-21,37500.00
+558,New Year SE 5,9,awareness,2024-01-22,,4700.00
+559,Brand Always On SE 5,6,retention,2025-06-28,,12100.00
+560,Product Launch SE 5,2,traffic,2024-01-10,2024-05-15,11900.00
+561,Loyalty Push SE 5,7,conversions,2025-04-16,2025-12-16,19600.00
+562,Win Back SE 5,1,retention,2025-04-13,2025-10-20,40200.00
+563,Category Push SE 5,3,conversions,2025-10-20,2026-02-12,12500.00
+564,Competitor Conquest SE 5,8,conversions,2024-05-15,2024-11-14,19500.00
+565,Spring Launch IE 5,2,retention,2024-12-30,2025-03-26,13800.00
+566,Summer Sale IE 5,3,conversions,2024-09-25,2025-06-22,7900.00
+567,Back to School IE 5,4,conversions,2024-11-27,,11500.00
+568,Black Friday IE 5,5,traffic,2025-08-18,2025-09-14,7200.00
+569,Winter Clearance IE 5,5,traffic,2024-02-25,,19100.00
+570,New Year IE 5,4,traffic,2025-05-25,,15600.00
+571,Brand Always On IE 5,6,conversions,2024-09-03,2025-05-14,7200.00
+572,Product Launch IE 5,4,retention,2024-11-03,,12800.00
+573,Loyalty Push IE 5,7,conversions,2025-10-23,,134400.00
+574,Win Back IE 5,4,conversions,2025-05-01,2025-12-23,2100.00
+575,Category Push IE 5,9,traffic,2024-03-02,2024-05-13,68200.00
+576,Competitor Conquest IE 5,8,conversions,2024-05-31,2024-12-11,9200.00
+577,Spring Launch CA 5,1,traffic,2025-05-03,2025-10-25,19600.00
+578,Summer Sale CA 5,9,conversions,2025-07-25,2025-12-30,24000.00
+579,Back to School CA 5,3,traffic,2024-05-05,2025-02-21,4700.00
+580,Black Friday CA 5,5,traffic,2024-01-29,2024-03-23,52100.00
+581,Winter Clearance CA 5,4,traffic,2025-06-14,2025-11-11,140100.00
+582,New Year CA 5,5,traffic,2024-12-08,2025-05-08,27500.00
+583,Brand Always On CA 5,7,retention,2024-07-07,2025-03-04,9600.00
+584,Product Launch CA 5,5,conversions,2025-09-03,2026-04-23,47600.00
+585,Loyalty Push CA 5,3,conversions,2025-03-18,2025-07-03,17500.00
+586,Win Back CA 5,7,retention,2024-12-05,2025-01-17,9600.00
+587,Category Push CA 5,6,traffic,2025-10-13,2026-01-06,14300.00
+588,Competitor Conquest CA 5,5,awareness,2024-10-19,2025-01-29,15000.00
+589,Spring Launch AU 5,9,traffic,2025-03-17,2026-01-05,56000.00
+590,Summer Sale AU 5,4,traffic,2024-07-26,2025-04-10,700.00
+591,Back to School AU 5,9,retention,2025-01-09,2025-03-27,4900.00
+592,Black Friday AU 5,3,conversions,2024-01-05,,95400.00
+593,Winter Clearance AU 5,9,awareness,2025-09-09,2026-03-13,12000.00
+594,New Year AU 5,6,conversions,2025-06-12,2025-08-12,26600.00
+595,Brand Always On AU 5,6,retention,2025-10-17,2026-07-19,31400.00
+596,Product Launch AU 5,7,retention,2025-01-16,2025-11-01,5400.00
+597,Loyalty Push AU 5,3,awareness,2025-07-10,,11800.00
+598,Win Back AU 5,2,conversions,2025-05-07,2025-07-16,3100.00
+599,Category Push AU 5,4,conversions,2024-03-14,2024-10-29,13800.00
+600,Competitor Conquest AU 5,6,awareness,2025-05-17,2026-01-24,9000.00
