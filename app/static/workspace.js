@@ -470,7 +470,10 @@
     const q = new URLSearchParams();
     if (industry) q.set("industry", industry);
     if (ws.updTopic) q.set("topic", ws.updTopic);
-    const d = await api(`/api/updates?${q}`);
+    let d = await api(`/api/updates?${q}`);
+    if (ws.updTopic && !d.topics.some((t) => t.topic === ws.updTopic)) {   // topic gone after a new fetch
+      ws.updTopic = null; q.delete("topic"); d = await api(`/api/updates?${q}`);
+    }
     const label = (d.industries.find((x) => x.id === industry) || {}).label || industry;
 
     const other = el("input", { type: "text", placeholder: "Type any industry, e.g. luxury fashion", "aria-label": "Your industry" });
@@ -501,7 +504,7 @@
     }
 
     const topicChips = el("div", { class: "chips" }, btn("All topics", () => { ws.updTopic = null; render(); }, ws.updTopic ? "chip" : "chip on"),
-      d.topics.map((t) => btn(t, () => { ws.updTopic = t; render(); }, ws.updTopic === t ? "chip on" : "chip")));
+      d.topics.map((t) => btn(`${t.topic} · ${t.count}`, () => { ws.updTopic = t.topic; render(); }, ws.updTopic === t.topic ? "chip on" : "chip")));
     const initial = (n) => (n || "?").trim().charAt(0).toUpperCase();
     const ago = (iso) => {
       const days = Math.floor((Date.now() - new Date(iso + (iso.length === 10 ? "T00:00:00Z" : "")).getTime()) / 864e5);

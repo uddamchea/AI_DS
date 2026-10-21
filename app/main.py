@@ -441,9 +441,10 @@ def make_plan(sid: str, req: PlanRequest):
 
 @app.get("/api/updates")
 def get_updates(industry: str | None = None, source: str | None = None, topic: str | None = None):
-    iid = updates_mod.resolve(industry)[0] if industry else None
+    iid, label, _ = updates_mod.resolve(industry) if industry else (None, "", None)
     got = updates_mod.items(source, topic, industry=iid)
-    return {"items": got, "topics": list(updates_mod.TOPICS), "sources": sorted({i["source"] for i in got}),
+    pool = updates_mod.items(source, None, limit=updates_mod.MAX_ITEMS, industry=iid)   # topics from everything fetched
+    return {"items": got, "topics": updates_mod.topics_from(pool, label), "sources": sorted({i["source"] for i in got}),
             "industries": updates_mod.industries(), "last_fetched": updates_mod.last_fetched(industry) if industry else None,
             "time_limit": updates_mod.TIME_LIMIT}
 

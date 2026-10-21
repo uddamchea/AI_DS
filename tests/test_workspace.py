@@ -238,7 +238,7 @@ RSS = b"""<?xml version="1.0"?><rss version="2.0" xmlns:media="http://search.yah
 <item><title>New cookie consent guidance</title><link>https://www.bankingdive.com/news/a</link>
 <pubDate>Tue, 14 Oct 2026 10:00:00 GMT</pubDate><description>&lt;p&gt;Privacy and consent update for measurement.&lt;/p&gt;</description>
 <media:content url="https://www.bankingdive.com/img/a.jpg" medium="image"/></item>
-<item><title>Deposit rates rise</title><link>https://www.bankingdive.com/news/b</link>
+<item><title>Deposit rates rise</title><category>Deposits</category><link>https://www.bankingdive.com/news/b</link>
 <description>&lt;img src="/img/b.png"&gt; Banks compete for deposits.</description></item>
 <item><title>No picture here</title><link>https://www.bankingdive.com/news/c</link><pubDate>Wed, 15 Oct 2026 10:00:00 GMT</pubDate></item>
 <item><title>Off-site link</title><link>https://evil.example/x</link></item>
@@ -267,7 +267,7 @@ def test_parse_feed_pictures_dates_topics_and_own_domain_only():
     assert set(items) == {"New cookie consent guidance", "Deposit rates rise", "No picture here"}
     a = items["New cookie consent guidance"]
     assert a["image"] == "https://www.bankingdive.com/img/a.jpg" and a["published"] == "2026-10-14"
-    assert {"privacy", "measurement"} <= set(a["topics"]) and a["industry"] == "banking"
+    assert {"cookie consent", "consent guidance", "cookie"} <= set(a["tags"]) and a["industry"] == "banking"
     assert items["Deposit rates rise"]["image"] == "https://www.bankingdive.com/img/b.png"
     assert items["No picture here"]["image"] == ""
 
@@ -386,3 +386,11 @@ def test_fatigue_by_segment_for_the_campaign_planner(bank_facts):
     assert "job=student" in by and by["job=student"][0]["k"] == 1
     assert all(p["n"] >= 30 for p in by["job=student"])
     assert all(len(bank_facts["segments"][c]) for c in {k.split("=")[0] for k in by})
+
+
+def test_topics_come_from_what_was_fetched():
+    its = [{"title": "Deposit rates rise again", "tags": updates.tags_for("Deposit rates rise again", ["Deposits"])},
+           {"title": "Why deposit rates matter", "tags": updates.tags_for("Why deposit rates matter", ["Deposits"])},
+           {"title": "Banking app outage", "tags": updates.tags_for("Banking app outage")}]
+    t = {x["topic"]: x["count"] for x in updates.topics_from(its, "Banking & financial services")}
+    assert t == {"deposit rates": 2, "deposits": 2}       # phrase wins over its words; singletons and industry words dropped

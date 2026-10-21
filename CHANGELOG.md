@@ -3,6 +3,21 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-21: Industry update topics come from the news itself
+
+**What changed**
+- The topic buttons on **Industry updates** are no longer a fixed list (privacy, measurement, AI…).
+  They are built from the articles fetched for your industry: the publishers' own categories and
+  recurring phrases in the headlines (e.g. "fiber churn", "junk fees", "customer loyalty").
+- Only topics found in at least two articles are shown, most common first, with the number of
+  articles on each button. They change every time you fetch news or switch industry.
+
+**How to test** (needs internet)
+1. Pull the update, restart the app, reload with Cmd+Shift+R.
+2. Open **Industry updates** and click **Fetch latest news**.
+3. The buttons under the industry line show topics from the fetched articles, each with a count;
+   click one to see only those articles. Switch industry and fetch: the topics change.
+
 ## 2026-10-20: Contact fatigue for the chosen group
 
 **What changed**

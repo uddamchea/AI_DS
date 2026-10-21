@@ -76,15 +76,13 @@ INDUSTRIES: dict[str, dict] = {
              "feeds": [("Restaurant Dive", "https://www.restaurantdive.com/feeds/news/"),
                        ("Food Dive", "https://www.fooddive.com/feeds/news/")]},
 }
-TOPICS = {
-    "privacy": r"privacy|cookie|consent|gdpr|ccpa|tracking|third-party data|signal loss",
-    "measurement": r"measure|attribution|viewab|metric|mmm|incrementality|attention",
-    "AI": r"\bai\b|artificial intelligence|generative|llm|machine learning",
-    "customer": r"customer|loyalty|retention|churn|personali[sz]",
-    "regulation": r"regulat|rule|law|compliance|fine|ftc|cfpb|fcc",
-    "email/SMS": r"\bemail\b|\bsms\b|text messag|telemarket|do not call|tcpa",
-}
+STOP = set("""a an and are as at be but by can for from has have how in into is it its more new news not of on or
+our over says say than that the their this to up us was we what when who why will with you your after about
+amid across could may might most now out top week year years report reports update updates first just still
+ways way make makes made get gets inside here heres via""".split())
+GENERIC_TAGS = {"news", "uncategorized", "featured", "top stories", "latest", "articles", "blog", "home"}
 MAX_ITEMS = 400
+MAX_TOPICS = 10
 TIME_LIMIT = 20.0            # seconds for a whole "Fetch latest news"
 REQUEST_TIMEOUT = 8.0        # seconds per request
 OG_PER_SOURCE = 3            # article pages opened per source to find a missing picture
@@ -211,11 +209,46 @@ def parse_feed(body: bytes, source: str, owns, industry: str = "marketing") -> l
         src_name = _text(e, "source") or source   # Google News names the publisher here
         if source == "Google News":
             title = re.sub(r"\s+-\s+[^-]+$", "", title)   # "Headline - Publisher"
-        out.append({"source": src_name, "via": source, "title": _summary(title, 200), "url": link,
+        cats = [(_c.text or _c.get("term") or "").strip() for _c in e.findall("category") + e.findall("atom:category", NS)]
+        out.append({"source": src_name, "via": source, "title": _summary(title, 200), "url": link, "tags": tags_for(title, cats),
                     "published": _date(_text(e, "pubDate", "atom:published", "atom:updated")),
-                    "summary": _summary(desc), "image": _image(e, link), "industry": industry,
-                    "topics": [t for t, rx in TOPICS.items() if re.search(rx, f"{title} {desc}", re.I)]})
+                    "summary": _summary(desc), "image": _image(e, link), "industry": industry})
     return out
+
+
+def _norm_tag(t: str) -> str:
+    t = re.sub(r"\s+", " ", html.unescape(t or "")).strip().lower()
+    return "" if not t or t in GENERIC_TAGS or len(t) > 40 else t
+
+
+def tags_for(title: str, categories: list[str] | None = None) -> list[str]:
+    """The publisher's own categories, plus the meaningful words and two-word phrases of the headline."""
+    tags = [_norm_tag(c) for c in categories or []]
+    words = [w for w in re.findall(r"[a-z][a-z0-9&'-]+", (title or "").lower()) if w not in STOP and len(w) > 2]
+    tags += [f"{a} {b}" for a, b in zip(words, words[1:])] + words
+    seen, out = set(), []
+    for t in tags:
+        if t and t not in seen:
+            seen.add(t)
+            out.append(t)
+    return out[:20]
+
+
+def topics_from(items_: list[dict], industry_label: str = "") -> list[dict]:
+    """Topics present in at least two fetched articles, most common first; phrases beat their single words."""
+    from collections import Counter
+
+    skip = {w for w in re.findall(r"[a-z]+", industry_label.lower())} | {"marketing"}
+    counts = Counter(t for i in items_ for t in set(i.get("tags") or tags_for(i.get("title", ""))))
+    picked: list[str] = []
+    ranked = sorted(counts.items(), key=lambda kv: (-kv[1], -kv[0].count(" "), kv[0]))   # phrases first on ties
+    for t, n in ranked:
+        if n < 2 or t in skip or any(t in p.split() for p in picked if " " in p):
+            continue
+        picked.append(t)
+        if len(picked) >= MAX_TOPICS:
+            break
+    return [{"topic": t, "count": counts[t]} for t in picked]
 
 
 def og_image(page: bytes, url: str) -> str:
@@ -240,8 +273,9 @@ def load() -> list[dict]:
 
 
 def items(source: str | None = None, topic: str | None = None, limit: int = 100, industry: str | None = None) -> list[dict]:
-    out = [i for i in load() if (not source or i["source"] == source) and (not topic or topic in i["topics"])
-           and (not industry or i.get("industry", "marketing") == industry)]
+    out = [i for i in load() if (not source or i["source"] == source)
+           and (not industry or i.get("industry", "marketing") == industry)
+           and (not topic or topic in (i.get("tags") or tags_for(i.get("title", ""))))]
     return out[:limit]
 
 
