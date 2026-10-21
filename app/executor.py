@@ -130,6 +130,19 @@ class PythonWorker:
                 except (_Timeout, _Died):
                     self.kill()  # will be respawned (and reloaded) on next run
 
+    def unregister(self, name: str) -> None:
+        """Drop a dataset from the namespace; `df` falls back to the most recent remaining one."""
+        with self._lock:
+            self._datasets = [d for d in self._datasets if d["name"] != name]
+            self._active = self._datasets[-1]["name"] if self._datasets else None
+            if self._alive():
+                code = (f"dfs.pop({name!r}, None)\nglobals().pop({name!r}, None)\n"
+                        f"df = dfs.get({self._active!r}) if {self._active!r} else None")
+                try:
+                    self._call({"op": "run", "code": code}, 30)
+                except (_Timeout, _Died):
+                    self.kill()
+
     def run(self, code: str, timeout: int | None = None) -> dict:
         timeout = timeout or EXEC_TIMEOUT_S
         with self._lock:

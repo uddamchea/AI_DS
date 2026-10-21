@@ -633,3 +633,7 @@ button { cursor: pointer; }
 .ws-head.sub { border-bottom: 0; padding-bottom: 0; } .ws-head.sub h2 { font-size: 22px; }
 .tech.panel > ul { margin: 10px 0 0; padding-left: 20px; font-size: 13.5px; color: var(--ink-2); }
 .rank-tbl th, .rank-tbl td { text-align: left; } .rank-tbl th.num, .rank-tbl td.num { text-align: right; } .whatif input { width: 100%; box-sizing: border-box; }
+.ds-name { display: flex; align-items: center; gap: 6px; }
+.ds-tools { margin-left: auto; display: inline-flex; gap: 2px; font-size: 11px; font-weight: 400; }
+.ds-btn { border: 0; background: none; color: var(--ink-3); font-size: 15px; line-height: 1; padding: 2px 6px; border-radius: 4px; cursor: pointer; }
+.ds-btn:hover { background: var(--ws-card-2); color: var(--c2); }

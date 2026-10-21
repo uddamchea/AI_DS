@@ -122,8 +122,26 @@ def _safe_filename(name: str | None) -> str:
     return base or "upload"
 
 
+@app.delete("/api/sessions/{sid}/datasets/{name}")
+def remove_dataset(sid: str, name: str):
+    s = _session(sid)
+    rec = next((d for d in s.datasets if d["name"] == name), None)
+    if rec is None:
+        raise HTTPException(404, "Unknown dataset")
+    if rec.get("combined"):
+        raise HTTPException(400, "The combined table is built from your files; remove one of those files instead.")
+    gone = s.remove_dataset(name)
+    siblings = [d["name"] for d in s.datasets if d.get("filename") == gone["filename"] and not d.get("combined")]
+    _rebuild_combined(s)
+    s.transcript.append({"role": "system", "kind": "upload", "dataset": name, "text": f"Removed {name} ({gone['filename']})"})
+    s.save()
+    return {"datasets": s.public_datasets(), "removed": name, "same_file": siblings}
+
+
 @app.post("/api/sessions/{sid}/upload")
-def upload(sid: str, files: list[UploadFile] = File(...)):
+def upload(sid: str, files: list[UploadFile] = File(...), replace: str | None = None):
+    """Upload files. replace=<dataset name> swaps that dataset for the upload; replace=same swaps any
+    loaded file with the same file name."""
     s = _session(sid)
     limit = config.MAX_UPLOAD_MB * 1024 * 1024
     errors: list[str] = []
@@ -149,6 +167,16 @@ def upload(sid: str, files: list[UploadFile] = File(...)):
             dest.unlink(missing_ok=True)
             errors.append(f"{name}: larger than {config.MAX_UPLOAD_MB} MB")
             continue
+        if replace:   # only now that the new file arrived intact: drop what it replaces
+            old = [d for d in s.datasets if not d.get("combined")
+                   and (d["name"] == replace or (replace == "same" and d["filename"] == name))]
+            for d in old:
+                s.remove_dataset(d["name"])
+                prev = s.dir / "uploads" / d["filename"]
+                if prev != dest:
+                    prev.unlink(missing_ok=True)
+            if old and dest.name != name and not (s.dir / "uploads" / name).exists():
+                dest = dest.rename(s.dir / "uploads" / name)   # keep the plain file name
         try:
             loaded += _ingest_and_log(s, dest)
         except Exception as e:  # noqa: BLE001 - surface any parse problem to the user

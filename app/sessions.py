@@ -99,6 +99,22 @@ class Session:
         self.save()
         return record
 
+    def remove_dataset(self, name: str) -> dict | None:
+        """Forget an uploaded table: its file, cached facts, the Python variable and its date range."""
+        rec = next((d for d in self.datasets if d["name"] == name), None)
+        if rec is None:
+            return None
+        self.datasets = [d for d in self.datasets if d is not rec]
+        Path(rec["pkl"]).unlink(missing_ok=True)
+        for p in self.dir.glob(f"facts_{name}*.json"):
+            p.unlink(missing_ok=True)
+        self.worker.unregister(name)
+        ranges = getattr(self, "date_ranges", None) or {}
+        ranges.pop(name, None)
+        getattr(self, "models", {}).pop(name, None)
+        self.save()
+        return rec
+
     def clear_chat(self) -> None:
         self.messages, self.transcript = [], []
         self.history_id = None   # the next conversation is a new history item

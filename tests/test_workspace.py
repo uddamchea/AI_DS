@@ -493,3 +493,24 @@ def test_model_api_scores_every_row_and_what_if(api):
     p = c.post(f"/api/sessions/{sid}/model/predict", json={"values": {"contract": "Month-to-month"}}).json()["probability"]
     q = c.post(f"/api/sessions/{sid}/model/predict", json={"values": {"contract": "Two year"}}).json()["probability"]
     assert p > q
+
+
+def test_remove_and_replace_datasets(api):
+    import io
+
+    c, sid = api
+    c.post(f"/api/sessions/{sid}/samples/telco_churn")
+    c.post(f"/api/sessions/{sid}/samples/customer_survey")
+    names = lambda r: [d["name"] for d in r["datasets"]]   # noqa: E731
+    assert c.delete(f"/api/sessions/{sid}/datasets/combined").status_code == 400
+    r = c.delete(f"/api/sessions/{sid}/datasets/customer_survey").json()
+    assert names(r) == ["telco_churn"]                      # combined disappears with its partner
+    small = pd.read_csv(SAMPLES / "telco_churn.csv").head(500).to_csv(index=False).encode()
+    r = c.post(f"/api/sessions/{sid}/upload", params={"replace": "same"},
+               files={"files": ("telco_churn.csv", io.BytesIO(small), "text/csv")}).json()
+    assert names(r) == ["telco_churn"] and r["datasets"][0]["rows"] == 500 and r["datasets"][0]["filename"] == "telco_churn.csv"
+    assert c.get(f"/api/sessions/{sid}/facts").json()["meta"]["rows"] == 500   # no stale cached numbers
+    bad = c.post(f"/api/sessions/{sid}/upload", params={"replace": "telco_churn"},
+                 files={"files": ("x.exe", io.BytesIO(b"nope"), "application/octet-stream")})
+    assert bad.status_code == 400
+    assert c.get(f"/api/sessions/{sid}").json()["datasets"][0]["rows"] == 500    # a rejected upload keeps the old file

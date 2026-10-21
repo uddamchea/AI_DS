@@ -3,6 +3,24 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-21: Remove or replace uploaded files
+
+**What changed**
+- Each file in the sidebar has two small buttons:
+  - **×** removes the file (after asking). Pages, the chat and the combined table stop using it.
+  - **↻** replaces it: pick a new file, and it takes the old one's place.
+- Uploading a file with the **same name** as one already loaded asks whether to replace it
+  (Cancel keeps both).
+- The old file is only removed once the new one has arrived intact; a rejected upload keeps it.
+- The combined table cannot be removed by itself; remove one of the files it is built from.
+
+**How to test**
+1. Pull the update, restart the app, reload with Cmd+Shift+R.
+2. Load two files. Hover a file in the sidebar: click **×** and confirm; it disappears, and the
+   Command center updates.
+3. Click **↻** on a file and choose another file: it is replaced.
+4. Upload a file with the same name again: the app asks to replace it.
+
 ## 2026-10-21: Predictions page; simpler menu
 
 **What changed**

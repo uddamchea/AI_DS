@@ -263,8 +263,14 @@
           el("span", { class: "col-name" }, c.name),
           c.missing ? el("span", { class: "col-miss" }, c.missing_pct < 1 ? "<1%" : `${Math.round(c.missing_pct)}%`) : null));
       }));
+      const tools = d.combined ? el("span", { class: "ds-tools muted", title: "Built from your related files" }, "auto")
+        : el("span", { class: "ds-tools" },
+          el("button", { type: "button", class: "ds-btn", title: `Replace ${d.filename} with another file`, "aria-label": `Replace ${d.name}`,
+            onclick: (e) => { e.preventDefault(); state.replaceTarget = d.name; fileInput.click(); } }, "↻"),
+          el("button", { type: "button", class: "ds-btn", title: `Remove ${d.filename}`, "aria-label": `Remove ${d.name}`,
+            onclick: (e) => { e.preventDefault(); removeDataset(d); } }, "×"));
       host.append(el("details", { class: "ds", open: i === state.datasets.length - 1 }, el("summary", {},
-        el("span", { class: "ds-name" }, d.name), el("span", { class: "ds-meta" }, bits.join(" · "))), list));
+        el("span", { class: "ds-name" }, d.name, tools), el("span", { class: "ds-meta" }, bits.join(" · "))), list));
     });
   }
 
@@ -421,8 +427,28 @@
     if (window.DSWorkspace) window.DSWorkspace.onData();
   }
 
+  async function removeDataset(d) {
+    if (!confirm(`Remove ${d.filename} from this session? Pages and the chat stop using it.`)) return;
+    try {
+      const r = await api(`/api/sessions/${state.sid}/datasets/${encodeURIComponent(d.name)}`, { method: "DELETE" });
+      state.datasets = r.datasets;
+      renderRail();
+      addSystemLine(`Removed ${d.name} (${d.filename})`);
+      if (!state.datasets.length) renderTranscript([]);
+      else if (!thread.querySelector(".ask")) renderEmpty();   // refresh the greeting's "what is loaded"
+      showNotice(`Removed ${d.filename}.`, "info");
+      if (window.DSWorkspace) window.DSWorkspace.onData();
+    } catch (e) { showNotice(e.message); }
+  }
+
   async function uploadFiles(files) {
     if (!files.length || !state.sid) return;
+    let replace = state.replaceTarget || null;
+    state.replaceTarget = null;
+    if (!replace) {   // same file name as one already loaded: replace it, or keep both?
+      const clash = files.filter((f) => state.datasets.some((d) => !d.combined && d.filename === f.name)).map((f) => f.name);
+      if (clash.length && confirm(`${clash.join(", ")} is already loaded. Replace it with the new upload?\n(Cancel keeps both.)`)) replace = "same";
+    }
     const form = new FormData();
     for (const f of files) form.append("files", f);
     addFileBtn.disabled = true;
@@ -430,8 +456,9 @@
     addFileBtn.textContent = "Uploading and linking…";
     showNotice(`Uploading ${files.length > 1 ? files.length + " files" : files[0].name} and linking it to your other files… large files can take up to a minute.`, "info");
     try {
-      const data = await api(`/api/sessions/${state.sid}/upload`, { method: "POST", body: form });
+      const data = await api(`/api/sessions/${state.sid}/upload${replace ? `?replace=${encodeURIComponent(replace)}` : ""}`, { method: "POST", body: form });
       applyDatasets(data);
+      if (replace) addSystemLine(`Replaced ${replace === "same" ? files.map((f) => f.name).join(", ") : replace} with ${files.map((f) => f.name).join(", ")}`);
       const comb = data.datasets.find((d) => d.combined);
       showNotice(`Loaded ${files.map((f) => f.name).join(", ")}.` + (comb ? ` Related files are joined into "combined" (${nf.format(comb.rows)} rows).` : ""), "info");
     } catch (e) {
@@ -552,6 +579,7 @@
   addFileBtn.addEventListener("click", () => fileInput.click());
   $("#composer-add").addEventListener("click", () => fileInput.click());
   fileInput.addEventListener("change", () => uploadFiles([...fileInput.files]));
+  fileInput.addEventListener("cancel", () => { state.replaceTarget = null; });   // picker closed without a file
 
   const veil = $("#dropveil");
   let depth = 0;
