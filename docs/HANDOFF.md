@@ -1,4 +1,4 @@
-# AI Data Scientist (Marketing Edition): Engineering Handoff
+# Backstory (formerly AI Data Scientist / AI_DS): Engineering Handoff
 
 > **Purpose of this document.** Everything decided, designed and built so far, written so a fresh Claude Code session (or a new engineer) can continue without the chat history. Code snippets below are extracted verbatim from the repository at the commit named in section 2, not retyped.
 >

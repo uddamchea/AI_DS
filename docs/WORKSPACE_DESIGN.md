@@ -12,7 +12,7 @@ Contact planner, Ask). First data shape: one row per contacted customer with an 
 
 ```
 ┌──────────────────────┬───────────────────────────────────────────────────────────────────────┐
-│ ◆ AI_DS              │ Workspace › Command center      [Search ⌘K] [bank.csv · May 2008–Nov 2010] [☀] │
+│ ◆ Backstory          │ Workspace › Command center      [Search ⌘K] [bank.csv · May 2008–Nov 2010] [☀] │
 │   MARKETING WORKSPACE├───────────────────────────────────────────────────────────────────────┤
 │ [Manager] [Analyst]  │ OVERVIEW                                                              │
 │                      │ Command center                                       [Export] [Brief me] │

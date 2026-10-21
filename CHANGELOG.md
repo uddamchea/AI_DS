@@ -3,6 +3,20 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-21: The app is now called Backstory
+
+**What changed**
+- New name: **Backstory** (tagline: *every number has a backstory*). It appears in the browser tab,
+  the sidebar title, the Ask greeting ("Hi, I'm Backstory."), the answer cards, the start-up message,
+  the README and the guides.
+- The GitHub repository and the folder on your computer are still called `AI_DS`, so `git pull`,
+  `cd AI_DS` and the other commands are unchanged.
+
+**How to test**
+1. Pull the update, run `uv sync`, restart the app, reload with Cmd+Shift+R.
+2. The browser tab says "Backstory · Marketing workspace", the sidebar says "Backstory", and Ask
+   says "Hi, I'm Backstory."
+
 ## 2026-10-21: Remove or replace uploaded files
 
 **What changed**

@@ -1,6 +1,6 @@
-# Setup guide: run the AI_DS marketing workspace in VS Code
+# Setup guide: run Backstory in VS Code
 
-For teammates who already have the `AI_DS` project cloned and open in **VS Code**. About
+For teammates who already have the project (repository folder `AI_DS`) cloned and open in **VS Code**. About
 10 minutes the first time, 1 minute after that. Copy each command, paste it into VS Code's
 terminal, and press **Enter**.
 

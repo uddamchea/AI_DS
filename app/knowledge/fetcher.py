@@ -16,7 +16,7 @@ import httpx
 
 from .sources import Source, source_for_url
 
-USER_AGENT = "AIDataScientist-MarketingAgent/1.0 (local research tool; respects robots.txt)"
+USER_AGENT = "Backstory-MarketingAgent/1.0 (local research tool; respects robots.txt)"
 MAX_BYTES = 25 * 1024 * 1024
 MAX_REDIRECTS = 5
 

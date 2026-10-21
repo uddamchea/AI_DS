@@ -1,4 +1,6 @@
-# AI Data Scientist: marketing edition
+# Backstory: the marketing workspace
+
+*Every number has a backstory.* (Formerly "AI Data Scientist" / AI_DS. The GitHub repository and folder are still called `AI_DS`.)
 
 A chat app that works like a junior data analyst who specialises in marketing. You give it a
 spreadsheet of data, ask questions in plain English, and it answers with tables, charts,

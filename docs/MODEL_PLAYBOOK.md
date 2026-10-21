@@ -1,7 +1,7 @@
-# Model playbook: how we build AI_DS without hitting usage limits
+# Model playbook: how we build Backstory without hitting usage limits
 
 **How this project works:** the team does not write code. You give instructions in plain English in
-the claude.ai Project "AI_DS"; Claude plans, writes the code, tests it, documents it and pushes it
+the claude.ai Project "Backstory"; Claude plans, writes the code, tests it, documents it and pushes it
 to GitHub. You pull the latest version to try it and tell Claude what you saw.
 
 This page is about the usage limits of the **Claude plan** used to build the app (the rolling
@@ -19,9 +19,9 @@ which is controlled by `DS_BUDGET` and `ANTHROPIC_MODEL` (see the README).
 
 ## Setting up the claude.ai Project (one time)
 
-1. In claude.ai, open **Projects → Create project** and name it "AI_DS".
+1. In claude.ai, open **Projects → Create project** and name it "Backstory".
 2. **Project instructions**: paste this short text (it's sent with every message, so keep it short):
-   > We build the AI_DS app in GitHub repo uddamchea/AI_DS. We don't code: Claude plans, codes, tests,
+   > We build the Backstory app in GitHub repo uddamchea/AI_DS. We don't code: Claude plans, codes, tests,
    > documents and pushes. Follow CLAUDE.md and docs/MODEL_PLAYBOOK.md in the repo. One backlog item
    > per chat. End each reply with a short summary and numbered "How to test" steps.
 3. **Project knowledge**: add only `docs/HANDOFF.md` (or connect the GitHub repo). Don't upload the

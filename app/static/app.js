@@ -1,4 +1,4 @@
-/* AI Data Scientist front-end: no build step, no dependencies. */
+/* Backstory front-end: no build step, no dependencies. */
 (() => {
   "use strict";
   const { markdown, highlight } = window.DSText;
@@ -194,7 +194,7 @@
     turn.dataset.formatted = "1";
     label.remove();
     const sec = sectionsOf(prose);
-    const card = el("article", { class: "insight" }, el("span", { class: "who" }, "AI_DS"));
+    const card = el("article", { class: "insight" }, el("span", { class: "who" }, "Backstory"));
     card.append(el("div", { class: "insight-answer" }, ...first.childNodes));
     first.remove();
     const nums = (sec["key numbers"] || []).flatMap((n) => [...n.querySelectorAll("li")]);
@@ -369,7 +369,7 @@
       el("button", { type: "button", class: "try", onclick: () => ask(q) }, el("span", {}, q), el("span", { class: "chev", "aria-hidden": "true" }, "›"))));
     fill();
     const wrap = el("div", { class: "hero", id: "empty" },
-      el("h2", { class: "hero-title" }, "Hi, I'm ", el("span", { class: "hero-name" }, "AI_DS"), "."),
+      el("h2", { class: "hero-title" }, "Hi, I'm ", el("span", { class: "hero-name" }, "Backstory"), "."),
       el("p", { class: "hero-sub" }, has ? `${d.name}: ${nf.format(d.rows)} rows and ${d.cols} columns loaded. Ask a question, or start from a card below.`
         : "Upload your data, ask a question, and get marketing insights: from exploring and charting the data to predictive models and recommendations."),
       cards,

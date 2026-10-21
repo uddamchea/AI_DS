@@ -29,7 +29,7 @@ async def lifespan(app: FastAPI):
     manager.shutdown()
 
 
-app = FastAPI(title="AI Data Scientist", lifespan=lifespan)
+app = FastAPI(title="Backstory", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
