@@ -608,3 +608,13 @@ button { cursor: pointer; }
 @media (max-width: 1000px) { .caps { grid-template-columns: repeat(3, minmax(0, 1fr)); } .try-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) { .caps, .try-grid { grid-template-columns: 1fr; } .hero-title { font-size: 36px; } }
 .ws-history { padding: 0 16px 8px; }
+/* plain-language answer: actions box and a folded technical section */
+.todo { background: var(--c1-soft); border-left: 3px solid var(--c1); border-radius: 8px; padding: 10px 14px; font-size: 15px; }
+.todo-label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--c1); font-weight: 700; }
+.todo ol, .todo ul { margin: 6px 0 0; padding-left: 20px; } .todo li { margin: 4px 0; }
+.insight .prose h4 { margin: 0 0 4px; }
+.tech { border-top: 1px dashed var(--rule); padding-top: 10px; }
+.tech > summary { cursor: pointer; color: var(--ink-3); font-size: 13px; }
+.tech[open] > summary { margin-bottom: 10px; }
+.tech > * + * { margin-top: 12px; }
+.insight .prose h4 { font-family: var(--sans); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }

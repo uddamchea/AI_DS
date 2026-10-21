@@ -3,6 +3,23 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-21: Ask answers in plain language first
+
+**What changed**
+- Every answer now leads with plain language for a busy manager: the answer in everyday words,
+  key numbers with plain labels, **What this means for you**, a highlighted **What to do next** box
+  with concrete actions for the next campaigns, and **Keep in mind** cautions.
+- The technical side (tables, statistics, method, model accuracy, the code and the sources) is
+  folded into one **Technical details** section at the bottom of the answer; click to open it.
+- The AI is told to avoid jargon (no p-values, AUC, "statistically significant"…) in the main
+  answer and to explain any unavoidable term the first time (e.g. "ROAS (revenue per $1 spent)").
+
+**How to test** (needs your API key)
+1. Pull the update, restart the app, reload with Cmd+Shift+R.
+2. Load the marketing campaigns sample and ask "Which channels are most efficient?".
+3. The answer reads in plain English with a blue "What to do next" box; tables, numbers behind it
+   and the code are under "Technical details".
+
 ## 2026-10-21: New Ask home screen; delete chat history
 
 **What changed**

@@ -171,7 +171,7 @@
     if (!m || !FIGURE.test(m[2])) return null;
     const fig = m[2].match(FIGURE)[0].trim();
     const rest = m[2].replace(fig, "").replace(/^[\s,;:–-]+|[\s,;:–-]+$/g, "").replace(/^(and|with|on)\s+/i, "");
-    const cmp = [m[3] || "", rest].filter(Boolean).join(" · ");
+    const cmp = [rest, m[3] || ""].filter(Boolean).join(" · ");
     const dir = /\b(up|higher|more|above|increase|\+)/i.test(cmp) ? "up" : /\b(down|lower|less|below|decrease|-\d)/i.test(cmp) ? "down" : "";
     return el("div", { class: "tile" }, el("p", { class: "tile-label" }, m[1]), el("p", { class: "tile-value" }, fig),
       cmp ? el("p", { class: `tile-cmp ${dir}` }, (dir === "up" ? "▲ " : dir === "down" ? "▼ " : "") + cmp) : null);
@@ -202,22 +202,32 @@
     for (const li of nums) { const t = tiles.length < 4 && tileNode(li.textContent.trim()); if (t) tiles.push(t); else loose.push(li); }
     if (tiles.length) card.append(el("div", { class: "tiles" }, tiles));
     if (loose.length) card.append(el("ul", { class: "prose loose" }, loose));
-    const evidence = [...turn.querySelectorAll(":scope > .figure, :scope > .table-block, :scope > .files")];
-    if (evidence.length) card.append(el("div", { class: "evidence" }, evidence));
-    const meaning = [...(sec["what it means"] || []), ...sec._rest];
-    if (meaning.length) card.append(el("div", { class: "prose" }, meaning));
-    for (const [k, v] of Object.entries(sec)) {
-      if (["_rest", "key numbers", "what it means", "caveats", "next questions"].includes(k) || !v.length) continue;
-      card.append(el("div", { class: "prose" }, el("h4", {}, k.charAt(0).toUpperCase() + k.slice(1)), v));
-    }
-    if ((sec.caveats || []).length) card.append(el("div", { class: "caveats" }, el("span", { class: "caveats-label" }, "Caveats"), sec.caveats));
+    // Plain view first: one chart as evidence, meaning, actions, cautions. Tables, stats and method go in "Technical details".
+    const figs = [...turn.querySelectorAll(":scope > .figure")];
+    const tables = [...turn.querySelectorAll(":scope > .table-block")];
+    const files = [...turn.querySelectorAll(":scope > .files")];
+    if (figs.length) card.append(el("div", { class: "evidence" }, figs[0]));
+    const meaning = [...(sec["what this means for you"] || []), ...(sec["what it means"] || []), ...sec._rest];
+    if (meaning.length) card.append(el("div", { class: "prose" }, el("h4", {}, "What this means for you"), meaning));
+    const todo = [...(sec["what to do next"] || []), ...(sec["recommendations"] || [])];
+    if (todo.length) card.append(el("div", { class: "todo" }, el("span", { class: "todo-label" }, "What to do next"), todo));
+    const known = ["_rest", "key numbers", "what this means for you", "what it means", "what to do next", "recommendations",
+      "keep in mind", "caveats", "next questions", "technical details"];
+    const extra = Object.entries(sec).filter(([k, v]) => !known.includes(k) && v.length);
+    const careful = [...(sec["keep in mind"] || []), ...(sec.caveats || [])];
+    if (careful.length) card.append(el("div", { class: "caveats" }, el("span", { class: "caveats-label" }, "Keep in mind"), careful));
+    if (files.length) card.append(...files);
+    const tech = [...(sec["technical details"] || []), ...extra.flatMap(([k, v]) => [el("h4", {}, k.charAt(0).toUpperCase() + k.slice(1)), ...v])];
+    const techBox = el("details", { class: "tech" }, el("summary", {}, "Technical details"),
+      tech.length ? el("div", { class: "prose" }, tech) : null, ...figs.slice(1), ...tables);
     const qs = (sec["next questions"] || []).flatMap((n) => [...n.querySelectorAll("li")].map((li) => li.textContent.trim())).filter(Boolean);
     prose.replaceWith(card);
     if (qs.length) turn.append(el("div", { class: "next-qs" }, el("span", {}, "Ask next"),
       qs.slice(0, 3).map((q) => el("button", { type: "button", class: "chip", onclick: () => send(q) }, q))));
     const how = turn.querySelector(":scope > .how");
-    if (how) turn.append(how);   // evidence first, method after
-    turn.append(...turn.querySelectorAll(":scope > .sources, :scope > .sources-empty"));   // all lookups below the answer
+    if (how) techBox.append(how);   // the code steps
+    techBox.append(...turn.querySelectorAll(":scope > .sources, :scope > .sources-empty"));
+    if (techBox.children.length > 1) card.append(techBox);
   }
 
   /* ---------- rail (data dictionary) ---------- */

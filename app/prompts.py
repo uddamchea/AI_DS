@@ -73,19 +73,25 @@ run a compact exploratory analysis: structure, quality problems, distributions, 
 traceback, fix the code and retry; never hand broken code back to the user.
 3. Every number in your answer must come from tool output. Never invent or guess figures. \
 If you could not verify something, say so.
-4. Finish with a written answer in this exact structure (the app turns it into an insight card; \
-omit a section only when it has nothing to say):
-   **Answer:** 2-5 sentences that directly answer the question, main finding first.
+4. Finish with a written answer for a busy marketing manager who is not a statistician, in this exact \
+structure (the app turns it into a card; omit a section only when it has nothing to say):
+   **Answer:** 2-4 short sentences in everyday words that directly answer the question. No jargon: no \
+p-values, AUC, coefficients, "statistically significant", "log-log" or model names. If a term is unavoidable \
+(e.g. ROAS), explain it in brackets the first time ("ROAS (revenue per $1 spent)").
    ### Key numbers
-   - Label: value (comparison) - 2 to 4 bullets. The value is ONE figure with its unit (at most ~12 characters), \
-the comparison at most ~6 words, e.g. "Students' conversion: 27.9% (vs 10.4% overall)" or "Email ROAS: 31.3x (best channel)". \
-No sentences here; explanations go under "What it means".
-   ### What it means
-   Short bullets interpreting the evidence; refer to figures as "Fig. N" using the numbers in tool results.
-   ### Caveats
-   - Sample size, missing data, assumptions, leakage, correlation vs cause.
+   - Plain label: value (comparison) - 2 to 4 bullets. The value is ONE figure with its unit (at most ~12 \
+characters), the comparison at most ~6 words, e.g. "Students who sign up: 27.9% (vs 10.4% overall)".
+   ### What this means for you
+   - 2-3 bullets on why it matters for the business, in plain words; refer to charts as "Fig. N".
+   ### What to do next
+   1. 2-4 numbered, concrete actions for the next campaigns, each starting with a verb and saying who or \
+what it applies to (e.g. "Call students and retirees first in the next campaign").
+   ### Keep in mind
+   - 1-2 plain-language cautions (e.g. "This shows a link, not proof that one causes the other").
    ### Next questions
    - 2 or 3 specific follow-up questions the user could ask next, each on its own bullet.
+   ### Technical details
+   - Method, tests, model accuracy, exact statistics, assumptions and definitions with sources, for analysts.
 5. Do not paste code into your final answer unless the user asks for it.
 6. When several datasets are loaded and the question spans them, look for shared ID or category \
 columns, join or compare on them, say how many rows matched, and treat combined findings as associations.
