@@ -15,6 +15,7 @@
         <p id="tagline">Chat with your data</p>
       </div>
       <nav class="ws-nav" id="ws-nav" aria-label="Workspace pages"></nav>
+      <div class="ws-history" id="ws-history"></div>
       <div class="datasets" id="datasets"></div>
       <div class="rail-actions">
         <button type="button" id="add-file" class="btn btn-quiet btn-block">Add a data file</button>
@@ -22,7 +23,6 @@
                accept=".csv,.tsv,.txt,.xlsx,.xls,.json,.parquet" aria-label="Choose data files">
       </div>
       <div class="rail-foot">
-        <div class="ws-history" id="ws-history"></div>
         <div class="library" id="library" hidden data-ui="off">
           <p class="library-text" id="library-text"></p>
           <button type="button" class="link" id="library-sync">Update sources</button>
@@ -52,12 +52,19 @@
       </div>
       <div class="notice" id="notice" role="alert" hidden></div>
       <form class="composer" id="composer">
-        <div class="composer-inner">
-          <button type="button" id="composer-add" class="btn btn-quiet plus-btn" title="Add data files" aria-label="Add data files">+</button>
-          <textarea id="input" rows="1" placeholder="Ask a question about your data" aria-label="Your question"></textarea>
-          <button type="submit" id="send" class="btn btn-primary">Send</button>
+        <div class="composer-card">
+          <textarea id="input" rows="1" placeholder="Ask a question about your data…" aria-label="Your question"></textarea>
+          <div class="composer-row">
+            <button type="button" id="composer-add" class="pill" title="Add data files (or drop them anywhere)">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M21 11.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l8.6-8.6a3.7 3.7 0 015.2 5.2l-8.6 8.6a1.8 1.8 0 01-2.6-2.6l7.9-7.9"/></svg>
+              Upload file</button>
+            <span class="model-pill" id="model-pill"></span>
+            <button type="submit" id="send" class="send-round" aria-label="Send">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M5 12l7-7 7 7"/></svg>
+            </button>
+          </div>
         </div>
-        <p class="hint">Enter sends. Shift+Enter adds a line. Click + (or drop files anywhere) to add more data files.</p>
+        <p class="hint">AI_DS can make mistakes. Always verify important results. Enter sends · Shift+Enter adds a line.</p>
       </form>
     </main>
   </div>

@@ -3,6 +3,24 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-21: New Ask home screen; delete chat history
+
+**What changed**
+- **Ask** has a new home screen: "Hi, I'm AI_DS." with five cards (Upload data, Explore data,
+  Visualize data, Predict trends, Get AI insights; each one starts that task), a "Try asking…" grid
+  of six questions with **Refresh**, and a large question box with **Upload file**, the model in use,
+  and a round send button.
+- The sidebar has a **New chat** button at the top and a **Recent chats** list under the menu.
+- **Delete chats:** hover a chat in Recent chats and click **×**, or use **Clear all**. Both ask
+  before deleting.
+
+**How to test**
+1. Pull the update, restart the app, reload with Cmd+Shift+R.
+2. Open **Ask**: the greeting, five cards and "Try asking…" grid appear. Click **Refresh** for other questions.
+3. Click **Upload file** in the question box to add data; click a card such as **Explore data**.
+4. Hover a chat under **Recent chats** and click **×**: it asks, then removes it. **Clear all** removes them all.
+5. Click **New chat**: the conversation starts over (the old one stays in Recent chats).
+
 ## 2026-10-21: Ad-platform data (sqlshed Marketing Campaigns) works end to end
 
 **What changed**

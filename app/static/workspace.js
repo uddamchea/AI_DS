@@ -677,8 +677,22 @@
     const host = $("#ws-history");
     host.replaceChildren();
     if (!ws.history.length) return;
-    host.append(el("p", { class: "nav-group" }, "History"), el("ul", { class: "hist" }, ws.history.slice(0, 12).map((h) =>
-      el("li", {}, el("a", { href: `#/history/${h.id}`, title: `${h.title} · ${h.created}` }, el("span", { class: `hk hk-${h.kind}` }, h.kind), h.title)))));
+    const del = async (h) => {
+      if (!confirm(`Delete "${h.title}"? This can't be undone.`)) return;
+      try { await api(`/api/history/${h.id}`, { method: "DELETE" }); } catch (e) { A.showNotice(e.message); }
+      if (location.hash === `#/history/${h.id}`) go("ask");
+      loadHistory();
+    };
+    const clearAll = async () => {
+      if (!confirm(`Delete all ${ws.history.length} saved chats and plans? This can't be undone.`)) return;
+      try { await api("/api/history", { method: "DELETE" }); } catch (e) { A.showNotice(e.message); }
+      if (location.hash.startsWith("#/history/")) go("ask");
+      loadHistory();
+    };
+    host.append(el("div", { class: "hist-head" }, el("p", { class: "nav-group" }, "Recent chats"), btn("Clear all", clearAll, "link hist-clear")),
+      el("ul", { class: "hist" }, ws.history.slice(0, 30).map((h) => el("li", {},
+        el("a", { href: `#/history/${h.id}`, title: `${h.title} · ${h.created}` }, h.kind !== "chat" ? el("span", { class: `hk hk-${h.kind}` }, h.kind) : null, h.title),
+        el("button", { type: "button", class: "hist-del", title: "Delete", "aria-label": `Delete ${h.title}`, onclick: () => del(h) }, "×")))));
   }
 
   async function pageHistory(id) {
@@ -715,6 +729,7 @@
     const nav = $("#ws-nav");
     const [cur] = current();
     nav.replaceChildren(
+      el("button", { type: "button", class: "btn btn-primary new-chat", onclick: () => { go("ask"); A.newChat(); } }, "+  New chat"),
       ...PAGES.map((g) => el("div", {}, el("p", { class: "nav-group" }, g.group), g.items.map(([id, label, ico]) => {
         const count = id === "alerts" && ws.facts ? ws.facts.alerts.filter((a) => a.severity !== "info").length : 0;
         return el("a", { href: `#/${id}`, class: id === cur ? "on" : "", "aria-current": id === cur ? "page" : null },

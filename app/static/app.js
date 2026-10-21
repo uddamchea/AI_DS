@@ -261,6 +261,7 @@
   function renderMode() {
     const h = state.health;
     if (!h) return;
+    $("#model-pill").textContent = h.mode === "llm" ? (h.model || "AI").replace(/^claude-/, "Claude ").replace(/-(\d+)-(\d+)$/, " $1.$2") : "Offline mode";
     $("#mode").textContent = h.mode === "llm"
       ? `Model: ${h.model} (${h.budget.preset} budget). Code runs on this computer; the model receives column summaries, a few sample rows and your results.`
       : "Offline mode: built-in analyses only, and nothing leaves this computer. Add ANTHROPIC_API_KEY to .env for free-form questions.";
@@ -319,24 +320,56 @@
     if (e) e.remove();
   }
 
+  const CAPS = [
+    ["upload", "Upload data", "CSV, Excel, JSON or Parquet files to get started.", "M12 16V4M6 10l6-6 6 6M4 20h16"],
+    ["explore", "Explore data", "Find key patterns and customer insights.", "M5 20V10M12 20V4M19 20v-7"],
+    ["visualize", "Visualize data", "Create charts of the trends and groups that matter.", "M12 3v9h9A9 9 0 1112 3z"],
+    ["predict", "Predict trends", "Build models to forecast and spot opportunities.", "M3 17l6-6 4 4 8-8M15 7h6v6"],
+    ["insights", "Get AI insights", "Turn the analysis into marketing recommendations.", "M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"],
+  ];
+  const CAP_PROMPTS = {
+    explore: "Give me an overview of this data: key patterns, data quality issues and the most interesting customer groups.",
+    visualize: "Create the 3 most useful charts for a marketing manager from this data and explain each in one line.",
+    predict: "Build a model to predict the main outcome in this data, show which factors matter most and how accurate it is.",
+    insights: "Give me 3 concrete marketing recommendations based on this data, each with the evidence behind it.",
+  };
+  const GENERIC_QS = ["What are the key trends in this dataset?", "Which marketing channels perform best?", "Which customer segments spend the most?",
+    "Build a model to predict customer churn", "Create a chart of results by channel", "Give me 3 recommendations based on this data",
+    "Where are we wasting budget?", "Which customers should we contact first?", "How has performance changed over time?",
+    "What is our cost per acquisition by channel?", "Which groups respond best to campaigns?", "Are there data quality issues I should know about?"];
+  let qOffset = 0;
+
   function renderEmpty() {
     removeEmpty();
-    const wrap = el("div", { class: "empty", id: "empty" });
-    if (!state.datasets.length) {
-      wrap.append(
-        el("h2", {}, "Drop a data file to start."),
-        el("p", {}, "Upload a CSV, Excel, JSON or Parquet file, then ask questions in plain language. Charts, tables, statistics and predictive models appear right here."),
-        el("div", { class: "empty-actions" },
-          el("button", { type: "button", class: "btn btn-primary", onclick: () => fileInput.click() }, "Choose a file"),
-          state.samples.map((s) => el("button", { type: "button", class: "btn btn-quiet", onclick: () => loadSample(s.name) }, `Try sample: ${s.label}`))));
-    } else {
-      const d = state.datasets[state.datasets.length - 1];
-      wrap.append(
-        el("h2", {}, `Ask about ${d.name}`),
-        el("p", {}, `${nf.format(d.rows)} rows and ${d.cols} columns are loaded. Start with one of these, or write your own question.`),
-        el("ul", { class: "suggest" }, d.suggestions.map((q) => el("li", {}, el("button", { type: "button", onclick: () => send(q) }, q)))));
-    }
+    const has = state.datasets.length > 0;
+    const d = has ? (state.datasets.find((x) => x.combined) || state.datasets[state.datasets.length - 1]) : null;
+    const ask = (q) => (has ? send(q) : (input.value = q, autosize(), input.focus()));
+    const icon = (path) => el("span", { class: "cap-ico", html: `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="${path}"/></svg>` });
+    const cards = el("div", { class: "caps" }, CAPS.map(([id, title, text, path]) => el("button", { type: "button", class: "cap",
+      onclick: () => (id === "upload" || !has ? fileInput.click() : send(CAP_PROMPTS[id])) }, icon(path), el("b", {}, title), el("span", {}, text))));
+    const pool = [...(d ? d.suggestions : []), ...GENERIC_QS].filter((q, k, a) => a.indexOf(q) === k);
+    const grid = el("div", { class: "try-grid" });
+    const fill = () => grid.replaceChildren(...Array.from({ length: 6 }, (_, k) => pool[(qOffset + k) % pool.length]).map((q) =>
+      el("button", { type: "button", class: "try", onclick: () => ask(q) }, el("span", {}, q), el("span", { class: "chev", "aria-hidden": "true" }, "›"))));
+    fill();
+    const wrap = el("div", { class: "hero", id: "empty" },
+      el("h2", { class: "hero-title" }, "Hi, I'm ", el("span", { class: "hero-name" }, "AI_DS"), "."),
+      el("p", { class: "hero-sub" }, has ? `${d.name}: ${nf.format(d.rows)} rows and ${d.cols} columns loaded. Ask a question, or start from a card below.`
+        : "Upload your data, ask a question, and get marketing insights: from exploring and charting the data to predictive models and recommendations."),
+      cards,
+      el("div", { class: "try-head" }, el("h3", {}, "Try asking…"),
+        el("button", { type: "button", class: "link refresh", onclick: () => { qOffset = (qOffset + 6) % pool.length; fill(); } }, "↻ Refresh")),
+      grid,
+      has ? null : el("div", { class: "empty-actions samples" }, el("span", { class: "muted" }, "No data handy? "),
+        state.samples.map((s) => el("button", { type: "button", class: "link", onclick: () => loadSample(s.name) }, `try the ${s.label} sample`))));
     thread.append(wrap);
+  }
+
+  // New chat: the current one is already saved under History.
+  async function newChat() {
+    if (!state.sid || state.busy) return;
+    try { await api(`/api/sessions/${state.sid}/chat`, { method: "DELETE" }); renderTranscript([]); input.focus(); }
+    catch (e) { showNotice(e.message); }
   }
 
   function addSystemLine(text) {
@@ -413,7 +446,7 @@
   function setBusy(b) {
     state.busy = b;
     sendBtn.disabled = b;
-    sendBtn.textContent = b ? "Working…" : "Send";
+    sendBtn.classList.toggle("busy", b);
   }
 
   async function send(text) {
@@ -582,7 +615,7 @@
   window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
 
   // Bridge for workspace.js (the manager pages); the chat above is the "Ask" page.
-  window.DSApp = { state, el, api, send, nodesFor, formatTurn, askNode, sysNode, loadSample, showNotice, renderUsage,
+  window.DSApp = { state, el, api, send, nodesFor, formatTurn, newChat, askNode, sysNode, loadSample, showNotice, renderUsage,
                    chooseFile: () => fileInput.click(), markdown };
 
   boot();
