@@ -3,6 +3,29 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-21: Presentation tells the story of your data
+
+**What changed**
+- **Presentation** is now a storyline deck built from the findings, not a set of charts:
+  1. title with the main takeaway;
+  2. executive summary: three findings and three actions;
+  3. where we stand (headline numbers);
+  4. one slide per key finding (the strongest customer groups, contact fatigue, who to target,
+     timing), each titled with the finding as a sentence, the evidence chart, and a "So what" box
+     with the recommended action;
+  5. the recommended contact plan and its expected gain over an even split;
+  6. risks & caveats (data issues, leakage, correlation vs cause);
+  7. next steps.
+- Churn files are told as a churn story (who is at risk, retention offers); campaign files compare
+  channels by return on ad spend. Everything is calculated from the data; no AI is needed.
+- The date range and saved contact plan are used when set. **Download all slides (PDF)** saves the deck.
+
+**How to test**
+1. Pull the update, restart the app, reload with Cmd+Shift+R.
+2. Load your bank file, open **Presentation**, and step through with ← →: every slide title should
+   state a finding, with a "So what" box on the right.
+3. Load the customer churn sample and check the deck talks about churn risk and retention.
+
 ## 2026-10-21: Meaningful news topics; clearer Ask layout
 
 **What changed**

@@ -532,26 +532,132 @@
   }
 
   /* ---- presentation ---- */
-  function pagePresent(f) {
+  /* ---- presentation: a storyline built from the findings (no AI; every number from the facts) ---- */
+  function storyFacts(f) {
     const ov = overall(f);
-    const segs = Object.entries(f.segments).flatMap(([col, rows]) => rows.filter((r) => !r.small && r.lift != null).map((r) => ({ ...r, col }))).sort((a, b) => b.lift - a.lift);
-    const makeSlides = () => [
-      el("div", { class: "slide title" }, el("p", { class: "ws-eyebrow" }, "Marketing review"), el("h2", {}, f.meta.dataset), el("p", {}, f.meta.period.label)),
-      el("div", { class: "slide" }, el("h2", {}, "Headline numbers"), kpiCards(f)),
-      f.trend ? el("div", { class: "slide" }, el("h2", {}, "Trend"), trendChart(f.trend.points, f.meta.kind === "campaign_performance" ? "roas" : "rate")) : null,
-      segs.length ? el("div", { class: "slide" }, el("h2", {}, "Best and worst groups"), rateBars([...segs.slice(0, 4), ...segs.slice(-3)].map((r) => ({ ...r, value: `${r.col}=${r.value}` })), ov)) : null,
-      ws.plan ? el("div", { class: "slide" }, el("h2", {}, "Contact plan (draft)"), stacked(ws.plan.rows, ws.plan.pool, ws.plan.reserve),
-        el("p", {}, `Expected ${word()}s: ${nf.format(Math.round(ws.plan.expected))} (${ws.plan.vs_even != null ? (ws.plan.vs_even >= 0 ? "+" : "") + pct(ws.plan.vs_even, 0) : ""} vs even split)`)) : null,
-      el("div", { class: "slide" }, el("h2", {}, "Alerts"), el("ul", { class: "attn" }, f.alerts.slice(0, 5).map((a) => el("li", {}, sevTag(a.severity), " ", a.title.replace(/`/g, ""))))),
-    ].filter(Boolean);
-    const slides = makeSlides();
+    const churn = word() === "churn";
+    const good = (r) => (churn ? -1 : 1) * (r.lift || 0);   // for churn, low is good
+    const cols = Object.entries(f.segments).map(([col, rows]) => {
+      const ok = rows.filter((r) => !r.small && r.lift != null);
+      if (ok.length < 2) return null;
+      const hi = ok.reduce((a, b) => (b.rate > a.rate ? b : a)), lo = ok.reduce((a, b) => (b.rate < a.rate ? b : a));
+      const separated = hi.ci[0] > lo.ci[1];
+      return { col, rows: ok, hi, lo, spread: separated ? hi.rate - lo.rate : 0 };
+    }).filter((c) => c && c.spread > 0).sort((a, b) => b.spread - a.spread);
+    return { ov, churn, good, cols };
+  }
+
+  const slide = (eyebrow, title, ...body) => el("div", { class: "slide story" },
+    el("p", { class: "ws-eyebrow" }, eyebrow), el("h2", { class: "slide-title" }, title), ...body);
+  const sowhat = (text, action) => el("aside", { class: "sowhat" }, el("p", { class: "sowhat-k" }, "So what"), el("p", {}, text),
+    action ? el("p", { class: "sowhat-act" }, "→ ", action) : null);
+  const two = (left, right) => el("div", { class: "slide-2col" }, el("div", {}, left), right);
+
+  async function buildDeck(f) {
+    const { ov, churn, cols } = storyFacts(f);
+    const W = word(), Wc = cap(W);
+    const k = Object.fromEntries(f.kpis.map((x) => [x.id, x]));
+    const deck = [], findings = [], actions = [];
+    const camp = f.meta.kind === "campaign_performance";
+
+    if (camp) {
+      const ch = Object.entries(f.segments)[0];
+      const rows = ch ? ch[1].filter((r) => r.roas != null) : [];
+      if (rows.length >= 2) {
+        const best = rows[0], worst = rows[rows.length - 1];
+        findings.push(`${best.value} returns ${best.roas.toFixed(1)}× its cost; ${worst.value} returns ${worst.roas.toFixed(2)}×.`);
+        actions.push(`Move budget from ${worst.value} toward ${best.value}, testing in steps.`);
+        deck.push(slide("Finding", `${best.value} is the most efficient ${ch[0]}; ${worst.value} the least`,
+          two(el("div", { class: "tbl-wrap" }, el("table", { class: "tbl ws-tbl" }, el("thead", {}, el("tr", {}, ["", "Spend", "ROAS", "CPA"].map((h) => el("th", {}, h)))),
+            el("tbody", {}, rows.map((r) => el("tr", {}, el("td", {}, r.value), el("td", { class: "num" }, fmt(r.spend, "money")), el("td", { class: "num" }, r.roas.toFixed(2)), el("td", { class: "num" }, fmt(r.cpa, "money"))))))),
+          sowhat(`Every dollar in ${best.value} returned ${best.roas.toFixed(1)} in revenue vs ${worst.roas.toFixed(2)} in ${worst.value}.`, `Shift a test budget from ${worst.value} to ${best.value} and measure the change.`))));
+      }
+    } else {
+      cols.slice(0, 3).forEach((c, n) => {
+        const top = churn ? c.lo : c.hi, bot = churn ? c.hi : c.lo;
+        const t = churn ? `${c.col} = ${c.hi.value} churns ${c.hi.lift.toFixed(1)}× the average; ${c.lo.value} only ${pct(c.lo.rate)}`
+          : `${c.col} = ${c.hi.value} converts ${c.hi.lift.toFixed(1)}× the average; ${c.lo.value} only ${pct(c.lo.rate)}`;
+        findings.push(churn ? `${c.col} = ${c.hi.value} churns most (${pct(c.hi.rate)} vs ${pct(ov)}).` : `${c.col} = ${c.hi.value} converts best (${pct(c.hi.rate)} vs ${pct(ov)}).`);
+        const act = churn ? `Put retention offers in front of ${c.col} = ${c.hi.value} first (${nf.format(c.hi.n)} customers).`
+          : `Prioritise ${c.col} = ${top.value} in the next campaign; deprioritise ${bot.value}.`;
+        if (n < 2) actions.push(act);
+        deck.push(slide(`Finding ${n + 1}`, t, two(rateBars(c.rows.slice(0, 8), ov),
+          sowhat(`${Wc} ranges from ${pct(c.lo.rate)} to ${pct(c.hi.rate)} across ${c.col} groups; the ranges don't overlap, so the gap is unlikely to be noise.`, act))));
+      });
+      const fat = f.fatigue;
+      if (fat && fat.drop_after && !churn) {
+        const first = fat.overall[0], after = fat.overall.find((p) => p.k === fat.drop_after + 1);
+        findings.push(`Calls after the ${fat.drop_after}${fat.drop_after === 1 ? "st" : fat.drop_after === 2 ? "nd" : fat.drop_after === 3 ? "rd" : "th"} rarely pay off (${pct(after.rate)} vs ${pct(first.rate)} on the first).`);
+        actions.push(`Cap contacts at ${fat.drop_after} per customer and re-use the freed calls.`);
+        deck.push(slide("Finding", `Calls after the ${fat.drop_after}${fat.drop_after === 1 ? "st" : fat.drop_after === 2 ? "nd" : fat.drop_after === 3 ? "rd" : "th"} contact rarely pay off`,
+          two(fatigueChart(fat.overall), sowhat(`${pct(first.rate)} convert on the first contact, ${pct(after.rate)} at contact ${after.k}.`, `Cap at ${fat.drop_after} contacts per customer.`))));
+      }
+      const m = f.model;
+      if (m && m.gains) {
+        deck.push(slide("Targeting", `The top 10% of customers by score hold ${pct(m.gains[0].cum_share_conv, 0)} of all ${W}s`,
+          two(el("div", { class: "gains" }, m.gains.slice(0, 5).map((g) => el("div", { class: "gain-row" }, el("span", {}, `Top ${g.decile * 10}%`),
+            el("span", { class: "gain-bar" }, el("i", { style: `width:${Math.round(g.cum_share_conv * 100)}%` })), el("b", {}, pct(g.cum_share_conv, 0))))),
+          sowhat(`A model using ${m.top_drivers.slice(0, 3).map((d) => d.feature).join(", ")} ranks customers (AUC ${m.auc.toFixed(2)}${m.excluded.length ? `; ${m.excluded.join(", ")} left out as leakage` : ""}).`,
+            churn ? "Contact the highest-risk 10–30% first with retention offers." : "Call the top-scored 30% first; they hold most of the expected conversions."))));
+      }
+    }
+    if (f.trend && f.trend.points.length >= 3) {
+      const key = camp ? "roas" : "rate";
+      const pts = f.trend.points.filter((p) => (p.n ?? 999) >= 30 && p[key] != null);
+      if (pts.length >= 3) {
+        const best = pts.reduce((a, b) => (b[key] > a[key] ? b : a)), worst = pts.reduce((a, b) => (b[key] < a[key] ? b : a));
+        const v = (p) => (camp ? p[key].toFixed(2) : pct(p[key]));
+        deck.push(slide("Timing", `${camp ? "ROAS" : Wc} peaked in ${best.period} (${v(best)}) and was lowest in ${worst.period} (${v(worst)})`,
+          two(trendChart(f.trend.points, key), sowhat(`Results vary by period; timing is a lever as well as targeting.`, `Plan the heaviest pushes for periods like ${best.period}; investigate what changed in ${worst.period}.`))));
+      }
+    }
+    // the recommended plan: performance-led vs an even split
+    let planSlide = null;
+    if (!camp && !churn && cols.length) {
+      try {
+        const split_by = cols[0].col;
+        const p = ws.plan || await api(`/api/sessions/${state.sid}/plan`, { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pool: 10000, reserve_pct: 0.1, alpha: 1, split_by, max_per_customer: (f.fatigue && f.fatigue.drop_after) || 3, dataset: ws.factsFor }) });
+        if (p.vs_even != null) {
+          actions.unshift(`Allocate calls by past performance: about ${p.vs_even >= 0 ? "+" : ""}${pct(p.vs_even, 0)} expected ${W}s vs an even split.`);
+          planSlide = slide("Recommendation", `Allocating ${nf.format(p.pool)} calls by performance yields ~${nf.format(Math.round(p.expected))} ${W}s, ${p.vs_even >= 0 ? "+" : ""}${pct(p.vs_even, 0)} vs an even split`,
+            two(stacked(p.rows, p.pool, p.reserve), sowhat(`Expected range ${nf.format(Math.round(p.expected_ci[0]))}–${nf.format(Math.round(p.expected_ci[1]))} ${W}s, from past rates and the fatigue curve; ${nf.format(p.reserve)} calls held back to test.`,
+              "Run this split for one cycle against a hold-out group to confirm the uplift.")));
+        }
+      } catch (_) { /* plan not available for this data */ }
+    }
+    const risks = f.alerts.filter((a) => a.kind === "data" || a.severity === "high").slice(0, 4);
+    const intro = [
+      el("div", { class: "slide title" }, el("p", { class: "ws-eyebrow" }, "Marketing review"),
+        el("h2", {}, camp ? `What drives return on ad spend` : churn ? `Who churns, and what to do about it` : `Who converts, and where to put the next calls`),
+        el("p", {}, `${f.meta.dataset} · ${f.meta.period.label} · ${nf.format(f.meta.rows)} rows`),
+        findings[0] ? el("p", { class: "takeaway" }, findings[0]) : null),
+      slide("Executive summary", "Three findings, three actions", el("div", { class: "exec" },
+        el("div", {}, el("h3", {}, "What we found"), el("ol", {}, findings.slice(0, 3).map((t) => el("li", {}, t)))),
+        el("div", {}, el("h3", {}, "What to do"), el("ol", {}, actions.slice(0, 3).map((t) => el("li", {}, t)))))),
+      slide("Where we stand", k.conversion_rate ? `${pct(k.conversion_rate.value)} of ${nf.format(k.customers.value)} customers ${churn ? "churned" : "converted"} (${f.meta.period.label})`
+        : `${f.meta.dataset}: ${f.meta.period.label}`, kpiCards(f)),
+    ];
+    const outro = [
+      risks.length ? slide("Risks & caveats", "Read these before acting on the numbers", el("ul", { class: "attn" },
+        risks.map((a) => el("li", {}, sevTag(a.severity), " ", el("b", {}, a.title.replace(/`/g, "")), el("span", { class: "muted" }, ` ${a.why}`))),
+        el("li", {}, sevTag("info"), " ", el("b", {}, "Associations, not proof of cause."), el("span", { class: "muted" }, " Confirm big changes with a test against a hold-out group.")))) : null,
+      slide("Next steps", "Proposed next steps", el("ol", { class: "steps" },
+        [...actions.slice(0, 3), "Run the change for one cycle with a hold-out group and compare results.", "Review this deck again with the next month of data."].map((t) => el("li", {}, t)))),
+    ];
+    return [...intro, ...deck, planSlide, ...outro].filter(Boolean);
+  }
+
+  async function pagePresent(f) {
+    const slides = await buildDeck(f);
     ws.slide = Math.min(ws.slide || 0, slides.length - 1);
     const holder = el("div", { class: "deck" }, slides[ws.slide]);
-    const nav = (d) => { ws.slide = Math.max(0, Math.min(slides.length - 1, ws.slide + d)); holder.replaceChildren(slides[ws.slide]); count.textContent = `${ws.slide + 1} / ${slides.length}`; };
     const count = el("span", {}, `${ws.slide + 1} / ${slides.length}`);
+    const nav = (d) => { ws.slide = Math.max(0, Math.min(slides.length - 1, ws.slide + d)); holder.replaceChildren(slides[ws.slide]); count.textContent = `${ws.slide + 1} / ${slides.length}`; };
     ws.keyNav = nav;
-    return [head("Intelligence", "Presentation", "Slides for the weekly meeting, built from this workspace. Use ← → to move. Download saves every slide as a PDF (choose \"Save as PDF\" in the print dialog).",
-      btn("Download all slides (PDF)", () => printDeck(makeSlides(), f))), holder, el("div", { class: "deck-nav" }, btn("← Back", () => nav(-1)), count, btn("Next →", () => nav(1)))];
+    const dots = el("div", { class: "deck-dots" }, slides.map((_, n) => el("button", { type: "button", "aria-label": `Slide ${n + 1}`, onclick: () => nav(n - ws.slide) })));
+    return [head("Intelligence", "Presentation", "A storyline built from your data: each slide states one finding, shows the evidence and says what to do. Use ← → to move. Download saves every slide as a PDF (choose \"Save as PDF\" in the print dialog).",
+      btn("Download all slides (PDF)", async () => printDeck(await buildDeck(f), f))), holder, el("div", { class: "deck-nav" }, btn("← Back", () => nav(-1)), count, btn("Next →", () => nav(1))), dots];
   }
 
   // Print every slide, one per page: the browser's print dialog offers "Save as PDF".

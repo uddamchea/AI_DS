@@ -537,3 +537,17 @@ button { cursor: pointer; }
 .tile-cmp { margin-top: 4px !important; line-height: 1.35; }
 .turn > .sources, .turn > .sources-empty, .turn > .how { font-size: 13px; }
 .ask .who { color: #fff; }
+/* storyline deck */
+.slide.story { display: grid; gap: 14px; }
+.slide-title { font-size: 24px; line-height: 1.25; margin: 0; max-width: 60ch; }
+.slide-2col { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(220px, 1fr); gap: 20px; align-items: start; }
+.sowhat { background: var(--c1-soft); border-left: 3px solid var(--c1); border-radius: 8px; padding: 12px 14px; }
+.sowhat p { margin: 0 0 8px; } .sowhat-k { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--c1); font-weight: 700; }
+.sowhat-act { font-weight: 600; margin-bottom: 0 !important; }
+.slide .takeaway { margin-top: 18px; font-size: 18px; color: var(--c1); font-weight: 600; }
+.exec { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } .exec h3 { margin: 0 0 8px; font-size: 15px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .08em; }
+.exec li, .steps li { margin: 6px 0; line-height: 1.45; }
+.gains { display: grid; gap: 8px; } .gain-row { display: grid; grid-template-columns: 80px 1fr 48px; gap: 10px; align-items: center; }
+.gain-bar { background: var(--ws-card-2); border-radius: 4px; height: 14px; overflow: hidden; } .gain-bar i { display: block; height: 100%; background: var(--c1); }
+.deck-dots { display: flex; justify-content: center; gap: 6px; } .deck-dots button { width: 8px; height: 8px; border-radius: 50%; border: 0; background: var(--rule); padding: 0; }
+@media (max-width: 900px) { .slide-2col, .exec { grid-template-columns: 1fr; } }

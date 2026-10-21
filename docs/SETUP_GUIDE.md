@@ -128,7 +128,7 @@ for other commands.
 5. **Industry updates:** the app guesses your industry from the data (or asks you), then
    **Fetch latest news** shows recent articles with pictures.
 6. **Ask:** the chat. Type a question about your data.
-7. **Presentation:** meeting slides; use the ← → keys. **Download all slides (PDF)** saves the
+7. **Presentation:** a ready-made storyline deck (findings, evidence, actions); use the ← → keys. **Download all slides (PDF)** saves the
    whole deck (choose "Save as PDF" in the print window).
 8. Use **◐** (top right) for a light or dark theme.
 
