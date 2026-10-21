@@ -3,6 +3,28 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-21: Meaningful news topics; clearer Ask layout
+
+**What changed**
+- **Industry updates topics** are now themes by meaning, not single headline words. Each industry
+  has its own themes (digital advertising: Measurement & attribution, Retail & commerce media,
+  CTV & streaming, Social platforms, Search, Agencies, Creative & brand) plus general ones
+  (AI & automation, Privacy & data, Regulation & legal, Deals & funding, Earnings & budgets,
+  Customer experience). Only themes found in at least two fetched articles are shown, with counts.
+- **Ask:**
+  - your question is a right-aligned blue bubble labelled "You"; answers are cards labelled "AI_DS";
+  - the conversation uses more of the screen width;
+  - number tiles show one figure (e.g. "ROAS 31.3") with a short caption, instead of whole sentences;
+    lines without a figure move into the text;
+  - "Looked up in…" and "How this was calculated" sit below the answer.
+
+**How to test**
+1. Pull the update, restart the app, reload with Cmd+Shift+R.
+2. **Industry updates:** fetch news; the buttons show themes like "AI & automation · 5".
+3. **Ask** (needs your API key): ask "Which channels are most efficient?" on the marketing
+   campaigns sample. Your question appears on the right in blue; the answer card has short
+   number tiles.
+
 ## 2026-10-21: Industry update topics come from the news itself
 
 **What changed**

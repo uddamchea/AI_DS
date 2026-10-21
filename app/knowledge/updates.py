@@ -83,6 +83,34 @@ ways way make makes made get gets inside here heres via""".split())
 GENERIC_TAGS = {"news", "uncategorized", "featured", "top stories", "latest", "articles", "blog", "home"}
 MAX_ITEMS = 400
 MAX_TOPICS = 10
+
+# Themes by meaning: an article belongs to a theme when its headline, summary or categories use any of
+# the theme's terms. General themes apply to every industry; each industry adds its own.
+THEMES_COMMON = {
+    "AI & automation": r"\bai\b|artificial intelligence|generative|genai|chatgpt|openai|llm|machine learning|automat|agentic|copilot",
+    "Privacy & data": r"privacy|cookie|consent|gdpr|ccpa|first-party|third-party data|data clean room|tracking|identity|signal loss",
+    "Regulation & legal": r"regulat|lawsuit|antitrust|\bftc\b|\bcfpb\b|\bfcc\b|\bsec\b|court|fine[sd]?\b|ban\b|legislat|compliance|policy",
+    "Deals & funding": r"acqui|merger|\bm&a\b|buys|bought|funding|raises \$|investment|ipo\b|stake|partnership|partners with",
+    "Earnings & budgets": r"earnings|revenue|quarter|q[1-4]\b|profit|budget|spend(ing)?\b|forecast|outlook|billion|layoff|cuts?\b",
+    "Customer experience": r"customer experience|loyalty|retention|churn|personali[sz]|satisfaction|\bcx\b|service",
+}
+THEMES_BY_INDUSTRY = {
+    "advertising": {"Measurement & attribution": r"measure|attribution|viewab|incrementality|attention metric|\bmmm\b|audience measurement|nielsen",
+                    "Retail & commerce media": r"retail media|commerce media|amazon ads|walmart connect|instacart",
+                    "CTV & streaming": r"\bctv\b|connected tv|streaming|netflix|youtube|\bfast\b channels|hulu|roku",
+                    "Social platforms": r"tiktok|meta\b|facebook|instagram|snap|pinterest|reddit|\bx\b|threads|linkedin",
+                    "Search": r"search|google ads|\bseo\b|bing|perplexity",
+                    "Agencies & holding groups": r"agency|agencies|wpp|omnicom|publicis|ipg|dentsu|havas|pitch",
+                    "Creative & brand": r"creative|brand|campaign|ad of the|super bowl|influencer|creator"},
+    "banking": {"Deposits & rates": r"deposit|interest rate|rates?\b|fed\b|yield|savings", "Lending & credit": r"loan|lending|credit|mortgage|card",
+                "Payments": r"payment|pay\b|fintech|wallet|real-time|zelle|stablecoin", "Fraud & risk": r"fraud|scam|risk|cyber|breach"},
+    "telecom": {"Pricing & bundles": r"price|pricing|bundle|plan|fee", "Broadband & fiber": r"broadband|fiber|5g|wireless|cable|bead",
+                "Churn & subscribers": r"churn|subscriber|net adds|postpaid|prepaid"},
+    "retail": {"E-commerce": r"e-?commerce|online|amazon|shopify|marketplace|delivery", "Stores": r"store|mall|footfall|closing|opens",
+               "Pricing & tariffs": r"price|tariff|discount|promotion|inflation", "Loyalty & membership": r"loyalty|member|rewards"},
+}
+THEMES_BY_INDUSTRY["saas"] = {"Cloud & platforms": r"cloud|aws|azure|platform|saas", "Security": r"security|breach|cyber|ransomware"}
+THEMES_BY_INDUSTRY["healthcare"] = {"Payers & insurance": r"payer|insur|medicare|medicaid|coverage", "Providers & hospitals": r"hospital|provider|clinic|health system"}
 TIME_LIMIT = 20.0            # seconds for a whole "Fetch latest news"
 REQUEST_TIMEOUT = 8.0        # seconds per request
 OG_PER_SOURCE = 3            # article pages opened per source to find a missing picture
@@ -234,21 +262,21 @@ def tags_for(title: str, categories: list[str] | None = None) -> list[str]:
     return out[:20]
 
 
-def topics_from(items_: list[dict], industry_label: str = "") -> list[dict]:
-    """Topics present in at least two fetched articles, most common first; phrases beat their single words."""
+def themes_for(industry_id: str) -> dict[str, str]:
+    return {**THEMES_BY_INDUSTRY.get(industry_id, {}), **THEMES_COMMON}
+
+
+def item_themes(item: dict, industry_id: str) -> list[str]:
+    text = " ".join([item.get("title", ""), item.get("summary", ""), " ".join(item.get("tags") or [])])
+    return [name for name, rx in themes_for(industry_id).items() if re.search(rx, text, re.I)]
+
+
+def topics_from(items_: list[dict], industry_id: str = "marketing") -> list[dict]:
+    """Themes (by meaning) found in the fetched articles, most common first; at least two articles each."""
     from collections import Counter
 
-    skip = {w for w in re.findall(r"[a-z]+", industry_label.lower())} | {"marketing"}
-    counts = Counter(t for i in items_ for t in set(i.get("tags") or tags_for(i.get("title", ""))))
-    picked: list[str] = []
-    ranked = sorted(counts.items(), key=lambda kv: (-kv[1], -kv[0].count(" "), kv[0]))   # phrases first on ties
-    for t, n in ranked:
-        if n < 2 or t in skip or any(t in p.split() for p in picked if " " in p):
-            continue
-        picked.append(t)
-        if len(picked) >= MAX_TOPICS:
-            break
-    return [{"topic": t, "count": counts[t]} for t in picked]
+    counts = Counter(t for i in items_ for t in item_themes(i, industry_id))
+    return [{"topic": t, "count": n} for t, n in counts.most_common(MAX_TOPICS) if n >= 2]
 
 
 def og_image(page: bytes, url: str) -> str:
@@ -275,7 +303,7 @@ def load() -> list[dict]:
 def items(source: str | None = None, topic: str | None = None, limit: int = 100, industry: str | None = None) -> list[dict]:
     out = [i for i in load() if (not source or i["source"] == source)
            and (not industry or i.get("industry", "marketing") == industry)
-           and (not topic or topic in (i.get("tags") or tags_for(i.get("title", ""))))]
+           and (not topic or topic in item_themes(i, industry or i.get("industry", "marketing")))]
     return out[:limit]
 
 

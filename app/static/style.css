@@ -521,3 +521,19 @@ button { cursor: pointer; }
 .range-label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
 .range select, .range input { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 4px 6px; color: var(--ink); color-scheme: inherit; }
 .range-flag { color: var(--c2); font-weight: 600; }
+
+/* ---------- Ask: wider thread, clear who-said-what ---------- */
+.thread { max-width: 1120px; }
+.composer-inner, .composer .hint { max-width: 1120px; }
+.ask-row { display: flex; justify-content: flex-end; margin: 30px 0 14px; }
+.thread > .ask-row:first-child { margin-top: 0; }
+.ask-row .ask { margin: 0; max-width: min(720px, 80%); border-left: 0; padding: 10px 14px; border-radius: 14px 14px 4px 14px;
+  background: var(--c1); color: #fff; font-weight: 500; }
+.ask .who { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .8; margin-bottom: 2px; }
+.who { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--c1); font-weight: 700; }
+.insight .prose, .insight ul.loose { max-width: none; font-family: var(--sans); font-size: 15px; }
+.insight-answer { font-size: 16.5px; }
+.tile-value { font-size: 24px; line-height: 1.15; }
+.tile-cmp { margin-top: 4px !important; line-height: 1.35; }
+.turn > .sources, .turn > .sources-empty, .turn > .how { font-size: 13px; }
+.ask .who { color: #fff; }

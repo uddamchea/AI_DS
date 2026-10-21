@@ -57,7 +57,7 @@
 
   /* ---------- node builders ---------- */
   const proseNode = (text) => el("div", { class: "prose", html: markdown(text) });
-  const askNode = (text) => el("div", { class: "ask" }, text);
+  const askNode = (text) => el("div", { class: "ask-row" }, el("div", { class: "ask" }, el("span", { class: "who" }, "You"), el("div", {}, text)));
   const sysNode = (text) => el("p", { class: "sysline" }, text.replace(" x ", " × "));
   const errorNode = (text) => el("div", { class: "error-line", role: "alert" }, text);
 
@@ -163,12 +163,16 @@
     return out;
   }
 
+  // "Label: value (comparison)". The value shown big is the first figure only; any extra words become a caption.
+  const FIGURE = /(?:\b[A-Z]{2,5}\s)?[-+]?[$€£]?\d(?:[\d,.]*\d)?\s*(?:%|[kKmMbB]\b|x\b|×)?/;
   function tileNode(text) {
     const m = text.match(/^(.+?):\s*(.+?)(?:\s*\(([^()]*)\))?\s*$/);
-    if (!m) return el("div", { class: "tile" }, el("p", { class: "tile-value small" }, text));
-    const cmp = m[3] || "";
+    if (!m || !FIGURE.test(m[2])) return null;
+    const fig = m[2].match(FIGURE)[0].trim();
+    const rest = m[2].replace(fig, "").replace(/^[\s,;:–-]+|[\s,;:–-]+$/g, "").replace(/^(and|with|on)\s+/i, "");
+    const cmp = [m[3] || "", rest].filter(Boolean).join(" · ");
     const dir = /\b(up|higher|more|above|increase|\+)/i.test(cmp) ? "up" : /\b(down|lower|less|below|decrease|-\d)/i.test(cmp) ? "down" : "";
-    return el("div", { class: "tile" }, el("p", { class: "tile-label" }, m[1]), el("p", { class: "tile-value" }, m[2]),
+    return el("div", { class: "tile" }, el("p", { class: "tile-label" }, m[1]), el("p", { class: "tile-value" }, fig),
       cmp ? el("p", { class: `tile-cmp ${dir}` }, (dir === "up" ? "▲ " : dir === "down" ? "▼ " : "") + cmp) : null);
   }
 
@@ -189,11 +193,14 @@
     turn.dataset.formatted = "1";
     label.remove();
     const sec = sectionsOf(prose);
-    const card = el("article", { class: "insight" });
+    const card = el("article", { class: "insight" }, el("span", { class: "who" }, "AI_DS"));
     card.append(el("div", { class: "insight-answer" }, ...first.childNodes));
     first.remove();
-    const nums = (sec["key numbers"] || []).flatMap((n) => [...n.querySelectorAll("li")].map((li) => li.textContent.trim()));
-    if (nums.length) card.append(el("div", { class: "tiles" }, nums.slice(0, 4).map(tileNode)));
+    const nums = (sec["key numbers"] || []).flatMap((n) => [...n.querySelectorAll("li")]);
+    const tiles = [], loose = [];
+    for (const li of nums) { const t = tiles.length < 4 && tileNode(li.textContent.trim()); if (t) tiles.push(t); else loose.push(li); }
+    if (tiles.length) card.append(el("div", { class: "tiles" }, tiles));
+    if (loose.length) card.append(el("ul", { class: "prose loose" }, loose));
     const evidence = [...turn.querySelectorAll(":scope > .figure, :scope > .table-block, :scope > .files")];
     if (evidence.length) card.append(el("div", { class: "evidence" }, evidence));
     const meaning = [...(sec["what it means"] || []), ...sec._rest];
@@ -209,8 +216,7 @@
       qs.slice(0, 3).map((q) => el("button", { type: "button", class: "chip", onclick: () => send(q) }, q))));
     const how = turn.querySelector(":scope > .how");
     if (how) turn.append(how);   // evidence first, method after
-    const src = turn.querySelector(":scope > .sources, :scope > .sources-empty");
-    if (src) turn.append(src);
+    turn.append(...turn.querySelectorAll(":scope > .sources, :scope > .sources-empty"));   // all lookups below the answer
   }
 
   /* ---------- rail (data dictionary) ---------- */

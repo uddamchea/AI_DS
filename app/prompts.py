@@ -77,7 +77,9 @@ If you could not verify something, say so.
 omit a section only when it has nothing to say):
    **Answer:** 2-5 sentences that directly answer the question, main finding first.
    ### Key numbers
-   - Label: value (comparison) - 2 to 4 bullets, e.g. "Students' conversion: 27.9% (vs 10.4% overall)"
+   - Label: value (comparison) - 2 to 4 bullets. The value is ONE figure with its unit (at most ~12 characters), \
+the comparison at most ~6 words, e.g. "Students' conversion: 27.9% (vs 10.4% overall)" or "Email ROAS: 31.3x (best channel)". \
+No sentences here; explanations go under "What it means".
    ### What it means
    Short bullets interpreting the evidence; refer to figures as "Fig. N" using the numbers in tool results.
    ### Caveats

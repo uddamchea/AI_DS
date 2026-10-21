@@ -388,9 +388,13 @@ def test_fatigue_by_segment_for_the_campaign_planner(bank_facts):
     assert all(len(bank_facts["segments"][c]) for c in {k.split("=")[0] for k in by})
 
 
-def test_topics_come_from_what_was_fetched():
-    its = [{"title": "Deposit rates rise again", "tags": updates.tags_for("Deposit rates rise again", ["Deposits"])},
-           {"title": "Why deposit rates matter", "tags": updates.tags_for("Why deposit rates matter", ["Deposits"])},
-           {"title": "Banking app outage", "tags": updates.tags_for("Banking app outage")}]
-    t = {x["topic"]: x["count"] for x in updates.topics_from(its, "Banking & financial services")}
-    assert t == {"deposit rates": 2, "deposits": 2}       # phrase wins over its words; singletons and industry words dropped
+def test_topics_are_meaning_based_themes_from_fetched_articles():
+    its = [{"title": "Google faces antitrust ruling on ad tech", "summary": ""},
+           {"title": "FTC fines data broker over consent", "summary": "privacy"},
+           {"title": "Netflix expands its ad-supported streaming tier", "summary": ""},
+           {"title": "Roku launches new CTV ad formats", "summary": ""},
+           {"title": "Big brands bet billions", "summary": ""}]
+    t = {x["topic"]: x["count"] for x in updates.topics_from(its, "advertising")}
+    assert t["Regulation & legal"] == 2 and t["CTV & streaming"] == 2
+    assert not any(k in t for k in ("big", "billion", "google"))   # no single headline words
+    assert all(n >= 2 for n in t.values())
