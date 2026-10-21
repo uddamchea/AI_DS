@@ -85,6 +85,7 @@ possible:
 | Writing code for a large item, once the plan is settled | A builder helper, when the chat model is Opus | **Sonnet** |
 | Checking the finished change against the project rules | `reviewer` helper, once per item | **Sonnet** |
 | Updating the README, changelog and handoff | `doc-writer` helper, or directly if it's a few lines | **Sonnet** |
+| Keeping charts on-brand (colors, light/dark, print) | `chart-stylist` helper | **Sonnet** |
 
 Rules Claude follows:
 
@@ -134,8 +135,8 @@ Never paste the contents of `.env`.
 
 ## Configuration in this repo
 
-- `.claude/agents/test-runner.md` (Haiku), `reviewer.md` and `doc-writer.md` (Sonnet): the helpers
-  above, each pinned to its model.
+- `.claude/agents/test-runner.md` (Haiku), `reviewer.md`, `doc-writer.md` and `chart-stylist.md` (Sonnet):
+  the helpers above, each pinned to its model. `chart-stylist` keeps every chart on Backstory's blue/orange scheme.
 - `.claude/settings.json`: Sonnet at medium effort for anyone opening the repo in Claude Code
   directly.
 - `CLAUDE.md`: Claude's standing instructions, kept short because it is loaded into every message.

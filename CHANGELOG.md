@@ -3,6 +3,24 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-21: Chart stylist: every chart in Backstory colors
+
+**What changed**
+- A dedicated **chart stylist** now restyles every chart the AI produces in Ask, just before you
+  see it, even when the AI's code picked its own colors:
+  - blue first, orange second, then their lighter and darker shades (each chart panel starts with blue);
+  - heatmaps run blue ↔ orange; other color scales use a blue ramp;
+  - titles on the left, clean axes, light gridlines, legends without boxes; grays stay gray.
+  It runs on your computer: no extra AI calls, no extra cost.
+- A matching helper for developers, `chart-stylist` (in `.claude/agents/`), keeps future chart work
+  on the same scheme in the app pages, the presentation and the PDF.
+
+**How to test** (needs your API key)
+1. Pull the update, restart the app, reload with Cmd+Shift+R.
+2. In Ask, request a chart in other colors, e.g. "Plot conversions by channel as red and green bars
+   and a viridis heatmap of the correlations".
+3. The chart comes back in blue and orange, titled on the left, with a blue-to-orange heatmap.
+
 ## 2026-10-21: Every answer is a card; fewer cut-off answers
 
 **What changed**

@@ -126,6 +126,10 @@ def main() -> None:
         names = []
         for i, num in enumerate(plt.get_fignums()):
             fig = plt.figure(num)
+            try:
+                plotstyle.restyle(fig)   # the chart stylist: house colors whatever the code chose
+            except Exception:  # noqa: BLE001 - never lose a chart over styling
+                pass
             name = f"fig_{int(time.time() * 1000)}_{i}.png"
             fig.savefig(os.path.join(outputs, name), dpi=160, bbox_inches="tight")
             names.append(name)

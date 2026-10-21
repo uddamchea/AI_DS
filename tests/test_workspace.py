@@ -514,3 +514,30 @@ def test_remove_and_replace_datasets(api):
                  files={"files": ("x.exe", io.BytesIO(b"nope"), "application/octet-stream")})
     assert bad.status_code == 400
     assert c.get(f"/api/sessions/{sid}").json()["datasets"][0]["rows"] == 500    # a rejected upload keeps the old file
+
+
+def test_chart_stylist_recolors_any_chart_to_backstory_colors():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import to_hex
+
+    from app import plotstyle
+
+    plotstyle.apply()
+    fig, (a, b) = plt.subplots(1, 2)
+    a.bar(["x", "y"], [3, 4], color="red", label="sales")
+    a.plot([0, 1], [2, 3], color="green", label="trend")
+    a.axhline(1, color="gray")                       # neutral reference line stays gray
+    a.set_title("Sales by store")
+    a.legend()
+    im = b.imshow([[0, 1], [1, 0]], cmap="viridis")
+    plotstyle.restyle(fig)
+    assert to_hex(a.patches[0].get_facecolor()) == plotstyle.PALETTE[0]        # first colour seen -> blue
+    assert to_hex(a.get_lines()[0].get_color()) == plotstyle.PALETTE[1]        # second -> orange
+    assert to_hex(a.get_lines()[1].get_color()) == "#808080"
+    assert im.get_cmap().name == "ds_seq"
+    assert a.get_title(loc="left") == "Sales by store" and a.get_title() == ""
+    handles = a.get_legend().legend_handles
+    assert {to_hex(h.get_facecolor()) if not hasattr(h, "get_linestyle") or h.__class__.__name__ != "Line2D" else to_hex(h.get_color()) for h in handles} == set(plotstyle.PALETTE[:2])
+    plt.close(fig)
