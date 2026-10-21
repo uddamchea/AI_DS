@@ -433,7 +433,7 @@
       const data = await api(`/api/sessions/${state.sid}/upload`, { method: "POST", body: form });
       applyDatasets(data);
       const comb = data.datasets.find((d) => d.combined);
-      showNotice(`Loaded ${files.map((f) => f.name).join(", ")}.` + (comb ? ` Related files are joined into "combined" (${nf.format(comb.rows)} rows); see Data model.` : ""), "info");
+      showNotice(`Loaded ${files.map((f) => f.name).join(", ")}.` + (comb ? ` Related files are joined into "combined" (${nf.format(comb.rows)} rows).` : ""), "info");
     } catch (e) {
       showNotice(`Upload failed: ${e.message}`);
     } finally {

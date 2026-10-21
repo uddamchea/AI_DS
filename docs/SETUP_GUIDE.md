@@ -124,13 +124,14 @@ for other commands.
    to see how a number was calculated.
 3. **Segments:** pick "Split by" to compare customer groups; the whiskers show the likely range.
 4. **Contact planner** (needs a customer file with a yes/no result, such as the bank marketing
-   file): set the number of calls, move the sliders, then **Save draft** or **Export CSV**.
-5. **Industry updates:** the app guesses your industry from the data (or asks you), then
+   file): set the number of calls, move the sliders, then **Save draft** or **Export CSV**. Scroll down for a **Group brief** on any one group.
+5. **Predictions:** click **Build the model** to see how well the outcome can be predicted, what drives it, a ranked customer list to download, and a **What if…** calculator.
+6. **Industry updates:** the app guesses your industry from the data (or asks you), then
    **Fetch latest news** shows recent articles with pictures.
-6. **Ask:** the chat. Type a question about your data.
-7. **Presentation:** a ready-made storyline deck (findings, evidence, actions); use the ← → keys. **Download all slides (PDF)** saves the
+7. **Ask:** the chat. Type a question about your data.
+8. **Presentation:** a ready-made storyline deck (findings, evidence, actions); use the ← → keys. **Download all slides (PDF)** saves the
    whole deck (choose "Save as PDF" in the print window).
-8. Use **◐** (top right) for a light or dark theme.
+9. Use **◐** (top right) for a light or dark theme.
 
 Closing the tab deletes your uploaded data from the app. Past chats and saved plans
 stay under **History** in the menu.

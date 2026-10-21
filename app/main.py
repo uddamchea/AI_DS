@@ -345,6 +345,68 @@ def _get_facts(s: Session, name: str | None = None, roles: dict | None = None) -
     return f
 
 
+# ---------------------------------------------------------------- predictions page
+
+class ModelRequest(BaseModel):
+    dataset: str | None = None
+    target: str | None = None
+    positive: str | None = None
+    exclude: list[str] = []
+
+
+def _frame_in_range(s: Session, d: dict):
+    import pandas as pd
+
+    df = pd.read_pickle(d["pkl"])
+    roles = _get_facts(s, d["name"])["meta"]["roles"]
+    return facts_mod.apply_range(df, roles, _range(s, d["name"])), roles
+
+
+@app.post("/api/sessions/{sid}/model")
+def train_model(sid: str, req: ModelRequest):
+    from . import modeling
+
+    s = _session(sid)
+    d = _dataset(s, req.dataset)
+    df, roles = _frame_in_range(s, d)
+    try:
+        bundle, report = modeling.train(df, roles, req.target, req.positive, req.exclude)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    scores = modeling.score(bundle, df)
+    ranked = df.assign(score=scores.round(4)).sort_values("score", ascending=False)
+    idcol = roles.get("id") or next((c for c in df.columns if c.lower().endswith("id") and df[c].is_unique), None)
+    show = [c for c in [idcol, *[x["feature"] for x in report["drivers"][:4]]] if c and c in df.columns]
+    top = ranked.head(25)
+    report["top_rows"] = {"columns": ["rank", *show, "chance"],
+                          "rows": [[i + 1, *[str(v) for v in r[show]], float(r["score"])] for i, (_, r) in enumerate(top.iterrows())]}
+    out = s.dir / "outputs" / f"predictions_{d['name']}.csv"
+    ranked.assign(rank=range(1, len(ranked) + 1)).to_csv(out, index=False)
+    report["download"] = f"/api/sessions/{sid}/files/{out.name}?download=1"
+    report["dataset"] = d["name"]
+    if not hasattr(s, "models"):
+        s.models = {}
+    s.models[d["name"]] = bundle
+    return report
+
+
+class WhatIfRequest(BaseModel):
+    dataset: str | None = None
+    values: dict = {}
+
+
+@app.post("/api/sessions/{sid}/model/predict")
+def what_if(sid: str, req: WhatIfRequest):
+    from . import modeling
+
+    s = _session(sid)
+    d = _dataset(s, req.dataset)
+    bundle = getattr(s, "models", {}).get(d["name"])
+    if bundle is None:
+        raise HTTPException(409, "Train a model first.")
+    return {"probability": modeling.predict_one(bundle, req.values)}
+
+
 class RangeRequest(BaseModel):
     dataset: str | None = None
     start: str | None = None   # ISO date, or a month name ("may") for month-only data

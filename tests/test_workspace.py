@@ -462,3 +462,34 @@ def test_ad_platform_star_schema_daily_table_is_main_and_lookups_join(tmp_path):
     k = {x["id"]: x["value"] for x in f["kpis"]}
     assert f["meta"]["kind"] == "campaign_performance" and abs(k["roas"] - 12.5 * n / loaded["spend"].sum()) < 1e-9
     assert abs(k["ctr"] - loaded["clicks"].sum() / loaded["impressions"].sum()) < 1e-12   # totals, not averaged daily rates
+
+
+def test_modeling_trains_explains_and_answers_what_if():
+    from app import modeling
+    from app.facts import detect_roles
+
+    df = bankish(5000)
+    bundle, rep = modeling.train(df, detect_roles(df))
+    assert rep["target"] == "y" and rep["positive"] == "yes" and "duration" in rep["excluded"]
+    assert 0.5 < rep["auc"] <= 1 and rep["drivers"][0]["feature"] in ("poutcome", "job")
+    assert rep["gains"][-1]["cum_share"] == pytest.approx(1.0) and "ranks a real yes" in rep["plain"]
+    hi = modeling.predict_one(bundle, {"poutcome": "success", "job": "student"})
+    lo = modeling.predict_one(bundle, {"poutcome": "unknown", "job": "blue-collar"})
+    assert 0 <= lo < hi <= 1
+    with pytest.raises(ValueError):
+        modeling.train(df, {}, target="job")      # not yes/no
+
+
+def test_model_api_scores_every_row_and_what_if(api):
+    c, sid = api
+    c.post(f"/api/sessions/{sid}/samples/telco_churn")
+    assert c.post(f"/api/sessions/{sid}/model/predict", json={"values": {}}).status_code == 409
+    r = c.post(f"/api/sessions/{sid}/model", json={}).json()
+    assert r["target"] == "churn" and len(r["top_rows"]["rows"]) == 25
+    scores = [row[-1] for row in r["top_rows"]["rows"]]
+    assert scores == sorted(scores, reverse=True)
+    csv_text = c.get(r["download"]).text
+    assert csv_text.splitlines()[0].endswith("score,rank") and len(csv_text.splitlines()) == 2001
+    p = c.post(f"/api/sessions/{sid}/model/predict", json={"values": {"contract": "Month-to-month"}}).json()["probability"]
+    q = c.post(f"/api/sessions/{sid}/model/predict", json={"values": {"contract": "Two year"}}).json()["probability"]
+    assert p > q

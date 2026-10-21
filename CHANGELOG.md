@@ -3,6 +3,26 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-21: Predictions page; simpler menu
+
+**What changed**
+- New **Predictions** page (Analyze & plan): pick the yes/no result to predict and click
+  **Build the model**. You get, in plain words, how reliable the model is and what drives it; how
+  many positives the top-scored customers hold; the 25 customers most likely to say yes (or churn),
+  with a download of every customer and their score; and a **What if…** calculator for one profile.
+  Columns known only after the result are left out automatically. Technical details are folded.
+- The **Campaign planner** is now the **Group brief** at the bottom of the **Contact planner**.
+- Removed the **Data model** and **Alerts** pages. Related files are still joined automatically,
+  and the Command center's "What needs attention" still lists the alerts.
+
+**How to test**
+1. Pull the update, restart the app, reload with Cmd+Shift+R.
+2. The menu shows: Command center, Segments, Contact planner, Predictions, Industry updates, Ask, Presentation.
+3. Load your bank file, open **Predictions**, click **Build the model** (a few seconds). Check the
+   plain-words summary, the drivers, and download the scored CSV.
+4. In **What if…**, set poutcome = success and click **Predict**: the chance goes up.
+5. Open **Contact planner** and scroll down to **Group brief**.
+
 ## 2026-10-21: Ask answers in plain language first
 
 **What changed**

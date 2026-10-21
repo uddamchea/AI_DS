@@ -9,9 +9,8 @@
   const nf = new Intl.NumberFormat();
 
   const PAGES = [
-    { group: "Overview", items: [["command", "Command center", "▣"], ["segments", "Segments", "◫"], ["connections", "Data model", "⛓"]] },
-    { group: "Analyze & plan", items: [["planner", "Contact planner", "⇄"], ["campaign", "Campaign planner", "◎"]] },
-    { group: "Operations", items: [["alerts", "Alerts", "⚠"]] },
+    { group: "Overview", items: [["command", "Command center", "▣"], ["segments", "Segments", "◫"]] },
+    { group: "Analyze & plan", items: [["planner", "Contact planner", "⇄"], ["predict", "Predictions", "◎"]] },
     { group: "Intelligence", items: [["updates", "Industry updates", "☰"], ["ask", "Ask", "💬"], ["present", "Presentation", "▭"]] },
   ];
   const TITLES = Object.fromEntries(PAGES.flatMap((g) => g.items.map(([id, t]) => [id, [g.group, t]])));
@@ -176,7 +175,7 @@
     const segTable = (rows) => el("div", { class: "tbl-wrap" }, el("table", { class: "tbl ws-tbl" }, el("thead", {}, el("tr", {}, ["Segment", "Customers", "Rate", "Lift"].map((h) => el("th", {}, h)))),
       el("tbody", {}, rows.map((r) => el("tr", {}, el("td", {}, `${r.col} = ${r.value}`), el("td", { class: "num" }, nf.format(r.n)),
         el("td", { class: "num" }, pct(r.rate)), el("td", { class: "num" }, r.lift.toFixed(2) + "×"))))));
-    const attention = el("ul", { class: "attn" }, f.alerts.slice(0, 4).map((a) => el("li", {}, sevTag(a.severity), " ", a.title.replace(/`/g, ""))));
+    const attention = el("ul", { class: "attn" }, f.alerts.slice(0, 6).map((a) => el("li", {}, sevTag(a.severity), " ", a.title.replace(/`/g, ""))));
     const tr = f.trend ? trendChart(f.trend.points, f.meta.kind === "campaign_performance" ? "roas" : "rate") : el("p", { class: "muted" }, "No date column, so no trend.");
     return [
       head("Overview", "Command center", `${f.meta.dataset} · ${f.meta.period.label}${f.meta.date_range ? ` · ${nf.format(f.meta.rows)} of ${nf.format(f.meta.rows_total)} rows in the chosen range` : ""}. Every figure is computed from your data; hover ⓘ for its source.`,
@@ -184,7 +183,7 @@
       kpiCards(f),
       el("div", { class: f.trend ? "grid2" : "" },
         f.trend ? panel(f.meta.kind === "campaign_performance" ? "Return on ad spend over time" : `${cap(word())} rate over time`, "Line: rate · bars: volume", tr) : null,
-        panel("What needs attention", "", attention, btn("See all alerts", () => go("alerts"), "link"))),
+        panel("What needs attention", "", attention)),
       ranked.length ? el("div", { class: "grid2" }, panel("Strongest segments", "Highest lift, large enough to trust", segTable(best)),
         panel("Weakest segments", "Lowest lift", segTable(worst))) : null,
     ];
@@ -246,59 +245,6 @@
       el("div", { class: "toolbar" }, el("label", {}, "Outcome ", outSel), el("label", {}, "means yes when = ", posIn), btn("Rebuild", apply, "btn btn-primary")));
   }
 
-  /* ---- connections between datasets ---- */
-  async function pageConnections() {
-    const intro = head("Overview", "Data model", "How your files fit together. Files that share an ID are joined into one combined table, which every page and Ask use by default. Computed from the data; no AI.");
-    if (state.datasets.length < 2) {
-      return [intro, el("div", { class: "ws-empty" }, el("h2", {}, "Load a second file to find connections"),
-        el("p", {}, "For example: the churn file plus a customer survey that shares customer IDs. Try the two samples below."),
-        el("div", { class: "empty-actions" }, btn("Add a file", A.chooseFile, "btn btn-primary"),
-          (state.samples || []).filter((s) => !state.datasets.some((d) => d.filename === s.name + ".csv")).map((s) => btn(`Add sample: ${s.label}`, () => A.loadSample(s.name)))))];
-    }
-    const d = await api(`/api/sessions/${state.sid}/links`);
-    const icon = { key: "⛓", dimension: "◫", period: "◷" };
-    const label = { key: "Shared ID", dimension: "Shared category", period: "Dates" };
-    const linkList = d.links.length ? el("ul", { class: "links" }, d.links.map((l) => el("li", {},
-      el("span", { class: `link-kind lk-${l.type}` }, `${icon[l.type]} ${label[l.type]}`), el("span", {}, l.text)))) :
-      el("p", { class: "muted" }, "No shared IDs, categories or dates found between these files. The Ask page can still analyse them side by side.");
-    const cellFor = (m) => {
-      const [k, v] = Object.entries(m)[0];
-      return k === "rate" ? pct(v) : k === "roas" ? `ROAS ${v.toFixed(2)}` : fmt(v, "money");
-    };
-    const sideBySide = (i) => {
-      const headRow = el("tr", {}, el("th", {}, i.column), i.datasets.map((n) => el("th", {}, n)));
-      const bodyRows = i.rows.map((r) => el("tr", {}, el("td", {}, r.value), i.datasets.map((n) => el("td", { class: "num" }, cellFor(r[n])))));
-      return el("div", { class: "tbl-wrap" }, el("table", { class: "tbl ws-tbl" }, el("thead", {}, headRow), el("tbody", {}, bodyRows)));
-    };
-    const insightCard = (i) => {
-      const ov = i.overall;
-      return el("section", { class: "panel" },
-        el("div", { class: "panel-head" }, el("h3", {}, i.title), el("p", {}, i.text)),
-        i.rows && i.rows[0] && i.rows[0].rate != null ? rateBars(i.rows, ov) : sideBySide(i),
-        el("div", { class: "toolbar" }, btn("Explore in Ask", () => ask(`Combine ${i.datasets.join(" and ")} and explain this finding: ${i.text} What should we do about it?`))));
-    };
-    const comb = state.datasets.find((x) => x.combined);
-    const m = comb && comb.model;
-    const modelPanel = m ? panel("Combined table", `${nf.format(comb.rows)} rows · ${comb.cols} columns · one row per row of ${m.base}`,
-      el("div", { class: "model" },
-        el("div", { class: "model-base" }, el("b", {}, m.base), el("span", { class: "muted" }, "main table")),
-        el("ol", { class: "model-steps" }, m.steps.map((st) => el("li", {},
-          el("div", {}, el("b", {}, st.table), " ", el("span", { class: "link-kind lk-key" }, st.relation)),
-          el("p", { class: "muted" }, `joined on ${st.on} · ${st.how} · ${nf.format(st.matched)} matched (${pct(st.matched_share, 0)})`),
-          el("p", { class: "cols-added" }, "adds: " + st.columns.slice(0, 8).join(", ") + (st.columns.length > 8 ? ` +${st.columns.length - 8} more` : ""))))),
-        m.unlinked.length ? el("p", { class: "muted" }, `Not linked (no shared ID): ${m.unlinked.join(", ")}. Analysed on their own; pick them at the top right.`) : null),
-      el("div", { class: "toolbar" }, btn("Open Command center", () => { ws.active = "combined"; go("command"); }, "btn btn-primary"),
-        btn("Ask about the combined data", () => ask("Using the combined table, what are the most important drivers of the outcome across all the joined files?"))))
-      : panel("Combined table", "", el("p", { class: "muted" }, "No shared ID found, so the files are analysed one by one. Shared categories and dates are listed below."));
-    return [intro, modelPanel,
-      el("div", { class: "kpis" }, d.datasets.filter((x) => x.name !== "combined").map((x, k) => card(x.name, nf.format(x.rows) + " rows", `${x.cols} columns`, ["t-teal", "t-blue", "t-green", "t-amber"][k % 4]))),
-      panel("How the files connect", "", linkList),
-      d.insights.length ? el("h3", { class: "section-title" }, "What the joined files show") : null,
-      ...d.insights.map(insightCard),
-      el("p", { class: "muted" }, "Rates come from matched rows only. Combined findings are associations, not proof of cause."),
-    ];
-  }
-
   /* ---- contact planner ---- */
   function pagePlanner(f) {
     if (f.meta.kind !== "customer_outcome" || !Object.keys(f.segments).length) {
@@ -339,6 +285,7 @@
           panel("3 · Limits", "", el("label", {}, "Max contacts per customer ", maxIn), el("label", {}, "Split by ", split),
             f.fatigue && f.fatigue.drop_after ? el("p", { class: "muted" }, `Past data: results fall sharply after ${f.fatigue.drop_after} contacts.`) : null)),
         out),
+      groupBrief(f),
     ];
   }
 
@@ -379,14 +326,94 @@
   function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
   const emptyHint = () => el("p", { class: "muted" }, "Load the bank marketing file (or another file with one row per customer and a yes/no result).");
 
-  /* ---- campaign planner ---- */
-  function pageCampaign(f) {
+  /* ---- predictions: build a model, explain it, rank customers, what-if ---- */
+  function pagePredict(f) {
+    const ds = activeDataset();
+    const cols = ds.columns.filter((c) => c.unique === 2 || (c.kind === "boolean")).map((c) => c.name);
+    const outcome = f.meta.roles.outcome;
+    if (outcome && !cols.includes(outcome.column)) cols.unshift(outcome.column);
+    if (!cols.length) return [head("Analyze & plan", "Predictions", "Predictions need a yes/no column to learn (for example subscribed, churned, converted)."), emptyHint()];
+    const target = el("select", { "aria-label": "What to predict" }, cols.map((c) => el("option", { value: c, selected: outcome && c === outcome.column }, c)));
+    const out = el("div", { class: "predict-out" });
+    const trainBtn = btn("Build the model", async () => {
+      trainBtn.disabled = true; trainBtn.textContent = "Building… (a few seconds)";
+      out.replaceChildren(el("p", { class: "muted" }, "Learning from your data and testing on rows it hasn't seen…"));
+      try {
+        ws.model = await api(`/api/sessions/${state.sid}/model`, { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ dataset: ws.factsFor, target: target.value }) });
+        drawModel(out, ws.model);
+      } catch (e) { out.replaceChildren(el("p", { class: "error-line" }, e.message)); }
+      trainBtn.disabled = false; trainBtn.textContent = "Rebuild the model";
+    }, "btn btn-primary");
+    if (ws.model && ws.model.dataset === ds.name) { drawModel(out, ws.model); trainBtn.textContent = "Rebuild the model"; }
+    return [
+      head("Analyze & plan", "Predictions", "Build a model that learns from past results, see how reliable it is and what drives it, rank every customer by their chance, and try what-if scenarios. Calculated on this computer; no AI needed."),
+      el("div", { class: "panel predict-setup" }, el("label", {}, "Predict ", target), trainBtn,
+        el("p", { class: "muted" }, `Columns only known after the result (${(f.meta.roles.leakage || []).slice(0, 4).join(", ") || "none found"}) and ID-like columns are left out automatically.`)),
+      out,
+    ];
+  }
+
+  function drawModel(out, m) {
+    const tone = { strong: "t-blue", useful: "t-blue", weak: "t-amber", "not useful": "t-red" }[m.quality];
+    const maxShare = Math.max(...m.drivers.map((d) => d.share)) || 1;
+    const drivers = el("div", { class: "drivers" }, m.drivers.slice(0, 8).map((d) => el("div", { class: "drv" },
+      el("span", { class: "drv-name" }, d.feature), el("span", { class: "gain-bar" }, el("i", { style: `width:${Math.round((d.share / maxShare) * 100)}%` })),
+      el("span", { class: "drv-dir muted" }, d.direction || ""))));
+    const gains = el("div", { class: "gains" }, m.gains.slice(0, 5).map((g) => el("div", { class: "gain-row" }, el("span", {}, `Top ${g.decile * 10}%`),
+      el("span", { class: "gain-bar" }, el("i", { style: `width:${Math.round(g.cum_share * 100)}%` })), el("b", {}, pct(g.cum_share, 0)))));
+    const tr = m.top_rows;
+    const isNum = (i) => i === 0 || i === tr.columns.length - 1;
+    const table = el("div", { class: "tbl-wrap" }, el("table", { class: "tbl ws-tbl rank-tbl" }, el("thead", {}, el("tr", {}, tr.columns.map((c, i) => el("th", { class: isNum(i) ? "num" : "" }, c)))),
+      el("tbody", {}, tr.rows.map((r) => el("tr", {}, r.map((v, i) => el("td", { class: i === 0 || i === r.length - 1 ? "num" : "" }, i === r.length - 1 ? pct(v, 0) : String(v))))))));
+    // what-if
+    const inputs = {};
+    const fields = [
+      ...Object.entries(m.inputs.categorical).map(([c, o]) => { inputs[c] = el("select", { "aria-label": c }, o.options.map((v) => el("option", { value: v, selected: v === o.default }, v))); return el("label", {}, c, inputs[c]); }),
+      ...Object.entries(m.inputs.numeric).map(([c, o]) => { inputs[c] = el("input", { type: "number", value: Math.round(o.default * 100) / 100, step: "any", "aria-label": c }); return el("label", {}, c, inputs[c]); }),
+    ];
+    const result = el("div", { class: "whatif-result" }, el("p", { class: "muted" }, "Change the values, then press Predict."));
+    const predictBtn = btn("Predict", async () => {
+      const values = Object.fromEntries(Object.entries(inputs).map(([c, e]) => [c, e.value]));
+      try {
+        const r = await api(`/api/sessions/${state.sid}/model/predict`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dataset: ws.factsFor, values }) });
+        const ratio = m.base_rate ? r.probability / m.base_rate : null;
+        result.replaceChildren(el("p", { class: "whatif-p" }, pct(r.probability, 0)), el("p", {}, `chance of ${m.target} = ${m.positive}` +
+          (ratio ? ` · ${ratio >= 1 ? ratio.toFixed(1) + "× more likely" : (1 / ratio).toFixed(1) + "× less likely"} than average (${pct(m.base_rate, 0)})` : "")));
+      } catch (e) { result.replaceChildren(el("p", { class: "error-line" }, e.message)); }
+    }, "btn btn-primary");
+    out.replaceChildren(
+      el("div", { class: "insight" }, el("span", { class: "who" }, "In plain words"), el("div", { class: "insight-answer" }, m.plain)),
+      el("div", { class: "kpis" },
+        card("Model quality", cap(m.quality), `ranks correctly ${pct(m.auc, 0)} of the time`, tone),
+        card("Average chance", pct(m.base_rate, 0), `${m.target} = ${m.positive} · ${nf.format(m.rows)} rows`, "t-blue"),
+        card("Top 10% scored", pct(m.top10_rate, 0), m.lift_top10 ? `${m.lift_top10.toFixed(1)}× the average` : "", "t-blue"),
+        card("Top 30% hold", pct(m.top30_share, 0), `of all "${m.positive}" rows`, "t-blue")),
+      el("div", { class: "grid2" },
+        panel("What drives the prediction", "Longer bar = matters more. Tested by shuffling each column and measuring how much worse the model gets.", drivers),
+        panel("Who to contact first", "Share of all positives found if you contact the top-scored customers first", gains)),
+      panel("Customers most likely to " + (m.positive === "yes" ? "say yes" : `be ${m.positive}`), "Top 25 by predicted chance", table,
+        el("div", { class: "toolbar" }, el("a", { class: "btn btn-quiet", href: m.download }, "Download all customers with their score (CSV)"),
+          btn("Use the scores in Ask", () => ask(`I built a model predicting ${m.target} = ${m.positive} (quality ${m.quality}). Explain in plain words what the top-scored customers have in common and how we should approach them.`)))),
+      panel("What if…", "Pick a customer profile and see its predicted chance", el("div", { class: "whatif" }, ...fields), predictBtn, result),
+      el("details", { class: "tech panel" }, el("summary", {}, "Technical details"),
+        el("ul", {}, el("li", {}, `Gradient-boosted trees (scikit-learn HistGradientBoostingClassifier), trained on 75% of ${nf.format(m.rows)} rows, tested on the other 25%.`),
+          el("li", {}, `Ranking quality (ROC AUC) on the test rows: ${m.auc.toFixed(3)} (0.5 = guessing, 1 = perfect).`),
+          el("li", {}, `Columns used: ${m.features.join(", ")}.`),
+          el("li", {}, `Left out: ${m.excluded.join(", ") || "none"} (only known after the outcome, or IDs).`),
+          el("li", {}, "Associations in past data, not proof of cause; re-train when new data arrives."))));
+  }
+
+  /* ---- group brief (inside the contact planner) ---- */
+  // "Group brief" at the bottom of the Contact planner (formerly the Campaign planner page).
+  function groupBrief(f) {
     const segs = Object.entries(f.segments).flatMap(([col, rows]) => rows.filter((r) => !r.small && r.lift != null).map((r) => ({ ...r, col })));
-    if (!segs.length || f.meta.kind !== "customer_outcome") return [head("Analyze & plan", "Campaign planner", "Needs customer-level data with a yes/no outcome."), emptyHint()];
+    if (!segs.length) return null;
     segs.sort((a, b) => (b.lift || 0) - (a.lift || 0));
     ws.campSeg = segs.find((s) => s.id === ws.campSeg) ? ws.campSeg : segs[0].id;
     const s = segs.find((x) => x.id === ws.campSeg);
-    const pick = el("select", { "aria-label": "Segment", onchange: (e) => { ws.campSeg = e.target.value; render(); } },
+    const pick = el("select", { "aria-label": "Customer group", onchange: (e) => {
+      ws.campSeg = e.target.value; const y = page.scrollTop; render().then(() => { page.scrollTop = y; }); } },
       segs.map((x) => el("option", { value: x.id, selected: x.id === ws.campSeg }, `${x.col} = ${x.value} (${pct(x.rate)})`)));
     const ov = overall(f);
     const ch = f.meta.roles.channel && f.segments[f.meta.roles.channel];
@@ -402,17 +429,17 @@
       prior ? `- Previous campaign: customers with outcome "${prior.value}" convert at ${pct(prior.rate)}; prioritise them.` : "",
       "", "Figures describe past results (correlation, not proven uplift).",
     ].filter((l) => l !== "").join("\n");
-    return [
-      head("Analyze & plan", "Campaign planner", "Pick a customer group and get a one-page brief: who, which channel, when, how often.",
-        btn("Download brief", () => download(`brief_${s.value}.md`, brief)),
-        btn("Draft positioning (AI)", () => ask(`Draft a short positioning and offer idea for the segment ${s.col} = ${s.value} (rate ${pct(s.rate)} vs ${pct(ov)} overall). Use segmentation, targeting and positioning principles and cite OpenStax where it applies.`), "btn btn-primary")),
-      el("div", { class: "toolbar" }, el("label", {}, "Segment ", pick)),
+    return el("section", { class: "group-brief", id: "group-brief" },
+      el("div", { class: "ws-head sub" }, el("div", {}, el("p", { class: "ws-eyebrow" }, "Group brief"), el("h2", {}, "Plan for one customer group"),
+        el("p", { class: "ws-desc" }, "Pick a group: who they are, which channel and timing work, how often to contact them.")),
+        el("div", { class: "ws-actions" }, btn("Download brief", () => download(`brief_${s.value}.md`, brief)),
+          btn("Draft positioning (AI)", () => ask(`Draft a short positioning and offer idea for the segment ${s.col} = ${s.value} (rate ${pct(s.rate)} vs ${pct(ov)} overall). Use segmentation, targeting and positioning principles and cite OpenStax where it applies.`), "btn btn-primary"))),
+      el("div", { class: "toolbar" }, el("label", {}, "Group ", pick)),
       el("div", { class: "kpis" }, card("Customers", nf.format(s.n), `${s.col} = ${s.value}`, "t-teal"),
         card(`${cap(word())} rate`, pct(s.rate), ci(s.ci), "t-blue"), card("Lift", s.lift.toFixed(2) + "×", `vs ${pct(ov)} overall`, "t-green"),
         card("Share of all " + word() + "s", pct(s.share_conv), "", "t-amber")),
       el("div", { class: "panel prose", html: A.markdown(brief) }),
-      groupFatigue(f, s),
-    ];
+      groupFatigue(f, s));
   }
 
   // The group's own fatigue point when its curve is reliable, otherwise the all-customer one.
@@ -443,18 +470,6 @@
       : "This group keeps responding at a similar rate across the contact numbers shown.";
     return panel(`How often to contact: ${s.col} = ${s.value}`, `${cap(word())} rate by contact number for this group only; in brackets: all customers at the same contact. Line = this group's average.`,
       rateBars(rows, s.rate), el("p", {}, note));
-  }
-
-  /* ---- alerts ---- */
-  function pageAlerts(f) {
-    const groups = ["high", "medium", "info"].map((sev) => [sev, f.alerts.filter((a) => a.severity === sev)]).filter(([, a]) => a.length);
-    return [
-      head("Operations", "Alerts", "Automatic checks on the loaded data: risks, opportunities and data problems."),
-      groups.length ? groups.map(([sev, list]) => el("section", { class: "alert-group" }, el("h3", {}, sevTag(sev), ` ${list.length}`),
-        list.map((a) => el("article", { class: `alert-card sev-b-${sev}` },
-          el("div", {}, el("p", { class: "alert-title" }, a.title.replace(/`/g, "")), el("p", { class: "muted" }, a.why), el("span", { class: `kind kind-${a.kind}` }, a.kind)),
-          btn("Ask about this", () => ask(`About the alert "${a.title.replace(/`/g, "")}" (${a.why}): what does it mean for us and what should we do?`)))))) : el("p", {}, "No alerts. Nothing unusual found."),
-    ];
   }
 
   /* ---- industry updates ---- */
@@ -762,10 +777,10 @@
     } else if (f) b.textContent = `${f.meta.dataset} · ${f.meta.period.label}`;
     if (f && f.meta.date_range) b.append(el("span", { class: "range-flag" }, " · filtered"));
     renderNav();
-    const needsData = !["updates", "history", "connections"].includes(id);
+    const needsData = !["updates", "history"].includes(id);
     if (needsData && !f) { page.replaceChildren(head(t[0], t[1], ""), emptyState()); return; }
-    const builders = { command: pageCommand, segments: pageSegments, planner: pagePlanner, campaign: pageCampaign, alerts: pageAlerts,
-      updates: pageUpdates, connections: pageConnections, present: pagePresent, history: () => pageHistory(arg) };
+    const builders = { command: pageCommand, segments: pageSegments, planner: pagePlanner, predict: pagePredict,
+      updates: pageUpdates, present: pagePresent, history: () => pageHistory(arg) };
     try {
       const nodes = await (builders[id] || pageCommand)(f);
       if (seq !== renderSeq) return;   // a newer page was requested meanwhile
@@ -787,7 +802,7 @@
   $("#theme").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
 
   window.DSWorkspace = {
-    onData: () => { ws.facts = null; ws.plan = null; ws.planParams = null; render(); },
+    onData: () => { ws.facts = null; ws.plan = null; ws.model = null; ws.planParams = null; render(); },
     onHistory: loadHistory,
   };
   loadHistory();
