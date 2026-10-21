@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import csv
+import datetime
+import decimal
 import json
 import re
 import warnings
@@ -90,6 +92,14 @@ def _clean(df: pd.DataFrame) -> pd.DataFrame:
     df = df.dropna(how="all").dropna(axis=1, how="all").reset_index(drop=True)
     for col in df.columns:
         s = df[col]
+        if s.dtype == object:   # Parquet/Excel decimals and plain dates arrive as Python objects
+            first = s.dropna().head(50)
+            if len(first) and first.map(lambda v: isinstance(v, decimal.Decimal)).all():
+                df[col] = pd.to_numeric(s.map(lambda v: None if v is None else float(v)), errors="coerce")
+                continue
+            if len(first) and first.map(lambda v: isinstance(v, (datetime.date, datetime.datetime))).all():
+                df[col] = pd.to_datetime(s, errors="coerce")
+                continue
         is_text = s.dtype == object or pd.api.types.is_string_dtype(s)
         if is_text and not _is_calendar_names(s) and (DATE_HINT.search(col) or _looks_like_dates(s)):
             with warnings.catch_warnings():

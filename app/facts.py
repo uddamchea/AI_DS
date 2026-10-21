@@ -87,7 +87,8 @@ def detect_roles(df: pd.DataFrame, profile: dict | None = None) -> dict:
     if spend and any(lower[c] in ("clicks", "impressions", "conversions") for c in cols):
         roles["kind"] = "campaign_performance"
         for key in ("impressions", "viewable_impressions", "invalid_impressions", "clicks", "conversions", "revenue"):
-            c = next((c for c in cols if lower[c] == key and c in num), None)
+            names = ("revenue", "conversion_value", "conv_value", "sales", "purchase_value", "value") if key == "revenue" else (key,)
+            c = next((c for n in names for c in cols if lower[c] == n and c in num), None)
             if c:
                 roles[key] = c
         roles["spend"] = spend

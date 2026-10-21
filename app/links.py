@@ -63,7 +63,8 @@ def _pair_links(a: str, da: pd.DataFrame, b: str, db: pd.DataFrame, fa: dict, fb
             common = va & vb
             if not common:
                 continue
-            if (ka or kb) and len(common) >= 20:
+            lookup = same_name and len(common) >= 2 and (len(va) <= 50 or len(vb) <= 50)   # small lookup table, e.g. channels
+            if (ka or kb) and (len(common) >= 20 or lookup):
                 share_a, share_b = len(common) / len(va), len(common) / len(vb)
                 if max(share_a, share_b) < MIN_KEY_MATCH:
                     continue
@@ -197,6 +198,8 @@ def _pick_base(frames: dict[str, pd.DataFrame], keys: list[dict], roles: dict[st
     order = {n: i for i, n in enumerate(frames)}   # upload order: the first file is usually the top of the funnel
 
     def score(n):
+        if roles.get(n, {}).get("kind") == "campaign_performance":   # daily spend/clicks: the fact table
+            return (2, True, -order[n])
         has_outcome = bool(roles.get(n, {}).get("outcome"))
         entity = any((l["left"] == n and l["relation"] in ("one-to-one", "one-to-many")) or
                      (l["right"] == n and l["relation"] in ("one-to-one", "many-to-one")) for l in keys)
@@ -246,6 +249,9 @@ def build_model(frames: dict[str, pd.DataFrame], roles: dict[str, dict] | None =
                 other["_k"] = other[tkey].astype(str).str.strip().str.lower()
                 combined["_k"] = combined[hkey].astype(str).str.strip().str.lower()
                 unique = other["_k"].is_unique
+                if not unique and not combined.loc[combined[hkey].notna(), "_k"].is_unique:   # many-to-many: would double count
+                    combined = combined.drop(columns="_k")
+                    continue
                 if unique:
                     add = other.drop(columns=[tkey])
                     add = add.rename(columns={c: (f"{t}_{c}" if c in combined.columns else c) for c in add.columns if c != "_k"})

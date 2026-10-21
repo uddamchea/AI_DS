@@ -3,6 +3,24 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-21: Ad-platform data (sqlshed Marketing Campaigns) works end to end
+
+**What changed**
+- Parquet files with exact decimals (money) and plain dates are now read as numbers and dates.
+- For ad-platform data, the daily performance table (spend, clicks, impressions) is the main
+  table of the combined data, so dates and trends are kept.
+- Small lookup tables (e.g. 9 channels) are joined by their ID.
+- A file with many rows per ID is never summarised onto another table that also has many rows per
+  ID (that would double count); it stays separate and can still be analysed in Ask.
+- `conversion_value` (and similar names) counts as revenue, so ROAS is calculated.
+
+**How to test**
+1. Download the five Parquet files from https://sqlshed.com/practice-datasets/marketing-campaigns/
+2. Upload them (channels, campaigns, ad_groups, daily_performance, conversions) with **+** in Ask.
+3. **Data model**: daily_performance is the main table, joined to ad_groups → campaigns → channels;
+   conversions is listed as not linked.
+4. **Command center**: Jan 2024 – Dec 2025, spend about $3.24M, ROAS about 0.78, CTR 0.40%.
+
 ## 2026-10-21: "+" button in Ask to add files
 
 **What changed**

@@ -425,3 +425,40 @@ def test_funnel_files_lead_table_is_main_and_deals_define_conversion():
     assert {"business_segment", "seller_id", "items_count"} <= leak and "origin" not in leak
     assert list(f["segments"]) == ["origin"]
     assert [a["id"] for a in f["alerts"]][0] == "leakage:joined"   # one alert, not one per column
+
+
+def test_ad_platform_star_schema_daily_table_is_main_and_lookups_join(tmp_path):
+    """sqlshed-style: channels (9) <- campaigns <- ad_groups <- daily performance; conversions stay separate."""
+    import datetime
+    import decimal
+
+    import numpy as np
+
+    from app.links import build_model
+    from app.loaders import read_tables
+
+    rng = np.random.default_rng(5)
+    channels = pd.DataFrame({"channel_id": range(1, 10), "channel_name": [f"ch{i}" for i in range(1, 10)]})
+    campaigns = pd.DataFrame({"campaign_id": range(1, 41), "channel_id": rng.integers(1, 10, 40), "objective": rng.choice(["acq", "ret"], 40)})
+    groups = pd.DataFrame({"ad_group_id": range(1, 201), "campaign_id": rng.integers(1, 41, 200), "status": rng.choice(["active", "paused"], 200)})
+    n = 4000
+    daily = pd.DataFrame({"performance_id": range(n), "ad_group_id": rng.integers(1, 201, n),
+                          "activity_date": [datetime.date(2024, 1, 1) + datetime.timedelta(days=int(d)) for d in rng.integers(0, 700, n)],
+                          "impressions": rng.integers(0, 5000, n), "clicks": rng.integers(0, 50, n),
+                          "spend": [decimal.Decimal(str(round(v, 2))) for v in rng.gamma(2, 20, n)],
+                          "conversions": rng.integers(0, 3, n), "conversion_value": [decimal.Decimal("12.50")] * n})
+    conv = pd.DataFrame({"conversion_id": range(800), "ad_group_id": rng.integers(1, 201, 800), "revenue": 10.0})
+    p = tmp_path / "daily.parquet"
+    daily.to_parquet(p)
+    (_, loaded), = read_tables(p)
+    assert pd.api.types.is_float_dtype(loaded["spend"]) and pd.api.types.is_datetime64_any_dtype(loaded["activity_date"])
+    frames = {"channels": channels, "campaigns": campaigns, "ad_groups": groups, "daily": loaded, "conversions": conv}
+    from app.facts import detect_roles
+    m = build_model(frames, {k: detect_roles(v) for k, v in frames.items()})
+    assert m["base"] == "daily" and len(m["frame"]) == n
+    assert {"status", "objective", "channel_name"} <= set(m["frame"].columns)
+    assert m["unlinked"] == ["conversions"]                      # many-per-ad-group onto many-per-ad-group: not joined
+    f = build_facts(m["frame"], "combined")
+    k = {x["id"]: x["value"] for x in f["kpis"]}
+    assert f["meta"]["kind"] == "campaign_performance" and abs(k["roas"] - 12.5 * n / loaded["spend"].sum()) < 1e-9
+    assert abs(k["ctr"] - loaded["clicks"].sum() / loaded["impressions"].sum()) < 1e-12   # totals, not averaged daily rates
