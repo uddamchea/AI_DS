@@ -3,6 +3,21 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-21: Every answer is a card; fewer cut-off answers
+
+**What changed**
+- Answers that don't follow the usual structure (for example one that was cut off, or a short
+  correction) are now shown in the same card layout, full width, with charts, tables, code and
+  sources folded under **Technical details**. Before, they appeared as narrow, plain text.
+- Answers are cut off less often: the AI may write a bit more per reply (balanced setting: 4,096
+  instead of 3,072 tokens), and it is told to keep answers under ~350 words with at most five
+  short technical bullets and no separate long sources list.
+
+**How to test** (needs your API key)
+1. Pull the update, restart the app, reload with Cmd+Shift+R.
+2. Ask a broad question (e.g. "Analyse coupon redemption"). The answer appears in a card.
+3. If it says it was cut off, type "Continue": the follow-up is also a card.
+
 ## 2026-10-21: Sidebar logo matches the Ask title
 
 **What changed**

@@ -177,6 +177,30 @@
       cmp ? el("p", { class: `tile-cmp ${dir}` }, (dir === "up" ? "▲ " : dir === "down" ? "▼ " : "") + cmp) : null);
   }
 
+  // Answers that don't follow the structure (cut off, older chats): still a card, technical bits folded.
+  function plainCard(turn, prose) {
+    if (!prose) return;
+    turn.dataset.formatted = "1";
+    const card = el("article", { class: "insight" }, el("span", { class: "who" }, "Backstory"));
+    const figs = [...turn.querySelectorAll(":scope > .figure")];
+    if (figs.length) card.append(el("div", { class: "evidence" }, figs[0]));
+    const sec = sectionsOf(prose);
+    card.append(el("div", { class: "prose" }, sec._rest));
+    for (const [k, v] of Object.entries(sec)) {
+      if (k === "_rest" || !v.length) continue;
+      card.append(el("div", { class: "prose" }, el("h4", {}, k.charAt(0).toUpperCase() + k.slice(1)), v));
+    }
+    const tech = el("details", { class: "tech" }, el("summary", {}, "Technical details"), ...figs.slice(1),
+      ...turn.querySelectorAll(":scope > .table-block"));
+    const how = turn.querySelector(":scope > .how");
+    if (how) tech.append(how);
+    tech.append(...turn.querySelectorAll(":scope > .sources, :scope > .sources-empty"));
+    prose.replaceWith(card);
+    const extras = [...turn.querySelectorAll(":scope > .prose")];   // earlier text parts, in order, after the label
+    if (extras.length) card.firstChild.after(...extras);
+    if (tech.children.length > 1) card.append(tech);
+  }
+
   function formatTurn(turn) {
     if (turn.dataset.formatted) return;
     const steps = [...turn.querySelectorAll(":scope > .step")];
@@ -190,7 +214,7 @@
     const first = prose && prose.firstElementChild;
     const label = first && first.tagName === "P" && first.firstElementChild && first.firstElementChild.tagName === "STRONG"
       && /^answer:?$/i.test(first.firstElementChild.textContent.trim()) ? first.firstElementChild : null;
-    if (!label) return;
+    if (!label) { plainCard(turn, prose); return; }
     turn.dataset.formatted = "1";
     label.remove();
     const sec = sectionsOf(prose);

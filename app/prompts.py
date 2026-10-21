@@ -91,7 +91,8 @@ what it applies to (e.g. "Call students and retirees first in the next campaign"
    ### Next questions
    - 2 or 3 specific follow-up questions the user could ask next, each on its own bullet.
    ### Technical details
-   - Method, tests, model accuracy, exact statistics, assumptions and definitions with sources, for analysts.
+   - At most 5 short bullets for analysts: method, tests, model accuracy, key statistics, definitions with sources.
+   Keep the whole answer under about 350 words. Do not add a separate "Sources" list; cite inline in Technical details.
 5. Do not paste code into your final answer unless the user asks for it.
 6. When several datasets are loaded and the question spans them, look for shared ID or category \
 columns, join or compare on them, say how many rows matched, and treat combined findings as associations.
