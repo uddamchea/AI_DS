@@ -3,6 +3,19 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-22: Command center formatting for large and campaign-style files
+
+- Big money figures are shortened ($27.98B, $4.20M) so headline cards never overflow.
+- Labels read naturally mid-sentence ("the overall revenue", not "Revenue"); the spread figure moved into the ⓘ tooltip.
+- For files without a yes/no column, revenue is no longer split by other result numbers (clicks, leads, conversions, ROI, cost, engagement score): that only said "bigger campaigns earn more". Splits and alerts now use traits you can act on: campaign type, channel, audience, duration.
+- When groups differ by less than 10%, the chart says no group stands out instead of recommending one, and an empty "What needs attention" box says nothing unusual was found.
+
+How to test:
+1. Stop the app (Ctrl+C), run `git pull`, then `uv run python -m app`, and reload with Ctrl+Shift+R.
+2. Upload tira_campaign_data.csv and open Command center.
+3. Total revenue shows in a short form (e.g. $28.45B) inside its card.
+4. "What needs attention" and the chart under the trend mention Campaign Type, Channel Used or Target Audience, not Clicks or Conversions.
+
 ## 2026-10-22: Every model answer includes a full Model report
 
 - When Ask builds any model (prediction, classification, regression, clustering, forecasting), Technical details now lists: 1 goal and target, 2 data preparation (rows used, columns excluded and why, missing values, encoding), 3 data partition (train/test sizes, stratification, cross-validation), 4 every model considered with its score, 5 the model selected and why, 6 tuning, 7 test-set performance, 8 drivers, 9 limits. A table compares all models.

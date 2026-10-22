@@ -652,3 +652,22 @@ def test_facts_without_yes_no_track_the_main_number():
     assert f.get("trend") and "category" in f["segments"] and "region" in f["segments"]
     assert "units" not in f["segments"] and "unit_price" not in f["segments"]   # parts of revenue, not drivers
     assert f["alerts"] and f.get("value")
+
+
+def test_metric_mode_splits_revenue_by_traits_not_other_results():
+    import numpy as np
+    import pandas as pd
+    from app.facts import build_facts
+    r = np.random.default_rng(5)
+    n = 3000
+    clicks = r.integers(100, 15000, n)
+    df = pd.DataFrame({"Campaign_ID": range(n), "Campaign_Type": r.choice(["Email", "Social", "Search"], n),
+                       "Channel_Used": r.choice(["Google", "Meta", "TikTok"], n), "Duration": r.integers(5, 60, n),
+                       "Clicks": clicks, "Conversions": clicks // 10, "ROI": r.random(n) * 80,
+                       "Acquisition_Cost": r.random(n) * 90, "Revenue": clicks * 40.0 + r.random(n) * 1e5,
+                       "Date": pd.date_range("2024-07-01", periods=n, freq="3h")})
+    f = build_facts(df, "camp")
+    assert f["meta"]["metric"]["label"] == "revenue"
+    assert not {"Clicks", "Conversions", "ROI", "Acquisition_Cost"} & set(f["segments"])
+    assert {"Campaign_Type", "Channel_Used"} <= set(f["segments"])
+    assert all("Clicks" not in a["title"] for a in f["alerts"])

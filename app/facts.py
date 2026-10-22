@@ -211,7 +211,8 @@ def value_breakdown(df: pd.DataFrame, roles: dict) -> dict | None:
     avg = total / n
     min_n = min(MIN_SEGMENT, max(30, int(n * 0.02)))
     dims = [c for c in roles.get("segment_candidates", []) if c != col and not _VALUE_NOT.search(c)
-            and not c.startswith("in_") and not _part_of(df, c, v)] or [c for c in roles.get("segment_candidates", []) if c != col]
+            and not c.startswith("in_") and not _part_of(df, c, v)
+            and not (pd.api.types.is_numeric_dtype(df[c]) and _RESULT_LIKE.search(c))] or [c for c in roles.get("segment_candidates", []) if c != col]
     out = {d: _value_rows(_segment_series(df, d), v, total, min_n) for d in dims}
     out = {d: r for d, r in out.items() if sum(not x["small"] for x in r) >= 2}
     if not out:
@@ -348,6 +349,9 @@ def _single_auc(x: pd.Series, y: pd.Series) -> float | None:
     return max(a, 1 - a)
 
 
+# other outcome/volume numbers: splitting revenue by them only says "bigger campaigns earn more"
+_RESULT_LIKE = re.compile(r"impression|click|lead|conversion|roi$|roas|^roi|cost|spend|revenue|sales|profit|margin|engagement|"
+                          r"rate$|ctr|cpa|cpc|cpm|score|views|reach|orders|units|quantity|qty", re.I)
 _MONEY = re.compile(r"revenue|sales|amount|price|payment|value|spend|charge|cost|income|salary|profit|margin|ltv|clv", re.I)
 
 
@@ -376,6 +380,8 @@ def _metric_facts(df: pd.DataFrame, roles: dict, meta: dict, col: str) -> dict:
     avg = float(v.mean()) if v.notna().any() else 0.0
     sd = float(v.std()) if v.notna().sum() > 1 else 0.0
     label = re.sub(r"\s*\d+\s+\d+$", "", col.replace("_", " ")).strip() or col   # "satisfaction_0_10" -> "satisfaction"
+    if not label.isupper():   # "Revenue" reads "the overall revenue" mid-sentence; acronyms (ROI) stay
+        label = label.lower()
     fmt_ = "money" if _MONEY.search(col) else "num1"
     meta["metric"] = {"column": col, "label": label, "format": fmt_}
     meta["kind"] = "metric"
@@ -395,7 +401,7 @@ def _metric_facts(df: pd.DataFrame, roles: dict, meta: dict, col: str) -> dict:
         *([{"id": "conversions", "label": f"Total {label}", "value": total, "format": fmt_, "source": f"sum of {col}"}]
           if fmt_ == "money" else []),   # a total of ratings or scores means nothing
         {"id": "median", "label": f"Median {label}", "value": float(v.median()) if v.notna().any() else 0.0, "format": fmt_,
-         "source": f"middle value of {col}", "detail": f"spread (std) {sd:,.2f}"},
+         "source": f"middle value of {col}; typical spread (standard deviation) {sd:,.2f}"},
     ], "segments": {}, "alerts": []}
 
     per, info = _period(df, roles.get("date"))
@@ -412,7 +418,7 @@ def _metric_facts(df: pd.DataFrame, roles: dict, meta: dict, col: str) -> dict:
                                 "evidence": {"latest": big[-1]["rate"]}, "fact_refs": ["trend"]})
 
     for c in roles.get("segment_candidates", []):
-        if c == col or _part_of(df, c, v):
+        if c == col or _part_of(df, c, v) or (pd.api.types.is_numeric_dtype(df[c]) and _RESULT_LIKE.search(c)):
             continue
         seg = _segment_series(df, c)
         rows = []
@@ -423,7 +429,9 @@ def _metric_facts(df: pd.DataFrame, roles: dict, meta: dict, col: str) -> dict:
                          "lift": ga / avg if avg else None, "share_conv": float(g.sum() / total) if total else 0.0, "small": k < min_n})
         if sum(not r["small"] for r in rows) >= 2:
             f["segments"][c] = sorted(rows, key=lambda r: -r["rate"])
-    groups = [(c, r) for c, rows in f["segments"].items() for r in rows if not r["small"] and r["lift"] is not None]
+    cats = [c for c in f["segments"] if not pd.api.types.is_numeric_dtype(df[c])]
+    groups = [(c, r) for c, rows in f["segments"].items() if c in cats or not cats   # alerts about traits first
+              for r in rows if not r["small"] and r["lift"] is not None]
     for c, r in sorted(groups, key=lambda t: -abs(t[1]["lift"] - 1))[:6]:
         if abs(r["lift"] - 1) < 0.25:
             break

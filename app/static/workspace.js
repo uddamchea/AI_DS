@@ -20,7 +20,12 @@
   function fmt(v, f) {
     if (v == null) return "–";
     if (f === "pct") return pct(v);
-    if (f === "money") return v >= 1000 ? "$" + nf.format(Math.round(v)) : "$" + v.toFixed(2);
+    if (f === "money") {   // compact above a million so headline cards never overflow
+      const a = Math.abs(v), sign = v < 0 ? "-" : "";
+      if (a >= 1e9) return `${sign}$${(a / 1e9).toFixed(2)}B`;
+      if (a >= 1e6) return `${sign}$${(a / 1e6).toFixed(2)}M`;
+      return a >= 1000 ? sign + "$" + nf.format(Math.round(a)) : sign + "$" + a.toFixed(2);
+    }
     if (f === "x") return v.toFixed(2) + "×";
     if (f === "num1") return v.toFixed(1);
     if (f === "int") return nf.format(Math.round(v));
@@ -195,8 +200,10 @@
     const verb = camp ? "returns" : f.meta.metric ? `averages` : `has a ${word()} rate of`;
     const advice = camp ? "Shift budget toward the top groups." : bad ? `Put retention effort on ${top.value} first; learn from ${low.value}.`
       : `Focus effort on groups like ${top.value}; rethink the approach for ${low.value}.`;
-    const note = `${top.value} ${verb} ${show(top.rate)}, against ${show(low.rate)} for ${low.value}${ratio}. ${advice}`;
-    return panel(title, `The split where results differ most · ${camp ? "bar = return per $1 spent" : "bar = rate, whisker = 95% range, line = average"}`,
+    const flat = low.rate > 0 && top.rate / low.rate < 1.1;   // under 10% apart: nothing to act on
+    const note = flat ? `${cap(camp ? "return on ad spend" : word())} is about the same in every ${name} group (${show(low.rate)} to ${show(top.rate)}); no group stands out, so ${name} is not a lever here.`
+      : `${top.value} ${verb} ${show(top.rate)}, against ${show(low.rate)} for ${low.value}${ratio}. ${advice}`;
+    return panel(title, `The split where results differ most · ${camp ? "bar = return per $1 spent" : f.meta.metric ? "bar = group average, whisker = 95% range, line = overall average" : "bar = rate, whisker = 95% range, line = average"}`,
       el("div", { class: "driver" }, rateBars(rows, avg, show), el("p", { class: "muted" }, note)));
   }
 
@@ -208,7 +215,8 @@
     const segTable = (rows) => el("div", { class: "tbl-wrap" }, el("table", { class: "tbl ws-tbl" }, el("thead", {}, el("tr", {}, ["Segment", f.meta.metric ? "Records" : "Customers", f.meta.metric ? "Average" : "Rate", "Lift"].map((h) => el("th", {}, h)))),
       el("tbody", {}, rows.map((r) => el("tr", {}, el("td", {}, `${r.col} = ${r.value}`), el("td", { class: "num" }, nf.format(r.n)),
         el("td", { class: "num" }, R(r.rate)), el("td", { class: "num" }, r.lift.toFixed(2) + "×"))))));
-    const attention = el("ul", { class: "attn" }, f.alerts.slice(0, 6).map((a) => el("li", {}, sevTag(a.severity), " ", a.title.replace(/`/g, ""))));
+    const attention = f.alerts.length ? el("ul", { class: "attn" }, f.alerts.slice(0, 6).map((a) => el("li", {}, sevTag(a.severity), " ", a.title.replace(/`/g, ""))))
+      : el("p", { class: "muted" }, "Nothing unusual: no group is far above or below average, and no recent drop.");
     const tr = f.trend ? trendChart(f.trend.points, f.meta.kind === "campaign_performance" ? "roas" : "rate") : el("p", { class: "muted" }, "No date column, so no trend.");
     return [
       head("Overview", "Command center", `${f.meta.dataset} · ${f.meta.period.label}${f.meta.date_range ? ` · ${nf.format(f.meta.rows)} of ${nf.format(f.meta.rows_total)} rows in the chosen range` : ""}. Every figure is computed from your data; hover ⓘ for its source.`,
