@@ -650,3 +650,4 @@ html, body { overflow: hidden; }
 .figure img { width: auto; max-width: 100%; background: #fff; border: 0; border-radius: 10px; }
 :root[data-theme="dark"] .figure img { box-shadow: 0 0 0 1px var(--rule); }
 .figure figcaption { font-size: 12px; color: var(--ink-3); }
+.driver .chart { max-width: 760px; }

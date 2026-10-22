@@ -51,7 +51,7 @@
   const csv = (rows) => rows.map((r) => r.map(cell).join(",")).join("\n");
 
   /* ---------- SVG charts (inline, theme-aware through currentColor and CSS classes) ---------- */
-  function rateBars(rows, overall) {
+  function rateBars(rows, overall, show = pct) {
     const W = 640, rowH = 26, pad = 150, H = rows.length * rowH + 24;
     const max = Math.max(...rows.map((r) => (r.ci ? r.ci[1] : r.rate)), overall || 0) * 1.1 || 1;
     const x = (v) => pad + (v / max) * (W - pad - 60);
@@ -61,9 +61,9 @@
       return `<g class="${r.small ? "small" : ""}"><text x="${pad - 8}" y="${y + 14}" text-anchor="end" class="lbl">${esc(r.value)}</text>
         <rect x="${pad}" y="${y + 3}" width="${Math.max(1, x(r.rate) - pad)}" height="14" rx="3" class="bar"/>
         <line x1="${lo}" x2="${hi}" y1="${y + 10}" y2="${y + 10}" class="whisker"/>
-        <text x="${hi + 6}" y="${y + 14}" class="val">${pct(r.rate)}</text></g>`;
+        <text x="${hi + 6}" y="${y + 14}" class="val">${show(r.rate)}</text></g>`;
     }).join("");
-    const avg = overall != null ? `<line x1="${x(overall)}" x2="${x(overall)}" y1="0" y2="${H - 18}" class="avg"/><text x="${x(overall)}" y="${H - 4}" text-anchor="middle" class="val">average ${pct(overall)}</text>` : "";
+    const avg = overall != null ? `<line x1="${x(overall)}" x2="${x(overall)}" y1="0" y2="${H - 18}" class="avg"/><text x="${x(overall)}" y="${H - 4}" text-anchor="middle" class="val">average ${show(overall)}</text>` : "";
     return el("div", { class: "chart", html: `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Rate by segment with 95% ranges">${parts}${avg}</svg>` });
   }
 
@@ -167,6 +167,38 @@
 
   function overall(f) { const k = f.kpis.find((k) => k.id === "conversion_rate"); return k ? k.value : null; }
 
+  // The one split a marketer cares about most: who/where/what (place, channel, demographic, product),
+  // ranked by how much the result differs between its groups. Codes, IDs and joined summaries rank last.
+  const INTEREST = /state|region|city|country|location|geo|channel|origin|source|medium|campaign|segment|gender|age|income|education|job|marital|tier|plan|category|product|payment|device|type/i;
+  const NOISE = /zip|postal|prefix|code|_id$|^id$|_total_|_avg_|_count$|_share_|_last_/i;
+  function keyDriver(f) {
+    const camp = f.meta.kind === "campaign_performance";
+    const val = (r) => (camp ? r.roas : r.rate);
+    let best = null;
+    for (const [col, rows] of Object.entries(f.segments || {})) {
+      const ok = rows.filter((r) => !r.small && val(r) != null);
+      if (ok.length < 2) continue;
+      const vs = ok.map(val), avg = vs.reduce((a, b) => a + b, 0) / vs.length || 1;
+      const spread = (Math.max(...vs) - Math.min(...vs)) / avg;
+      const score = spread * (INTEREST.test(col) ? 2 : 1) * (NOISE.test(col) ? 0.2 : 1);
+      if (!best || score > best.score) best = { col, rows: [...ok].sort((a, b) => val(b) - val(a)).slice(0, 10), score };
+    }
+    if (!best) return null;
+    const rows = best.rows.map((r) => ({ ...r, rate: val(r), ci: camp ? null : r.ci }));
+    const top = rows[0], low = rows[rows.length - 1], avg = camp ? null : overall(f);
+    const show = camp ? (v) => (v == null ? "–" : v.toFixed(2) + "×") : pct;
+    const name = best.col.replace(/_/g, " ");
+    const ratio = low.rate > 0 ? ` (${(top.rate / low.rate).toFixed(1)} times as much)` : "";
+    const title = camp ? `Return on ad spend by ${name}` : `${cap(word())} rate by ${name}`;
+    const bad = !camp && /churn|cancel|default|lapse|attrit|complain|return/i.test(word());   // a higher rate is worse
+    const verb = camp ? "returns" : `has a ${word()} rate of`;
+    const advice = camp ? "Shift budget toward the top groups." : bad ? `Put retention effort on ${top.value} first; learn from ${low.value}.`
+      : `Focus effort on groups like ${top.value}; rethink the approach for ${low.value}.`;
+    const note = `${top.value} ${verb} ${show(top.rate)}, against ${show(low.rate)} for ${low.value}${ratio}. ${advice}`;
+    return panel(title, `The split where results differ most · ${camp ? "bar = return per $1 spent" : "bar = rate, whisker = 95% range, line = average"}`,
+      el("div", { class: "driver" }, rateBars(rows, avg, show), el("p", { class: "muted" }, note)));
+  }
+
   function pageCommand(f) {
     const segs = Object.entries(f.segments);
     const ranked = segs.flatMap(([col, rows]) => rows.filter((r) => !r.small && r.lift != null).map((r) => ({ ...r, col })));
@@ -184,6 +216,7 @@
       el("div", { class: f.trend ? "grid2" : "" },
         f.trend ? panel(f.meta.kind === "campaign_performance" ? "Return on ad spend over time" : `${cap(word())} rate over time`, "Line: rate · bars: volume", tr) : null,
         panel("What needs attention", "", attention)),
+      keyDriver(f),
       ranked.length ? el("div", { class: "grid2" }, panel("Strongest segments", "Highest lift, large enough to trust", segTable(best)),
         panel("Weakest segments", "Lowest lift", segTable(worst))) : null,
     ];

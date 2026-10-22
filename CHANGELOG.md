@@ -3,6 +3,17 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-22: Command center shows what drives your main result
+
+- New chart under the trend: your main result (conversion, churn, or return on ad spend for campaign files) split by the customer trait where it differs most. Traits a marketer acts on are preferred: location, channel or origin, demographics, product or payment type. Postcodes, IDs and joined summary columns rank last.
+- One plain sentence under the chart compares the best and worst group and says what to do. For churn it reads the right way round (high churn is bad).
+
+How to test:
+1. Stop the app (Ctrl+C), run `git pull`, then `uv run python -m app`, and reload with Ctrl+Shift+R.
+2. Click the customer churn sample. Command center should show "Churn rate by contract": Month-to-month about 42.8% against Two year about 6.6%, with a sentence below.
+3. Load the marketing campaigns sample: the chart becomes "Return on ad spend by channel", Email on top.
+4. Upload the Olist files: the chart should split leads by a trait such as origin.
+
 ## 2026-10-22: Olist files always centre on marketing leads
 
 - Fixed: with all Olist files, Backstory could still centre on orders (99,441 rows, 99% "conversion") because the order-items file has "order" in its name. Detail files like order items, payments and reviews no longer count as a sales result; only a file with one row per lead or customer, where only some of them convert (like closed deals), does.
