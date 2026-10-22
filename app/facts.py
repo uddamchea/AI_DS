@@ -103,7 +103,7 @@ def detect_roles(df: pd.DataFrame, profile: dict | None = None) -> dict:
         roles["outcome"] = {"column": target, "positive": _py(_positive_value(df[target]))}
     else:   # a combined table: "this lead appears in the deals / orders file" is the conversion
         won = [c for c in cols if c.startswith("in_") and re.search(r"deal|won|closed|order|purchase|subscri|convert|sign_?up|customer|sale", c, re.I)
-               and set(df[c].astype(str).unique()) <= {"yes", "no"}]
+               and set(df[c].astype(str).unique()) == {"yes", "no"}]   # everyone "yes" is not an outcome
         if won:
             roles["outcome"] = {"column": won[0], "positive": "yes"}
     roles["contacts"] = pick(_CONTACTS, num)

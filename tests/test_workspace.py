@@ -555,3 +555,43 @@ def test_chart_stylist_left_aligns_fig_text_title():
     assert t.get_horizontalalignment() == "left" and t.get_fontsize() == 12
     assert note.get_horizontalalignment() == "center"
     plt.close(fig)
+
+
+def _olist_like():
+    import numpy as np
+    import pandas as pd
+    rng = np.random.default_rng(0)
+    n = 2000
+    leads = pd.DataFrame({"mql_id": [f"m{i}" for i in range(n)],
+                          "first_contact_date": pd.date_range("2017-06-01", periods=n, freq="4h"),
+                          "origin": rng.choice(["social", "paid_search", "organic_search", "unknown"], n)})
+    won = leads.sample(210, random_state=1)
+    deals = pd.DataFrame({"mql_id": won["mql_id"].values, "seller_id": [f"s{i}" for i in range(210)],
+                          "business_segment": rng.choice(["pets", "home"], 210)})
+    sellers = pd.DataFrame({"seller_id": [f"s{i}" for i in range(400)], "seller_state": rng.choice(["SP", "RJ"], 400)})
+    orders = pd.DataFrame({"order_id": [f"o{i}" for i in range(3000)], "customer_id": [f"c{i}" for i in range(3000)],
+                           "order_status": "delivered"})
+    customers = pd.DataFrame({"customer_id": [f"c{i}" for i in range(3000)], "customer_city": rng.choice(["a", "b"], 3000)})
+    return {"orders": orders, "customers": customers, "sellers": sellers, "deals": deals, "leads": leads}
+
+
+def test_combined_model_does_not_depend_on_upload_order():
+    from app import links
+    from app.facts import detect_roles
+    frames = _olist_like()
+    results = []
+    for order in (list(frames), list(reversed(frames))):
+        fr = {k: frames[k] for k in order}
+        m = links.build_model(fr, {n: detect_roles(f) for n, f in fr.items()})
+        results.append((m["base"], list(m["frame"].columns)))
+    assert results[0] == results[1]
+    assert results[0][0] == "leads"   # the funnel table with a real yes/no outcome (in_deals), not orders
+
+
+def test_combined_model_base_does_not_depend_on_file_names():
+    from app import links
+    from app.facts import detect_roles
+    frames = _olist_like()
+    frames["zleads"] = frames.pop("leads")
+    m = links.build_model(frames, {n: detect_roles(f) for n, f in frames.items()})
+    assert m["base"] == "zleads"

@@ -3,6 +3,16 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-22: Several files give the same Command center whatever the upload order
+
+- When related files are uploaded, Backstory now picks the main table by what the data says, not by which file came first. It prefers the table with a real yes/no or sales result (for Olist: marketing leads, with "became a closed deal" as the outcome). This replaces the earlier rule "the first file you upload is the main table".
+- A yes/no column where every row is "yes" (the 100% conversion you saw) is no longer used as the outcome.
+
+How to test:
+1. Stop the app (Ctrl+C), run `git pull`, then `uv run python -m app`, and reload with Ctrl+Shift+R.
+2. Upload all the Olist files in any order. The Command center should show 8,000 customers contacted and about 10.5% conversion.
+3. Close the tab, open the app again, and upload the same files in a different order. The numbers should be identical.
+
 ## 2026-10-22: Chart titles always sit top-left
 
 - Some AI charts placed their title as free text in the centre, so the stylist missed it. Those titles are now moved top-left in Backstory's heading style too.

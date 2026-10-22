@@ -195,7 +195,7 @@ def _key_links(frames: dict[str, pd.DataFrame]) -> list[dict]:
 
 def _pick_base(frames: dict[str, pd.DataFrame], keys: list[dict], roles: dict[str, dict]) -> str:
     linked = {l["left"] for l in keys} | {l["right"] for l in keys}
-    order = {n: i for i, n in enumerate(frames)}   # upload order: the first file is usually the top of the funnel
+    order = {n: i for i, n in enumerate(sorted(frames))}   # name order: never depends on upload order
 
     def score(n):
         if roles.get(n, {}).get("kind") == "campaign_performance":   # daily spend/clicks: the fact table
@@ -227,13 +227,34 @@ def _aggregate(child: pd.DataFrame, key: str, prefix: str) -> pd.DataFrame:
     return pd.DataFrame(parts).reset_index()
 
 
-def build_model(frames: dict[str, pd.DataFrame], roles: dict[str, dict] | None = None) -> dict | None:
-    """Join related files into one table around the main (outcome) table. None if nothing links."""
-    roles = roles or {}
-    keys = _key_links(frames)
-    if not keys:
-        return None
-    base = _pick_base(frames, keys, roles)
+_SALES_FILE = re.compile(r"deal|won|closed|order|purchase|sale|convert|subscri|sign_?up", re.I)   # files whose rows are wins
+_SALES = re.compile(r"deal|won|closed|order|purchase|sale|revenue|convert|subscri|sign_?up|churn|respon", re.I)
+
+
+def _funnel_score(frames: dict[str, pd.DataFrame], keys: list[dict], base: str, roles: dict[str, dict]) -> tuple:
+    """How good `base` is as the main table: its own yes/no outcome, or a directly linked sales file
+    (deals, orders, won...) that a real share of its rows appear in and that sits fully inside it."""
+    if roles.get(base, {}).get("kind") == "campaign_performance":   # daily spend/clicks: the fact table
+        return (3, 1.0)
+    own = (roles.get(base) or {}).get("outcome")
+    best = (2 if own and _SALES.search(own["column"]) else 1, 0.0) if own else (0, 0.0)
+    for l in keys:
+        for here, there in (("left", "right"), ("right", "left")):
+            if l[here] != base or not _SALES_FILE.search(l[there]):
+                continue
+            b = frames[base][l[f"{here}_col"]].dropna().astype(str).str.strip().str.lower()
+            o = frames[l[there]][l[f"{there}_col"]].dropna().astype(str).str.strip().str.lower()
+            if not b.is_unique or o.empty:
+                continue
+            share = b.isin(set(o)).mean()            # how many base rows "convert"
+            inside = o.isin(set(b)).mean()           # how much of the sales file belongs to this table
+            if 0.005 < share < 0.995 and inside >= 0.5:
+                best = max(best, (2, float(inside)))
+    return best
+
+
+def _join(frames: dict[str, pd.DataFrame], keys: list[dict], base: str) -> tuple[pd.DataFrame, list[dict], set]:
+    """Left-join every reachable file onto `base`."""
     combined = frames[base].copy()
     joined, steps, todo = {base}, [], True
     while todo:
@@ -274,6 +295,23 @@ def build_model(frames: dict[str, pd.DataFrame], roles: dict[str, dict] | None =
                               "columns": cols + [f"in_{t}"]})
                 joined.add(t)
                 todo = True
+    return combined, steps, joined
+
+
+def build_model(frames: dict[str, pd.DataFrame], roles: dict[str, dict] | None = None) -> dict | None:
+    """Join related files into one table around the main (outcome) table. None if nothing links.
+
+    Upload order never matters: files are taken in name order and every linked file is tried as the
+    main table; the one giving a real yes/no outcome (sales-related first) wins."""
+    roles = roles or {}
+    frames = dict(sorted(frames.items()))
+    keys = _key_links(frames)
+    if not keys:
+        return None
+    linked = sorted({l["left"] for l in keys} | {l["right"] for l in keys})
+    pref = _pick_base(frames, keys, roles)
+    base = max(linked, key=lambda n: (_funnel_score(frames, keys, n, roles), len(frames[n]), n == pref, [-ord(ch) for ch in n]))
+    combined, steps, joined = _join(frames, keys, base)
     unlinked = [n for n in frames if n not in joined]
     text = (f"combined = {base} ({len(frames[base]):,} rows, one per row of {base})"
             + "".join(f"; + {s['table']} on {s['on']} ({s['how']}, {s['matched']:,} rows matched = {s['matched_share']:.0%})" for s in steps)
