@@ -634,3 +634,21 @@ def test_value_breakdown_finds_channel_value_and_top_groups():
     assert v["column"] == "purchase_amount" and v["channel"] == "acquisition_channel" and v["demo"] == "age_group"
     assert max(v["dims"]["acquisition_channel"], key=lambda x: x["avg"])["value"] == "Referral"
     assert v["top"][0]["value"] == "Referral · 35-54" and len(v["summary"]) >= 3
+
+
+def test_facts_without_yes_no_track_the_main_number():
+    import pandas as pd
+    from pathlib import Path
+    from app.facts import build_facts
+    f = build_facts(pd.read_csv(Path(__file__).resolve().parents[1] / "sample_data" / "retail_sales.csv"), "retail_sales")
+    assert f["meta"]["kind"] == "metric" and f["meta"]["metric"]["column"] == "revenue"
+    assert [k["id"] for k in f["kpis"]][:3] == ["customers", "conversion_rate", "conversions"]
+    s = build_facts(pd.read_csv(Path(__file__).resolve().parents[1] / "sample_data" / "customer_survey.csv"), "survey")
+    assert s["meta"]["metric"]["label"] == "satisfaction" and "conversions" not in [k["id"] for k in s["kpis"]]
+    import pytest
+    from app.facts import plan
+    with pytest.raises(Exception):
+        plan(f, {})
+    assert f.get("trend") and "category" in f["segments"] and "region" in f["segments"]
+    assert "units" not in f["segments"] and "unit_price" not in f["segments"]   # parts of revenue, not drivers
+    assert f["alerts"] and f.get("value")

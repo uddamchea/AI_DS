@@ -5,6 +5,7 @@ plan(facts, params)   -> contact plan for the Contact planner page
 
 Two dataset kinds are recognised:
 - "customer_outcome": one row per contacted customer with a yes/no outcome (the bank file).
+- "metric": no yes/no outcome; one main number (purchase amount, revenue...) tracked by total and average.
 - "campaign_performance": rows of spend / impressions / clicks / conversions (the campaigns sample).
 """
 from __future__ import annotations
@@ -181,6 +182,15 @@ def _value_column(df: pd.DataFrame, roles: dict) -> str | None:
     return None
 
 
+def _part_of(df: pd.DataFrame, c: str, v: pd.Series) -> bool:
+    """A number the main figure is built from (units, unit price for revenue): splitting by it says nothing new."""
+    if not pd.api.types.is_numeric_dtype(df[c]) or pd.api.types.is_bool_dtype(df[c]) \
+            or not re.search(r"unit|qty|quantity|price|discount|tax|freight|shipping", c, re.I):
+        return False
+    r = pd.to_numeric(df[c], errors="coerce").corr(v)
+    return bool(r == r and abs(r) > 0.5)
+
+
 def _value_rows(seg: pd.Series, v: pd.Series, total: float, min_n: int) -> list[dict]:
     rows = []
     for key, g in v.groupby(seg, observed=True):
@@ -201,7 +211,7 @@ def value_breakdown(df: pd.DataFrame, roles: dict) -> dict | None:
     avg = total / n
     min_n = min(MIN_SEGMENT, max(30, int(n * 0.02)))
     dims = [c for c in roles.get("segment_candidates", []) if c != col and not _VALUE_NOT.search(c)
-            and not c.startswith("in_")] or [c for c in roles.get("segment_candidates", []) if c != col]
+            and not c.startswith("in_") and not _part_of(df, c, v)] or [c for c in roles.get("segment_candidates", []) if c != col]
     out = {d: _value_rows(_segment_series(df, d), v, total, min_n) for d in dims}
     out = {d: r for d, r in out.items() if sum(not x["small"] for x in r) >= 2}
     if not out:
@@ -336,6 +346,93 @@ def _single_auc(x: pd.Series, y: pd.Series) -> float | None:
         return None
     a = float(roc_auc_score(y[ok].astype(int), x[ok]))
     return max(a, 1 - a)
+
+
+_MONEY = re.compile(r"revenue|sales|amount|price|payment|value|spend|charge|cost|income|salary|profit|margin|ltv|clv", re.I)
+
+
+def _metric_column(df: pd.DataFrame, roles: dict) -> str | None:
+    """No yes/no outcome: the number a marketer would track (purchase amount first, else the most varied measure)."""
+    col = _value_column(df, roles)
+    if col:
+        return col
+    best, spread = None, 0.0
+    for c in df.columns:
+        s = pd.to_numeric(df[c], errors="coerce") if pd.api.types.is_numeric_dtype(df[c]) and not pd.api.types.is_bool_dtype(df[c]) else None
+        if s is None or c == roles.get("id") or _VALUE_NOT.search(c) or s.nunique() <= 10 or s.notna().mean() < 0.5:
+            continue
+        m = abs(float(s.mean()))
+        cv = float(s.std() / m) if m else 0.0
+        if cv > spread:
+            best, spread = c, cv
+    return best
+
+
+def _metric_facts(df: pd.DataFrame, roles: dict, meta: dict, col: str) -> dict:
+    """Facts for data without a yes/no result: totals and averages of one main number, by period and by group.
+    Rows use the same shape as the rate pages ("rate" holds the group's average, "conversions" its total)."""
+    v = pd.to_numeric(df[col], errors="coerce")
+    n, total = len(df), float(v.sum())
+    avg = float(v.mean()) if v.notna().any() else 0.0
+    sd = float(v.std()) if v.notna().sum() > 1 else 0.0
+    label = re.sub(r"\s*\d+\s+\d+$", "", col.replace("_", " ")).strip() or col   # "satisfaction_0_10" -> "satisfaction"
+    fmt_ = "money" if _MONEY.search(col) else "num1"
+    meta["metric"] = {"column": col, "label": label, "format": fmt_}
+    meta["kind"] = "metric"
+    meta["outcome_word"] = label
+    min_n = min(MIN_SEGMENT, max(30, int(n * 0.02)))
+
+    def ci(x: pd.Series):
+        x = x.dropna()
+        if len(x) < 2:
+            return None
+        h = 1.96 * float(x.std()) / math.sqrt(len(x))
+        return [float(x.mean()) - h, float(x.mean()) + h]
+
+    f: dict = {"kpis": [
+        {"id": "customers", "label": "Records", "value": n, "format": "int", "source": f"rows in {meta['dataset']}"},
+        {"id": "conversion_rate", "label": f"Average {label}", "value": avg, "ci": ci(v), "format": fmt_, "source": f"mean of {col}"},
+        *([{"id": "conversions", "label": f"Total {label}", "value": total, "format": fmt_, "source": f"sum of {col}"}]
+          if fmt_ == "money" else []),   # a total of ratings or scores means nothing
+        {"id": "median", "label": f"Median {label}", "value": float(v.median()) if v.notna().any() else 0.0, "format": fmt_,
+         "source": f"middle value of {col}", "detail": f"spread (std) {sd:,.2f}"},
+    ], "segments": {}, "alerts": []}
+
+    per, info = _period(df, roles.get("date"))
+    meta["period"] = info
+    if per is not None:
+        pts = [{"period": str(p), "n": int(len(g)), "rate": float(g.mean()), "ci": ci(g), "total": float(g.sum())}
+               for p, g in v.groupby(per, observed=True) if g.notna().any()]
+        f["trend"] = {"by": "month", "points": pts}
+        big = [p for p in pts if p["n"] >= 30]
+        if len(big) >= 3 and avg and big[-1]["rate"] < 0.8 * sum(p["rate"] for p in big[:-1]) / (len(big) - 1):
+            f["alerts"].append({"id": f"trend:{big[-1]['period']}", "severity": "medium", "kind": "trend",
+                                "title": f"Average {label} dropped in {big[-1]['period']}",
+                                "why": "The latest period is more than 20% below the earlier average.",
+                                "evidence": {"latest": big[-1]["rate"]}, "fact_refs": ["trend"]})
+
+    for c in roles.get("segment_candidates", []):
+        if c == col or _part_of(df, c, v):
+            continue
+        seg = _segment_series(df, c)
+        rows = []
+        for val, g in v.groupby(seg, observed=True):
+            k = len(g)
+            ga = float(g.mean()) if g.notna().any() else 0.0
+            rows.append({"id": f"{c}={val}", "value": str(val), "n": int(k), "conversions": float(g.sum()), "rate": ga, "ci": ci(g),
+                         "lift": ga / avg if avg else None, "share_conv": float(g.sum() / total) if total else 0.0, "small": k < min_n})
+        if sum(not r["small"] for r in rows) >= 2:
+            f["segments"][c] = sorted(rows, key=lambda r: -r["rate"])
+    groups = [(c, r) for c, rows in f["segments"].items() for r in rows if not r["small"] and r["lift"] is not None]
+    for c, r in sorted(groups, key=lambda t: -abs(t[1]["lift"] - 1))[:6]:
+        if abs(r["lift"] - 1) < 0.25:
+            break
+        hi = r["lift"] > 1
+        f["alerts"].append({"id": f"segment:{r['id']}", "severity": "info" if hi else "medium", "kind": "segment",
+                            "title": f"{c} = {r['value']} averages {r['lift']:.1f}× the overall {label}" if hi
+                            else f"{c} = {r['value']} averages well below the overall {label} ({r['lift']:.1f}×)",
+                            "why": f"{r['n']:,} records.", "evidence": {"lift": r["lift"]}, "fact_refs": [f"segments.{c}.{r['id']}"]})
+    return f
 
 
 def _customer_facts(df: pd.DataFrame, roles: dict, meta: dict) -> dict:
@@ -635,6 +732,8 @@ def build_facts(df: pd.DataFrame, name: str, roles: dict | None = None) -> dict:
         body = _campaign_facts(df, roles, meta)
     elif roles.get("outcome"):
         body = _customer_facts(df, roles, meta)
+    elif (mc := _metric_column(df, roles)):
+        body = _metric_facts(df, roles, meta, mc)
     else:
         meta["period"] = {"label": f"{len(df):,} rows", "has_year": False}
         body = {"kpis": [{"id": "rows", "label": "Rows", "value": int(len(df)), "format": "int", "source": "row count"}],

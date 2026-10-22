@@ -26,7 +26,9 @@
     if (f === "int") return nf.format(Math.round(v));
     return typeof v === "number" ? nf.format(v) : String(v);
   }
-  const ci = (c) => (c ? `95% range ${pct(c[0])}–${pct(c[1])}` : "");
+  const ci = (c) => (c ? `95% range ${R(c[0])}–${R(c[1])}` : "");
+  // the main result as text: a rate (pct) for yes/no data, the main number's own format otherwise
+  const R = (v, d) => (ws.facts && ws.facts.meta.metric ? fmt(v, ws.facts.meta.metric.format) : pct(v, d));
   const word = () => (ws.facts && ws.facts.meta.outcome_word) || "conversion";
   const info = (text) => el("span", { class: "ws-i", title: text, tabindex: "0", "aria-label": `Source: ${text}` }, "ⓘ");
 
@@ -50,7 +52,7 @@
   const csv = (rows) => rows.map((r) => r.map(cell).join(",")).join("\n");
 
   /* ---------- SVG charts (inline, theme-aware through currentColor and CSS classes) ---------- */
-  function rateBars(rows, overall, show = pct) {
+  function rateBars(rows, overall, show = R) {
     const W = 640, rowH = 26, pad = 150, H = rows.length * rowH + 24;
     const max = Math.max(...rows.map((r) => (r.ci ? r.ci[1] : r.rate)), overall || 0) * 1.1 || 1;
     const x = (v) => pad + (v / max) * (W - pad - 60);
@@ -75,10 +77,10 @@
     const y = (v) => H - B - (v / vmax) * (H - B - 10);
     const bars = counts.map((c, i) => `<rect x="${x(i) - bw / 2}" y="${H - B - (c / cmax) * (H - B - 10) * 0.5}" width="${bw}" height="${(c / cmax) * (H - B - 10) * 0.5}" class="vol"/>`).join("");
     const line = vals.map((v, i) => `${i ? "L" : "M"}${x(i)},${y(v)}`).join(" ");
-    const dots = vals.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3" class="dot"><title>${esc(points[i].period)}: ${key === "rate" ? pct(v) : v.toFixed(2)}</title></circle>`).join("");
+    const dots = vals.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3" class="dot"><title>${esc(points[i].period)}: ${key === "rate" ? R(v) : v.toFixed(2)}</title></circle>`).join("");
     const step = Math.ceil(n / 8);
     const labels = points.map((p, i) => (i % step ? "" : `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" class="lbl">${esc(p.period)}</text>`)).join("");
-    const ytop = key === "rate" ? pct(vmax / 1.15, 0) : (vmax / 1.15).toFixed(1);
+    const ytop = key === "rate" ? R(vmax / 1.15, 0) : (vmax / 1.15).toFixed(1);
     return el("div", { class: "chart", html: `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Trend over time">${bars}<path d="${line}" class="line"/>${dots}${labels}<text x="4" y="${y(vmax / 1.15) + 4}" class="lbl">${ytop}</text></svg>` });
   }
 
@@ -121,7 +123,7 @@
   function emptyState() {
     return el("div", { class: "ws-empty" },
       el("h2", {}, "Load data to build your workspace"),
-      el("p", {}, "Upload a customer file with a yes/no outcome (for example the bank marketing file), or a campaign file with spend and conversions. Every page fills in automatically."),
+      el("p", {}, "Upload any marketing file: customers with a yes/no result, sales or orders with an amount, or campaigns with spend. Backstory finds the main number and every page fills in automatically."),
       el("div", { class: "empty-actions" }, btn("Choose a file", A.chooseFile, "btn btn-primary"),
         (state.samples || []).map((s) => btn(`Try sample: ${s.label}`, () => A.loadSample(s.name)))));
   }
@@ -185,12 +187,12 @@
     if (!best) return null;
     const rows = best.rows.map((r) => ({ ...r, rate: val(r), ci: camp ? null : r.ci }));
     const top = rows[0], low = rows[rows.length - 1], avg = camp ? null : overall(f);
-    const show = camp ? (v) => (v == null ? "–" : v.toFixed(2) + "×") : pct;
+    const show = camp ? (v) => (v == null ? "–" : v.toFixed(2) + "×") : R;
     const name = best.col.replace(/_/g, " ");
     const ratio = low.rate > 0 ? ` (${(top.rate / low.rate).toFixed(1)} times as much)` : "";
-    const title = camp ? `Return on ad spend by ${name}` : `${cap(word())} rate by ${name}`;
+    const title = camp ? `Return on ad spend by ${name}` : f.meta.metric ? `Average ${word()} by ${name}` : `${cap(word())} rate by ${name}`;
     const bad = !camp && /churn|cancel|default|lapse|attrit|complain|return/i.test(word());   // a higher rate is worse
-    const verb = camp ? "returns" : `has a ${word()} rate of`;
+    const verb = camp ? "returns" : f.meta.metric ? `averages` : `has a ${word()} rate of`;
     const advice = camp ? "Shift budget toward the top groups." : bad ? `Put retention effort on ${top.value} first; learn from ${low.value}.`
       : `Focus effort on groups like ${top.value}; rethink the approach for ${low.value}.`;
     const note = `${top.value} ${verb} ${show(top.rate)}, against ${show(low.rate)} for ${low.value}${ratio}. ${advice}`;
@@ -203,9 +205,9 @@
     const ranked = segs.flatMap(([col, rows]) => rows.filter((r) => !r.small && r.lift != null).map((r) => ({ ...r, col })));
     ranked.sort((a, b) => b.lift - a.lift);
     const best = ranked.slice(0, 3), worst = ranked.slice(-3).reverse();
-    const segTable = (rows) => el("div", { class: "tbl-wrap" }, el("table", { class: "tbl ws-tbl" }, el("thead", {}, el("tr", {}, ["Segment", "Customers", "Rate", "Lift"].map((h) => el("th", {}, h)))),
+    const segTable = (rows) => el("div", { class: "tbl-wrap" }, el("table", { class: "tbl ws-tbl" }, el("thead", {}, el("tr", {}, ["Segment", f.meta.metric ? "Records" : "Customers", f.meta.metric ? "Average" : "Rate", "Lift"].map((h) => el("th", {}, h)))),
       el("tbody", {}, rows.map((r) => el("tr", {}, el("td", {}, `${r.col} = ${r.value}`), el("td", { class: "num" }, nf.format(r.n)),
-        el("td", { class: "num" }, pct(r.rate)), el("td", { class: "num" }, r.lift.toFixed(2) + "×"))))));
+        el("td", { class: "num" }, R(r.rate)), el("td", { class: "num" }, r.lift.toFixed(2) + "×"))))));
     const attention = el("ul", { class: "attn" }, f.alerts.slice(0, 6).map((a) => el("li", {}, sevTag(a.severity), " ", a.title.replace(/`/g, ""))));
     const tr = f.trend ? trendChart(f.trend.points, f.meta.kind === "campaign_performance" ? "roas" : "rate") : el("p", { class: "muted" }, "No date column, so no trend.");
     return [
@@ -213,7 +215,7 @@
         rangePicker(f), btn("Ask about this data", () => go("ask"), "btn btn-primary")),
       kpiCards(f),
       el("div", { class: f.trend ? "grid2" : "" },
-        f.trend ? panel(f.meta.kind === "campaign_performance" ? "Return on ad spend over time" : `${cap(word())} rate over time`, "Line: rate · bars: volume", tr) : null,
+        f.trend ? panel(f.meta.kind === "campaign_performance" ? "Return on ad spend over time" : f.meta.metric ? `Average ${word()} over time` : `${cap(word())} rate over time`, f.meta.metric ? "Line: average · bars: number of records" : "Line: rate · bars: volume", tr) : null,
         panel("What needs attention", "", attention)),
       keyDriver(f),
       ranked.length ? el("div", { class: "grid2" }, panel("Strongest segments", "Highest lift, large enough to trust", segTable(best)),
@@ -277,20 +279,20 @@
     const rows = f.segments[ws.segCol];
     const pick = el("select", { "aria-label": "Split by", onchange: (e) => { ws.segCol = e.target.value; render(); } },
       cols.map((c) => el("option", { value: c, selected: c === ws.segCol }, c)));
-    const isCamp = f.meta.kind === "campaign_performance";
-    const headers = isCamp ? ["Segment", "Spend", "Conversions", "CPA", "ROAS", "CTR"] : ["Segment", "Customers", "Conversions", "Rate", "95% range", "Lift", "Share of conversions"];
+    const isCamp = f.meta.kind === "campaign_performance", met = !!f.meta.metric;
+    const headers = met ? ["Segment", "Records", `Total ${word()}`, `Average ${word()}`, "95% range", "vs average", "Share of total"] : isCamp ? ["Segment", "Spend", "Conversions", "CPA", "ROAS", "CTR"] : ["Segment", "Customers", "Conversions", "Rate", "95% range", "Lift", "Share of conversions"];
     const body = rows.map((r) => isCamp
       ? [r.value, fmt(r.spend, "money"), fmt(r.conversions, "int"), fmt(r.cpa, "money"), r.roas != null ? r.roas.toFixed(2) : "–", pct(r.ctr, 2)]
-      : [r.value + (r.small ? " (small)" : ""), nf.format(r.n), nf.format(r.conversions), pct(r.rate), `${pct(r.ci[0])}–${pct(r.ci[1])}`, r.lift != null ? r.lift.toFixed(2) + "×" : "–", pct(r.share_conv)]);
+      : [r.value + (r.small ? " (small)" : ""), nf.format(r.n), (met ? R(r.conversions) : nf.format(r.conversions)), R(r.rate), r.ci ? `${R(r.ci[0])}–${R(r.ci[1])}` : "–", r.lift != null ? r.lift.toFixed(2) + "×" : "–", pct(r.share_conv)]);
     const table = el("div", { class: "tbl-wrap" }, el("table", { class: "tbl ws-tbl" }, el("thead", {}, el("tr", {}, headers.map((h) => el("th", {}, h)))),
       el("tbody", {}, body.map((r) => el("tr", {}, r.map((v, i) => el("td", { class: i ? "num" : "" }, v)))))));
     const out = [
-      head("Overview", "Segments", isCamp ? "Spend and results by group, best return first." : `${f.value ? `Who brings the most ${f.value.label}, then ` : ""}${word()} rate by customer group with 95% ranges. Faded bars are small groups; don't rank them.`,
+      head("Overview", "Segments", isCamp ? "Spend and results by group, best return first." : `${f.value ? `Who brings the most ${f.value.label}, then ` : ""}${met ? `average ${word()}` : `${word()} rate`} by customer group with 95% ranges. Faded bars are small groups; don't rank them.`,
         btn("Export CSV", () => download(`segments_${ws.segCol}.csv`, csv([headers, ...body]), "text/csv")),
         btn("Ask about this", () => ask(`Explain the ${word()} differences by ${ws.segCol} and what we should do about them.`))),
       ...valueSection(f),
       el("div", { class: "toolbar" }, el("label", {}, "Split by ", pick)),
-      isCamp ? null : panel(`${cap(word())} rate by ${ws.segCol}`, "Bar = rate, whisker = 95% range, line = average", rateBars(rows, overall(f))),
+      isCamp ? null : panel(met ? `Average ${word()} by ${ws.segCol}` : `${cap(word())} rate by ${ws.segCol}`, met ? "Bar = average, whisker = 95% range, line = overall average" : "Bar = rate, whisker = 95% range, line = average", rateBars(rows, overall(f))),
       table,
     ];
     const m = f.model;
@@ -387,7 +389,7 @@
       const ok = rows.filter((r) => !r.small && r.lift != null);
       if (ok.length < 2) return null;
       const hi = ok.reduce((a, b) => (b.rate > a.rate ? b : a)), lo = ok.reduce((a, b) => (b.rate < a.rate ? b : a));
-      const separated = hi.ci[0] > lo.ci[1];
+      const separated = !!(hi.ci && lo.ci) && hi.ci[0] > lo.ci[1];
       return { col, rows: ok, hi, lo, spread: separated ? hi.rate - lo.rate : 0 };
     }).filter((c) => c && c.spread > 0).sort((a, b) => b.spread - a.spread);
     return { ov, churn, good, cols };
@@ -421,14 +423,14 @@
     } else {
       cols.slice(0, 3).forEach((c, n) => {
         const top = churn ? c.lo : c.hi, bot = churn ? c.hi : c.lo;
-        const t = churn ? `${c.col} = ${c.hi.value} churns ${c.hi.lift.toFixed(1)}× the average; ${c.lo.value} only ${pct(c.lo.rate)}`
-          : `${c.col} = ${c.hi.value} converts ${c.hi.lift.toFixed(1)}× the average; ${c.lo.value} only ${pct(c.lo.rate)}`;
-        findings.push(churn ? `${c.col} = ${c.hi.value} churns most (${pct(c.hi.rate)} vs ${pct(ov)}).` : `${c.col} = ${c.hi.value} converts best (${pct(c.hi.rate)} vs ${pct(ov)}).`);
+        const t = churn ? `${c.col} = ${c.hi.value} churns ${c.hi.lift.toFixed(1)}× the average; ${c.lo.value} only ${R(c.lo.rate)}`
+          : `${c.col} = ${c.hi.value} ${f.meta.metric ? "averages" : "converts"} ${c.hi.lift.toFixed(1)}× the average; ${c.lo.value} only ${R(c.lo.rate)}`;
+        findings.push(churn ? `${c.col} = ${c.hi.value} churns most (${R(c.hi.rate)} vs ${R(ov)}).` : `${c.col} = ${c.hi.value} ${f.meta.metric ? `has the highest ${word()}` : "converts best"} (${R(c.hi.rate)} vs ${R(ov)}).`);
         const act = churn ? `Put retention offers in front of ${c.col} = ${c.hi.value} first (${nf.format(c.hi.n)} customers).`
           : `Prioritise ${c.col} = ${top.value} in the next campaign; deprioritise ${bot.value}.`;
         if (n < 2) actions.push(act);
         deck.push(slide(`Finding ${n + 1}`, t, two(rateBars(c.rows.slice(0, 8), ov),
-          sowhat(`${Wc} ranges from ${pct(c.lo.rate)} to ${pct(c.hi.rate)} across ${c.col} groups; the ranges don't overlap, so the gap is unlikely to be noise.`, act))));
+          sowhat(`${Wc} ranges from ${R(c.lo.rate)} to ${R(c.hi.rate)} across ${c.col} groups; the ranges don't overlap, so the gap is unlikely to be noise.`, act))));
       });
       const fat = f.fatigue;
       if (fat && fat.drop_after && !churn) {
@@ -452,7 +454,7 @@
       const pts = f.trend.points.filter((p) => (p.n ?? 999) >= 30 && p[key] != null);
       if (pts.length >= 3) {
         const best = pts.reduce((a, b) => (b[key] > a[key] ? b : a)), worst = pts.reduce((a, b) => (b[key] < a[key] ? b : a));
-        const v = (p) => (camp ? p[key].toFixed(2) : pct(p[key]));
+        const v = (p) => (camp ? p[key].toFixed(2) : R(p[key]));
         deck.push(slide("Timing", `${camp ? "ROAS" : Wc} peaked in ${best.period} (${v(best)}) and was lowest in ${worst.period} (${v(worst)})`,
           two(trendChart(f.trend.points, key), sowhat(`Results vary by period; timing is a lever as well as targeting.`, `Plan the heaviest pushes for periods like ${best.period}; investigate what changed in ${worst.period}.`))));
       }
@@ -475,13 +477,13 @@
     const risks = f.alerts.filter((a) => a.kind === "data" || a.severity === "high").slice(0, 4);
     const intro = [
       el("div", { class: "slide title" }, el("p", { class: "ws-eyebrow" }, "Marketing review"),
-        el("h2", {}, camp ? `What drives return on ad spend` : churn ? `Who churns, and what to do about it` : `Who converts, and where to put the next calls`),
+        el("h2", {}, camp ? `What drives return on ad spend` : f.meta.metric ? `What drives ${word()}` : churn ? `Who churns, and what to do about it` : `Who converts, and where to put the next calls`),
         el("p", {}, `${f.meta.dataset} · ${f.meta.period.label} · ${nf.format(f.meta.rows)} rows`),
         findings[0] ? el("p", { class: "takeaway" }, findings[0]) : null),
       slide("Executive summary", "Three findings, three actions", el("div", { class: "exec" },
         el("div", {}, el("h3", {}, "What we found"), el("ol", {}, findings.slice(0, 3).map((t) => el("li", {}, t)))),
         el("div", {}, el("h3", {}, "What to do"), el("ol", {}, actions.slice(0, 3).map((t) => el("li", {}, t)))))),
-      slide("Where we stand", k.conversion_rate ? `${pct(k.conversion_rate.value)} of ${nf.format(k.customers.value)} customers ${churn ? "churned" : "converted"} (${f.meta.period.label})`
+      slide("Where we stand", f.meta.metric ? `Average ${word()} is ${R(k.conversion_rate.value)} across ${nf.format(k.customers.value)} records (${f.meta.period.label})` : k.conversion_rate ? `${pct(k.conversion_rate.value)} of ${nf.format(k.customers.value)} customers ${churn ? "churned" : "converted"} (${f.meta.period.label})`
         : `${f.meta.dataset}: ${f.meta.period.label}`, kpiCards(f)),
     ];
     const outro = [
@@ -543,7 +545,7 @@
 
   async function pageHistory(id) {
     const h = await api(`/api/history/${id}`);
-    const del = btn("Delete", async () => { if (!confirm("Delete this item?")) return; await api(`/api/history/${id}`, { method: "DELETE" }); loadHistory(); go("command"); });
+    const del = btn("Delete", async () => { if (!confirm("Delete this item?")) return; await api(`/api/history/${id}`, { method: "DELETE" }); loadHistory(); go("ask"); });
     const meta = `${h.created.replace("T", " ")} · ${h.dataset && h.dataset.name ? `${h.dataset.name} (${nf.format(h.dataset.rows)} rows)` : "no data"}`;
     let body;
     if (h.kind === "briefing") body = el("div", { class: "panel prose", html: A.markdown(h.markdown).replace(/\[fact:([^\]]+)\]/g, (_, id) => `<span class="ws-i" title="${esc(id)}">ⓘ</span>`) });
@@ -569,7 +571,7 @@
   /* ---------- routing ---------- */
   function ask(text) { go("ask"); setTimeout(() => A.send(text), 0); }
   function go(id) { location.hash = `#/${id}`; }
-  function current() { const m = location.hash.match(/^#\/([\w-]+)(?:\/(\w+))?/); return m ? [m[1], m[2]] : ["command"]; }
+  function current() { const m = location.hash.match(/^#\/([\w-]+)(?:\/(\w+))?/); return m ? [m[1], m[2]] : ["ask"]; }
 
   function renderNav() {
     const nav = $("#ws-nav");

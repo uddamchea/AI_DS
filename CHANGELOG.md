@@ -3,6 +3,19 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-22: Works without a yes/no column; Ask is the landing page
+
+- Files without a yes/no result (sales, orders, survey scores...) now get a full workspace. Backstory picks the main number: a purchase amount or revenue first, otherwise the most telling number. Command center then shows the record count, average, total (for money) and median, the average over time, the group with the highest average, and alerts for groups well above or below average. Segments and Presentation use the same number.
+- Number columns that are just parts of the main number (units, unit price, discount for revenue) are not shown as "drivers".
+- The app now opens on Ask instead of Command center.
+
+How to test:
+1. Stop the app (Ctrl+C), run `git pull`, then `uv run python -m app`, and reload with Ctrl+Shift+R.
+2. The app opens on Ask (the "Hi, I'm Backstory" page).
+3. Click "try the retail sales sample", then open Command center: Records 1,500, Average revenue about $941, Total revenue about $1.41M, a revenue-over-time chart and "Average revenue by category" with Hardware on top.
+4. Open Segments and Presentation: numbers show in dollars, not percentages.
+5. Load the customer churn sample: everything still shows churn rates as before.
+
 ## 2026-10-22: Contact planner and Predictions removed
 
 - The Contact planner (with Group brief) and Predictions pages are gone from the menu and the app. Command center, Segments, Industry updates, Ask and Presentation stay. You can still ask Ask to build a prediction model.

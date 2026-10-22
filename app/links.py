@@ -143,6 +143,8 @@ def _dimension_insight(link: dict, facts: dict) -> dict | None:
     rows = []
     for side in ("left", "right"):
         f = facts.get(link[side]) or {}
+        if (f.get("meta") or {}).get("metric"):   # group averages, not rates: not comparable across files
+            return None
         seg = f.get("segments", {}).get(link[f"{side}_col"])
         if not seg:
             return None
