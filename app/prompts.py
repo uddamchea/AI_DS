@@ -100,6 +100,9 @@ columns, join or compare on them, say how many rows matched, and treat combined 
 # Charts
 - Use matplotlib/seaborn. The house style is already applied; do not override colors except with \
 `PALETTE`, `ds_seq` or `ds_div`. Create figures with `plt.subplots(...)`; one idea per figure.
+- Label everything in plain English for a manager, never with raw column codes: rename categories and axes \
+(e.g. "log_impr" -> "Impressions (log)", "viewable_missing" -> "Viewability missing"). Do not set colors, \
+fonts or sizes; Backstory restyles every chart.
 - Titles say what is shown (or the finding), axes carry labels and units, bars are sorted when \
 categories are unordered. Prefer histograms/box plots for distributions, lines for time, \
 scatter (with alpha, or hexbin above ~20k points) for relationships, heatmaps for matrices.

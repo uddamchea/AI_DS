@@ -17,11 +17,11 @@ PALETTE = [   # Backstory: blue (primary) and orange (complement), then their ti
     "#fcd9b0",  # sand
 ]
 
-SURFACE = "#fcfcfb"
-INK = "#0b0b0b"
-INK_SECONDARY = "#52514e"
-GRID = "#e1e0d9"
-AXIS = "#c3c2b7"
+SURFACE = "#ffffff"
+INK = "#14181f"
+INK_SECONDARY = "#5c6672"
+GRID = "#eceef1"
+AXIS = "#cfd5dc"
 
 SEQUENTIAL = ["#cde2fb", "#86b6ef", "#3987e5", "#1c5cab", "#0d366b"]
 DIVERGING = ["#1e3a8a", "#7aa2f7", "#f1f1ef", "#f4a259", "#b45309"]   # blue <-> orange
@@ -37,10 +37,12 @@ def apply() -> None:
         "figure.facecolor": SURFACE,
         "axes.facecolor": SURFACE,
         "savefig.facecolor": SURFACE,
-        "figure.figsize": (8, 4.8),
+        "figure.figsize": (8, 4.4),
         "figure.dpi": 100,
-        "savefig.dpi": 160,
-        "font.size": 10,
+        "savefig.dpi": 130,
+        "font.size": 9,
+        "font.family": "sans-serif",
+        "font.sans-serif": ["Inter", "Helvetica Neue", "Helvetica", "Arial", "Liberation Sans", "DejaVu Sans"],
         "text.color": INK,
         "axes.labelcolor": INK_SECONDARY,
         "axes.edgecolor": AXIS,
@@ -48,7 +50,7 @@ def apply() -> None:
         "axes.spines.top": False,
         "axes.spines.right": False,
         "axes.titlelocation": "left",
-        "axes.titlesize": 12,
+        "axes.titlesize": 11.5,
         "axes.titleweight": "semibold",
         "axes.titlepad": 12,
         "axes.grid": True,
@@ -65,7 +67,11 @@ def apply() -> None:
         "lines.markersize": 6,
         "patch.linewidth": 0,
         "legend.frameon": False,
-        "legend.fontsize": 9,
+        "legend.fontsize": 8.5,
+        "xtick.labelsize": 8.5,
+        "ytick.labelsize": 8.5,
+        "axes.labelsize": 9,
+        "errorbar.capsize": 0,
         "image.cmap": "ds_seq",
     }
     for name, colors in (("ds_seq", SEQUENTIAL), ("ds_div", DIVERGING)):
@@ -147,12 +153,21 @@ def restyle(fig) -> None:
         ax.tick_params(colors=INK_SECONDARY, length=0)
         ax.title.set_color(INK)
         ax.title.set_fontweight("semibold")
+        for lab in (ax.xaxis.label, ax.yaxis.label):
+            if lab.get_fontsize() > 11:
+                lab.set_fontsize(9)
+        for t in ax.get_xticklabels() + ax.get_yticklabels():
+            if t.get_fontsize() > 10:
+                t.set_fontsize(8.5)
         if ax.get_title(loc="center") and not ax.get_title(loc="left"):   # titles sit on the left
             ax.set_title(ax.get_title(loc="center"), loc="left", fontsize=12, fontweight="semibold", color=INK)
             ax.set_title("", loc="center")
         ax.xaxis.label.set_color(INK_SECONDARY)
         ax.yaxis.label.set_color(INK_SECONDARY)
         for line in ax.get_lines():
+            if isinstance(line, Line2D) and _neutral(to_rgba(line.get_color())) and sum(to_rgba(line.get_color())[:3]) < 0.6:
+                line.set_color(INK_SECONDARY)   # black error bars and reference lines -> soft gray
+                continue
             if isinstance(line, Line2D):
                 line.set_color(recolor(line.get_color()))
                 line.set_markerfacecolor(recolor(line.get_markerfacecolor()))
@@ -174,6 +189,10 @@ def restyle(fig) -> None:
                 coll.set_facecolor([recolor(c) for c in fc])
             if isinstance(coll, PathCollection):
                 coll.set_edgecolor(SURFACE)
+            elif coll.__class__.__name__ == "LineCollection":   # error bars drawn as line collections
+                ec = coll.get_edgecolor()
+                if len(ec) and _neutral(ec[0]) and sum(ec[0][:3]) < 0.6:
+                    coll.set_edgecolor(INK_SECONDARY)
         for im in ax.get_images():
             name = (im.get_cmap().name or "").lower()
             if not name.startswith("ds_"):
@@ -198,5 +217,10 @@ def restyle(fig) -> None:
                     pass
             for t in leg.get_texts():
                 t.set_color(INK_SECONDARY)
-    if fig._suptitle is not None:
-        fig._suptitle.set_color(INK)
+    if fig._suptitle is not None:   # a figure title: left-aligned, same look as panel titles
+        st = fig._suptitle
+        st.set_color(INK)
+        st.set_fontsize(12)
+        st.set_fontweight("semibold")
+        st.set_horizontalalignment("left")
+        st.set_x(0.01)

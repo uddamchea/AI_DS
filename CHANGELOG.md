@@ -3,6 +3,18 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-22: Charts in Ask look like Backstory, not default Python
+
+- Smaller, lighter text; titles left-aligned and semibold; soft gray error bars instead of black.
+- Charts sit in the answer without a box frame, on white with rounded corners, and are no longer stretched.
+- The AI is told to label charts in plain English and to leave colors and fonts to Backstory.
+
+How to test:
+1. Run `git pull`, `uv sync`, then `uv run python -m app`; reload the browser with Ctrl+Shift+R (Cmd+Shift+R on Mac).
+2. Load a sample, open Ask and type: "Show a bar chart of what drives the outcome most".
+3. Check the chart: blue bars, small gray labels, title top-left, no black lines, no gray box around it.
+4. Switch to dark mode (◐): the chart stays readable on a white card.
+
 ## 2026-10-21: Chart stylist: every chart in Backstory colors
 
 **What changed**

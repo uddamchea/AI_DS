@@ -131,7 +131,7 @@ def main() -> None:
             except Exception:  # noqa: BLE001 - never lose a chart over styling
                 pass
             name = f"fig_{int(time.time() * 1000)}_{i}.png"
-            fig.savefig(os.path.join(outputs, name), dpi=160, bbox_inches="tight")
+            fig.savefig(os.path.join(outputs, name), dpi=130, bbox_inches="tight", pad_inches=0.15)
             names.append(name)
         plt.close("all")
         return names
