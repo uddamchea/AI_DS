@@ -3,6 +3,15 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-22: Contact planner and Predictions removed
+
+- The Contact planner (with Group brief) and Predictions pages are gone from the menu and the app. Command center, Segments, Industry updates, Ask and Presentation stay. You can still ask Ask to build a prediction model.
+
+How to test:
+1. Stop the app (Ctrl+C), run `git pull`, then `uv run python -m app`, and reload with Ctrl+Shift+R.
+2. The left menu shows Overview (Command center, Segments) and Intelligence (Industry updates, Ask, Presentation) only.
+3. Click through each page: all open without errors.
+
 ## 2026-10-22: Segments shows who brings the most valuable customers
 
 - When your data has a purchase amount (revenue, sales, payment value, charges...), Segments now opens with a "Top spending groups" summary: which channel brings the most money overall, which brings the most valuable customers each, which customer trait (age, state, gender...) spends most, and the richest channel + trait combination. A table lists the top 5 groups.
