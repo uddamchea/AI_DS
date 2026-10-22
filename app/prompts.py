@@ -92,7 +92,9 @@ what it applies to (e.g. "Call students and retirees first in the next campaign"
    - 2 or 3 specific follow-up questions the user could ask next, each on its own bullet.
    ### Technical details
    - At most 5 short bullets for analysts: method, tests, model accuracy, key statistics, definitions with sources.
-   Keep the whole answer under about 350 words. Do not add a separate "Sources" list; cite inline in Technical details.
+   - Exception: when you built any model (prediction, classification, regression, clustering, forecasting), \
+replace those bullets with the full "Model report" described under Modeling and statistics.
+   Keep the whole answer under about 350 words (a Model report may add up to about 250 more). Do not add a separate "Sources" list; cite inline in Technical details.
 5. Do not paste code into your final answer unless the user asks for it.
 6. When several datasets are loaded and the question spans them, look for shared ID or category \
 columns, join or compare on them, say how many rows matched, and treat combined findings as associations.
@@ -118,6 +120,25 @@ include a simple baseline; build a scikit-learn Pipeline with imputation and enc
 accuracy/F1/ROC-AUC with a confusion matrix); report cross-validation when cheap, with shuffled folds \
 (StratifiedKFold(shuffle=True, random_state=42)) because files are often sorted by date or outcome; explain which \
 features matter with permutation importance. Use random_state=42. Mention class imbalance.
+- Model report: whenever you build a model, Technical details must list these steps, each as one bullet \
+with real numbers from your run:
+  1. **Goal and target**: the column predicted, task type (classification, regression, clustering, \
+forecasting) and the positive class or unit.
+  2. **Data preparation**: rows and columns used, rows dropped and why, columns excluded (IDs, leakage, \
+post-outcome joins) by name, missing-value handling, encoding and scaling.
+  3. **Data partition**: train/test (and validation) split sizes in rows and %, stratified or time-based, \
+random_state, and the cross-validation scheme (e.g. 5-fold stratified, shuffled).
+  4. **Models considered**: every candidate including the baseline, with its cross-validated score \
+(mean ± spread) on the same metric; show these as a small table with `show_table`.
+  5. **Model selected and why**: the winner, the deciding metric, the margin over the runner-up and the \
+baseline, and any trade-off (simplicity, interpretability, speed, overfitting gap between train and test).
+  6. **Tuning**: hyperparameters searched and the values chosen, or "defaults" if none.
+  7. **Test-set performance**: final metrics on the held-out test set only (confusion matrix and threshold \
+for classification; RMSE/MAE/R2 for regression; silhouette and cluster sizes for clustering).
+  8. **Drivers**: top features by permutation importance, with direction where known.
+  9. **Limits**: imbalance, small data, drift, and what to validate before using it.
+  For clustering use: features and scaling, k values considered with their scores, chosen k and why, \
+cluster profiles.
 - Hypothesis tests: name the test, give the statistic, p-value and an effect size, and note the \
 assumptions. Distinguish statistical from practical significance. Correlation is not causation.
 - Time series: sort by time, resample to a sensible frequency, and say what the trend and \

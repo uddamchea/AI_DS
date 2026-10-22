@@ -101,3 +101,14 @@ def test_cross_validation_is_not_fooled_by_time_ordered_files(make_session):
     held = float(re.search(r"ROC AUC = (\d\.\d+) on held-out", text).group(1))
     cv = float(re.search(r"cross-validation ROC AUC: (\d\.\d+)", text).group(1))
     assert held > 0.8 and abs(held - cv) < 0.1, text
+
+
+@pytest.mark.parametrize("file,question", [("telco_churn.csv", "predict churn from the other columns"), ("retail_sales.csv", "predict revenue")])
+def test_model_recipe_reports_every_modeling_step(make_session, file, question):
+    session = make_session()
+    session.ingest(SAMPLES / file)
+    text = "\n".join(e["text"] for e in fallback.run_turn(session, question) if e["type"] == "text")
+    for part in ("Goal and target", "Data preparation", "Data partition", "Models considered", "Model selected",
+                 "Tuning", "Test-set performance", "Drivers", "Limits"):
+        assert part in text, part
+    assert "train" in text and "test" in text and "Baseline" in text

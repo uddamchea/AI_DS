@@ -445,6 +445,29 @@ fig.tight_layout()
 top3 = imp.sort_values(ascending=False).head(3).index.tolist()
 say("Most influential features: " + ", ".join(f"'{c}'" for c in top3) + ".")
 say("Check that none of the top features is derived from the target, which would be data leakage. Importance shows predictive value, not cause.")
+
+# Model report: every step an analyst needs to check or repeat the model
+cv_all = {n: cross_val_score(Pipeline([("pre", pre), ("model", m)]), X, cv_y, cv=folds, scoring=scoring) for n, m in models.items()}
+show_table(pd.DataFrame([{"model": n, f"CV {key} (mean)": round(v.mean(), 3), "CV spread (std)": round(v.std(), 3),
+                          f"Test {key}": res.set_index("model").loc[n, key]} for n, v in cv_all.items()]),
+           title="Models considered (5-fold cross-validation and held-out test)")
+dropped = [c for c in df.columns if c not in feat_num + feat_cat + [target]]
+runner = sorted(((v.mean(), n) for n, v in cv_all.items() if n != best_name and not n.startswith("Baseline")), reverse=True)
+say("**Model report** (every step, so an analyst can check or repeat it):")
+say(f"1. Goal and target: predict '{target}' ({task}" + (f", positive class '{pos}'" if task == "classification" else "") + ").")
+say(f"2. Data preparation: {len(data):,} rows ({len(df) - len(data):,} dropped: missing target or sampling); {len(feat_num)} numeric and {len(feat_cat)} category features. "
+    f"Excluded: {', '.join(dropped[:12]) or 'none'} (IDs, free text, too many categories or leakage). Missing numbers -> median, missing categories -> most common; numbers scaled, categories one-hot encoded.")
+say(f"3. Data partition: train {len(Xtr):,} rows (80%), test {len(Xte):,} rows (20%), " + ("stratified by the outcome, " if task == "classification" else "random, ")
+    + "random_state 42; every candidate is also scored by 5-fold " + ("stratified " if task == "classification" else "") + "shuffled cross-validation on all rows.")
+say("4. Models considered: " + "; ".join(f"{n} CV {key} {v.mean():.3f} +/- {v.std():.3f}" for n, v in cv_all.items()) + ".")
+cv_best = max((n for n in cv_all if not n.startswith("Baseline")), key=lambda n: cv_all[n].mean())
+say(f"5. Model selected: {best_name}, highest {key} on the test set ({best_val:.3f} vs {base_val:.3f} baseline; CV {cv_all[best_name].mean():.3f})"
+    + ("; cross-validation agrees" if cv_best == best_name else f"; note cross-validation slightly prefers {cv_best}, so the two are close")
+    + (f"; runner-up {runner[0][1]} at CV {runner[0][0]:.3f}" if runner and runner[0][1] != cv_best else "") + ". Simpler models win ties because they are easier to explain.")
+say("6. Tuning: library defaults (no hyperparameter search); a search could add a little accuracy.")
+say(f"7. Test-set performance: {key} {best_val:.3f}" + (" with a 50% probability threshold; see the confusion matrix." if task == "classification" else "; see predicted vs actual."))
+say("8. Drivers: " + ", ".join(f"'{c}'" for c in top3) + " (permutation importance on the test set).")
+say("9. Limits: associations, not causes; re-check on newer data before use" + (", and classes are imbalanced." if task == "classification" and y.value_counts(normalize=True).max() > 0.7 else "."))
 '''
 
 RECIPES = {

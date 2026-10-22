@@ -3,6 +3,17 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-22: Every model answer includes a full Model report
+
+- When Ask builds any model (prediction, classification, regression, clustering, forecasting), Technical details now lists: 1 goal and target, 2 data preparation (rows used, columns excluded and why, missing values, encoding), 3 data partition (train/test sizes, stratification, cross-validation), 4 every model considered with its score, 5 the model selected and why, 6 tuning, 7 test-set performance, 8 drivers, 9 limits. A table compares all models.
+- Works both with an API key (the AI is instructed to report these steps with real numbers) and in offline mode (the built-in model writes the report itself).
+
+How to test:
+1. Stop the app (Ctrl+C), run `git pull`, then `uv run python -m app`, and reload with Ctrl+Shift+R.
+2. Load the customer churn sample and in Ask type: "Build a model to predict churn".
+3. Open Technical details: check for the 9 numbered steps and the "Models considered" table (baseline, logistic regression, gradient boosting).
+4. Load the retail sales sample and ask "Predict revenue": the same report appears with R2 instead of ROC AUC.
+
 ## 2026-10-22: Works without a yes/no column; Ask is the landing page
 
 - Files without a yes/no result (sales, orders, survey scores...) now get a full workspace. Backstory picks the main number: a purchase amount or revenue first, otherwise the most telling number. Command center then shows the record count, average, total (for money) and median, the average over time, the group with the highest average, and alerts for groups well above or below average. Segments and Presentation use the same number.
