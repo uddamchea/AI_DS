@@ -224,9 +224,55 @@
 
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
+  // Customer value: which channel and which kind of customer bring the most purchase value.
+  function valueSection(f) {
+    const v = f.value;
+    if (!v) return [];
+    const money = (x) => fmt(x, "money");
+    const nice = (c) => c.replace(/_/g, " ");
+    const dims = v.order;
+    ws.valCol = dims.includes(ws.valCol) ? ws.valCol : (v.channel || dims[0]);
+    const rows = v.dims[ws.valCol];
+    const pick = el("select", { "aria-label": "Value by", onchange: (e) => { ws.valCol = e.target.value; render(); } },
+      dims.map((c) => el("option", { value: c, selected: c === ws.valCol }, nice(c) + (c === v.channel ? " (channel)" : c === v.demo ? " (customer trait)" : ""))));
+    const vsAvg = (x) => (v.per_customer ? (x / v.per_customer).toFixed(1) + "×" : "–");
+    const topTable = el("div", { class: "tbl-wrap" }, el("table", { class: "tbl ws-tbl" },
+      el("thead", {}, el("tr", {}, ["Group", "Customers", `${cap(v.label)} per customer`, "vs average", "Share of total"].map((h) => el("th", {}, h)))),
+      el("tbody", {}, v.top.map((r) => el("tr", {}, el("td", {}, r.value, el("span", { class: "muted" }, ` · ${nice(r.dim)}`)), el("td", { class: "num" }, nf.format(r.n)),
+        el("td", { class: "num" }, money(r.avg)), el("td", { class: "num" }, vsAvg(r.avg)), el("td", { class: "num" }, pct(r.share)))))));
+    const dimTable = el("div", { class: "tbl-wrap" }, el("table", { class: "tbl ws-tbl" },
+      el("thead", {}, el("tr", {}, [nice(ws.valCol), "Customers", `Total ${v.label}`, "Share of total", "Per customer", "Who bought"].map((h) => el("th", {}, h)))),
+      el("tbody", {}, rows.map((r) => el("tr", {}, el("td", {}, r.value + (r.small ? " (small)" : "")), el("td", { class: "num" }, nf.format(r.n)),
+        el("td", { class: "num" }, money(r.total)), el("td", { class: "num" }, pct(r.share)), el("td", { class: "num" }, money(r.avg)), el("td", { class: "num" }, pct(r.buyers)))))));
+    const out = [
+      panel("Top spending groups", `Ranked by ${v.label} per customer · ${nf.format(v.customers)} customers, ${money(v.total)} in total, ${money(v.per_customer)} each on average`,
+        el("ul", { class: "attn" }, v.summary.map((t) => el("li", {}, t))), topTable,
+        btn("Ask about these groups", () => ask(`Review our top spending groups by ${v.label}: who they are, which channel brings them, and how to win more customers like them.`))),
+      el("div", { class: "toolbar" }, el("label", {}, "Value by ", pick)),
+      panel(`${cap(v.label)} per customer by ${nice(ws.valCol)}`, "Bar = value per customer, line = average; table also shows each group's total and share",
+        el("div", { class: "driver" }, rateBars(rows.filter((r) => !r.small).sort((a, b) => b.avg - a.avg).slice(0, 12).map((r) => ({ ...r, rate: r.avg, ci: null })), v.per_customer, money)), dimTable),
+    ];
+    if (v.cross && v.cross.length) {
+      const chans = [...new Set(v.cross.map((r) => r.channel))], demos = [...new Set(v.cross.map((r) => r.demo))].slice(0, 8);
+      const cell = Object.fromEntries(v.cross.map((r) => [r.channel + "|" + r.demo, r]));
+      const hi = Math.max(...v.cross.filter((r) => !r.small).map((r) => r.avg), 1);
+      out.push(panel(`${nice(v.channel)} × ${nice(v.demo)}`, `${cap(v.label)} per customer for each combination; darker = more valuable, faded = fewer customers`,
+        el("div", { class: "tbl-wrap" }, el("table", { class: "tbl ws-tbl heat" },
+          el("thead", {}, el("tr", {}, el("th", {}, nice(v.channel)), demos.map((d) => el("th", { class: "num" }, d)))),
+          el("tbody", {}, chans.map((c) => el("tr", {}, el("td", {}, c), demos.map((d) => {
+            const r = cell[c + "|" + d];
+            if (!r) return el("td", { class: "num muted" }, "–");
+            const a = r.small ? 0.08 : 0.12 + 0.6 * (r.avg / hi);
+            return el("td", { class: "num" + (r.small ? " muted" : ""), title: `${nf.format(r.n)} customers · ${money(r.total)} total`,
+              style: `background: color-mix(in srgb, var(--c1) ${Math.round(a * 100)}%, transparent)` }, money(r.avg));
+          }))))))));
+    }
+    return out;
+  }
+
   function pageSegments(f) {
     const cols = Object.keys(f.segments);
-    if (!cols.length) return [head("Overview", "Segments", "No segment columns were found.")];
+    if (!cols.length) return [head("Overview", "Segments", f.value ? "Purchase value by customer group." : "No segment columns were found."), ...valueSection(f)];
     const spread = (c) => { const r = f.segments[c].filter((x) => !x.small && x.lift != null).map((x) => x.lift); return r.length > 1 ? Math.max(...r) - Math.min(...r) : 0; };
     ws.segCol = cols.includes(ws.segCol) ? ws.segCol : [...cols].sort((a, b) => spread(b) - spread(a))[0];
     const rows = f.segments[ws.segCol];
@@ -240,9 +286,10 @@
     const table = el("div", { class: "tbl-wrap" }, el("table", { class: "tbl ws-tbl" }, el("thead", {}, el("tr", {}, headers.map((h) => el("th", {}, h)))),
       el("tbody", {}, body.map((r) => el("tr", {}, r.map((v, i) => el("td", { class: i ? "num" : "" }, v)))))));
     const out = [
-      head("Overview", "Segments", isCamp ? "Spend and results by group, best return first." : `${cap(word())} rate by customer group with 95% ranges. Faded bars are small groups; don't rank them.`,
+      head("Overview", "Segments", isCamp ? "Spend and results by group, best return first." : `${f.value ? `Who brings the most ${f.value.label}, then ` : ""}${word()} rate by customer group with 95% ranges. Faded bars are small groups; don't rank them.`,
         btn("Export CSV", () => download(`segments_${ws.segCol}.csv`, csv([headers, ...body]), "text/csv")),
         btn("Ask about this", () => ask(`Explain the ${word()} differences by ${ws.segCol} and what we should do about them.`))),
+      ...valueSection(f),
       el("div", { class: "toolbar" }, el("label", {}, "Split by ", pick)),
       isCamp ? null : panel(`${cap(word())} rate by ${ws.segCol}`, "Bar = rate, whisker = 95% range, line = average", rateBars(rows, overall(f))),
       table,

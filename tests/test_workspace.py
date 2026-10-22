@@ -612,3 +612,25 @@ def test_combined_model_ignores_order_detail_files_as_outcome():
         fr = {k: frames[k] for k in order}
         m = links.build_model(fr, {n: detect_roles(f) for n, f in fr.items()})
         assert m["base"] == "leads"
+
+
+def test_value_breakdown_finds_channel_value_and_top_groups():
+    import numpy as np
+    import pandas as pd
+    from app.facts import build_facts
+    r = np.random.default_rng(3)
+    n = 3000
+    ch = r.choice(["Email", "Social", "Referral"], n)
+    age = r.choice(["18-34", "35-54", "55+"], n)
+    base = {"Email": 100, "Social": 40, "Referral": 200}
+    amt = np.array([base[c] for c in ch]) * (1 + (age == "35-54"))
+    bought = r.random(n) < 0.6
+    df = pd.DataFrame({"acquisition_channel": ch, "age_group": age, "purchase_amount": np.where(bought, amt, 0),
+                       "purchased": np.where(bought, "yes", "no")})
+    f = build_facts(df, "shop")
+    v = f["value"]
+    assert "purchase_amount" not in f["segments"]
+    assert not any("purchase_amount" in str(a.get("fact_refs")) for a in f["alerts"])
+    assert v["column"] == "purchase_amount" and v["channel"] == "acquisition_channel" and v["demo"] == "age_group"
+    assert max(v["dims"]["acquisition_channel"], key=lambda x: x["avg"])["value"] == "Referral"
+    assert v["top"][0]["value"] == "Referral · 35-54" and len(v["summary"]) >= 3

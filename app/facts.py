@@ -160,6 +160,93 @@ def _segment_series(df: pd.DataFrame, col: str) -> pd.Series:
     return s.astype(str)
 
 
+# ---------------------------------------------------------------- customer value
+
+# purchase-amount columns, best first (joined summaries like `payments_total_payment_value` match too)
+_VALUE = [r"total_payment_value|payment_value", r"revenue|sales|order_value|purchase_amount|purchase_value|amount_spent|monetary",
+          r"total_?charges|lifetime_value|ltv|clv", r"amount|purchase|spend|value|price|charges|total"]
+_VALUE_NOT = re.compile(r"_id$|^id$|zip|prefix|code|count|share|rate|score|age$|_avg_|lat|lng|lon", re.I)
+_CHANNEL_LIKE = re.compile(r"channel|origin|source|medium|campaign|contact|acquisition|referr|utm", re.I)
+_DEMO_LIKE = re.compile(r"age|gender|sex|income|education|job|occupation|marital|state|region|city|country|location|segment|tier|business", re.I)
+
+
+def _value_column(df: pd.DataFrame, roles: dict) -> str | None:
+    num = [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c]) and not pd.api.types.is_bool_dtype(df[c])
+           and not _VALUE_NOT.search(c) and c != roles.get("id")]
+    for rx in _VALUE:
+        for c in num:
+            s = pd.to_numeric(df[c], errors="coerce")
+            if re.search(rx, c, re.I) and s.notna().mean() > 0.05 and (s.dropna() >= 0).mean() > 0.95 and s.sum() > 0:
+                return c
+    return None
+
+
+def _value_rows(seg: pd.Series, v: pd.Series, total: float, min_n: int) -> list[dict]:
+    rows = []
+    for key, g in v.groupby(seg, observed=True):
+        n = int(len(g))
+        rows.append({"value": str(key), "n": n, "total": float(g.sum()), "share": float(g.sum() / total) if total else 0.0,
+                     "avg": float(g.sum() / n) if n else 0.0, "buyers": float((g > 0).mean()), "small": n < min_n})
+    return sorted(rows, key=lambda r: -r["total"])
+
+
+def value_breakdown(df: pd.DataFrame, roles: dict) -> dict | None:
+    """Which groups bring the most purchase value: totals and value per customer by every trait,
+    a channel x demographic view, and the top spending groups in plain words."""
+    col = _value_column(df, roles)
+    if not col or len(df) < 30:
+        return None
+    v = pd.to_numeric(df[col], errors="coerce").fillna(0)
+    total, n = float(v.sum()), len(df)
+    avg = total / n
+    min_n = min(MIN_SEGMENT, max(30, int(n * 0.02)))
+    dims = [c for c in roles.get("segment_candidates", []) if c != col and not _VALUE_NOT.search(c)
+            and not c.startswith("in_")] or [c for c in roles.get("segment_candidates", []) if c != col]
+    out = {d: _value_rows(_segment_series(df, d), v, total, min_n) for d in dims}
+    out = {d: r for d, r in out.items() if sum(not x["small"] for x in r) >= 2}
+    if not out:
+        return None
+
+    def spread(d):
+        ok = [r["avg"] for r in out[d] if not r["small"]]
+        return (max(ok) - min(ok)) / avg if avg else 0
+
+    order = sorted(out, key=lambda d: -spread(d))
+    channel = next((d for d in order if _CHANNEL_LIKE.search(d)), None)
+    demo = next((d for d in order if d != channel and _DEMO_LIKE.search(d)), None) or next((d for d in order if d != channel), None)
+    cross = []
+    if channel and demo:
+        both = _segment_series(df, channel) + " · " + _segment_series(df, demo)
+        for r in _value_rows(both, v, total, min_n):
+            a, b = r["value"].split(" · ", 1)
+            cross.append({**r, "channel": a, "demo": b})
+    groups = [{**r, "dim": d} for d in out for r in out[d] if not r["small"]]
+    groups += [{**r, "dim": f"{channel} × {demo}"} for r in cross if not r["small"]]
+    top = sorted(groups, key=lambda r: -r["avg"])[:5]
+    label = col.replace("_", " ")
+    summary = []
+    if channel:
+        best = next(r for r in out[channel] if not r["small"])
+        rich = max((r for r in out[channel] if not r["small"]), key=lambda r: r["avg"])
+        summary.append(f"{best['value']} brings the most {label} overall ({best['share']:.0%} of the total).")
+        if rich["value"] != best["value"]:
+            summary.append(f"{rich['value']} brings the most valuable customers: {rich['avg']:,.0f} each, {rich['avg'] / avg:.1f}× the average of {avg:,.0f}.")
+        else:
+            summary.append(f"Its customers are also worth the most: {rich['avg']:,.0f} each against {avg:,.0f} on average.")
+    if demo:
+        d = max((r for r in out[demo] if not r["small"]), key=lambda r: r["avg"])
+        if d["avg"] >= avg * 1.1:
+            summary.append(f"By {demo.replace('_', ' ')}, {d['value']} spends the most per customer ({d['avg']:,.0f}, {d['avg'] / avg:.1f}× average).")
+        else:
+            summary.append(f"{demo.replace('_', ' ').capitalize()} makes little difference: no group spends more than 10% above average.")
+    if cross:
+        c = max((r for r in cross if not r["small"]), key=lambda r: r["avg"], default=None)
+        if c:
+            summary.append(f"The richest combination is {c['channel']} customers in {c['demo']}: {c['avg']:,.0f} each from {c['n']:,} customers.")
+    return {"column": col, "label": label, "total": total, "per_customer": avg, "customers": n, "dims": out,
+            "order": order, "channel": channel, "demo": demo, "cross": cross, "top": top, "summary": summary}
+
+
 def _fmt_edge(x: float) -> str:
     if abs(x) >= 10 or float(x).is_integer() or abs(x - round(x)) < 0.05:
         return f"{round(x) + 0:,.0f}"   # "+ 0" turns -0 into 0
@@ -553,8 +640,19 @@ def build_facts(df: pd.DataFrame, name: str, roles: dict | None = None) -> dict:
         body = {"kpis": [{"id": "rows", "label": "Rows", "value": int(len(df)), "format": "int", "source": "row count"}],
                 "segments": {}, "alerts": [{"id": "no_outcome", "severity": "info", "kind": "data",
                                             "title": "No yes/no outcome column found",
-                                            "why": "Pick the outcome column in Data settings to unlock segments and the planner.",
+                                            "why": "Add a file with a yes/no result (bought, converted, churned) to unlock rates and the planner.",
                                             "evidence": {}, "fact_refs": []}]}
+    if roles["kind"] != "campaign_performance":
+        v = value_breakdown(df, roles)
+        if v:
+            body["value"] = v
+            out = roles.get("outcome")
+            if out and v["column"] in body.get("segments", {}):   # only buyers have an amount: splitting the rate by it is circular
+                neg = df[out["column"]].astype(str) != str(out["positive"])
+                if neg.any() and (pd.to_numeric(df.loc[neg, v["column"]], errors="coerce").fillna(0) == 0).mean() > 0.95:
+                    body["segments"].pop(v["column"])
+                    ref = f"segments.{v['column']}."
+                    body["alerts"] = [a for a in body.get("alerts", []) if not any(str(r).startswith(ref) for r in a.get("fact_refs", []))]
     meta["built_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     meta["build_ms"] = int((time.perf_counter() - t0) * 1000)
     return _clean({"version": VERSION, "meta": meta, **body})

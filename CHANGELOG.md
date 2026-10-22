@@ -3,6 +3,20 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-22: Segments shows who brings the most valuable customers
+
+- When your data has a purchase amount (revenue, sales, payment value, charges...), Segments now opens with a "Top spending groups" summary: which channel brings the most money overall, which brings the most valuable customers each, which customer trait (age, state, gender...) spends most, and the richest channel + trait combination. A table lists the top 5 groups.
+- "Value by" lets you pick any trait: chart of value per customer against the average, plus a table of customers, total, share of total, value per customer and share who bought.
+- A channel × trait grid shows value per customer for every combination (darker = more valuable; faded = few customers).
+- The purchase amount is no longer offered as a way to split the conversion rate (only buyers have one, so it was circular).
+
+How to test:
+1. Stop the app (Ctrl+C), run `git pull`, then `uv run python -m app`, and reload with Ctrl+Shift+R.
+2. Load a file with a channel column, a customer trait (age, state...) and a purchase amount, e.g. the retail sales sample or your Olist files.
+3. Open Segments: read the "Top spending groups" sentences and table at the top.
+4. Change "Value by" to another trait and check the chart and table update.
+5. Scroll to the channel × trait grid and hover a cell to see its customer count and total.
+
 ## 2026-10-22: Data settings removed from Segments
 
 - The "Data settings" box (outcome column and leakage choices) is gone from the Segments page. Backstory still picks the outcome and hides columns only known after the outcome automatically.
