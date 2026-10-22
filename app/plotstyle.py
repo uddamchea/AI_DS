@@ -224,3 +224,12 @@ def restyle(fig) -> None:
         st.set_fontweight("semibold")
         st.set_horizontalalignment("left")
         st.set_x(0.01)
+    for t in fig.texts:   # a title drawn with fig.text near the top: treat it like a figure title
+        if t is fig._suptitle or not t.get_text() or t.get_position()[1] < 0.85:
+            continue
+        if float(t.get_fontsize()) >= 12 or t.get_fontweight() in ("bold", "semibold", 600, 700):
+            t.set_color(INK)
+            t.set_fontsize(12)
+            t.set_fontweight("semibold")
+            t.set_horizontalalignment("left")
+            t.set_x(0.01)

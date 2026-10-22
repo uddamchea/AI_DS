@@ -3,6 +3,15 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-22: Chart titles always sit top-left
+
+- Some AI charts placed their title as free text in the centre, so the stylist missed it. Those titles are now moved top-left in Backstory's heading style too.
+
+How to test:
+1. Stop the app (Ctrl+C), run `git pull`, then `uv run python -m app`, and reload with Ctrl+Shift+R.
+2. In Ask, type: "Show a bar chart of what drives revenue most".
+3. The chart title should sit at the top left in a medium-weight dark font, not centred and heavy bold.
+
 ## 2026-10-22: Charts in Ask look like Backstory, not default Python
 
 - Smaller, lighter text; titles left-aligned and semibold; soft gray error bars instead of black.

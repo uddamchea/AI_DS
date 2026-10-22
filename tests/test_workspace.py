@@ -541,3 +541,17 @@ def test_chart_stylist_recolors_any_chart_to_backstory_colors():
     handles = a.get_legend().legend_handles
     assert {to_hex(h.get_facecolor()) if not hasattr(h, "get_linestyle") or h.__class__.__name__ != "Line2D" else to_hex(h.get_color()) for h in handles} == set(plotstyle.PALETTE[:2])
     plt.close(fig)
+
+
+def test_chart_stylist_left_aligns_fig_text_title():
+    import matplotlib; matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from app import plotstyle
+    fig, ax = plt.subplots()
+    ax.bar(["a", "b"], [1, 2])
+    t = fig.text(0.5, 0.95, "Big centred title", ha="center", fontsize=16, fontweight="bold")
+    note = fig.text(0.5, 0.02, "Source: sample", ha="center", fontsize=8)
+    plotstyle.restyle(fig)
+    assert t.get_horizontalalignment() == "left" and t.get_fontsize() == 12
+    assert note.get_horizontalalignment() == "center"
+    plt.close(fig)
