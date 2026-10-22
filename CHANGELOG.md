@@ -3,6 +3,14 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-22: Data settings removed from Segments
+
+- The "Data settings" box (outcome column and leakage choices) is gone from the Segments page. Backstory still picks the outcome and hides columns only known after the outcome automatically.
+
+How to test:
+1. Stop the app (Ctrl+C), run `git pull`, then `uv run python -m app`, and reload with Ctrl+Shift+R.
+2. Load any sample and open Segments. Scroll to the bottom: there is no Data settings box.
+
 ## 2026-10-22: Command center shows what drives your main result
 
 - New chart under the trend: your main result (conversion, churn, or return on ad spend for campaign files) split by the customer trait where it differs most. Traits a marketer acts on are preferred: location, channel or origin, demographics, product or payment type. Postcodes, IDs and joined summary columns rank last.

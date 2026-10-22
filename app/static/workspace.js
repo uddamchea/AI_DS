@@ -226,7 +226,7 @@
 
   function pageSegments(f) {
     const cols = Object.keys(f.segments);
-    if (!cols.length) return [head("Overview", "Segments", "No segment columns were found."), settingsPanel(f)];
+    if (!cols.length) return [head("Overview", "Segments", "No segment columns were found.")];
     const spread = (c) => { const r = f.segments[c].filter((x) => !x.small && x.lift != null).map((x) => x.lift); return r.length > 1 ? Math.max(...r) - Math.min(...r) : 0; };
     ws.segCol = cols.includes(ws.segCol) ? ws.segCol : [...cols].sort((a, b) => spread(b) - spread(a))[0];
     const rows = f.segments[ws.segCol];
@@ -254,28 +254,7 @@
         el("p", { class: "muted" }, "Strongest drivers: " + m.top_drivers.map((d) => d.feature).join(", "))));
     }
     if (f.fatigue) out.push(panel("Contact fatigue", `${cap(word())} rate by number of contacts (${f.fatigue.column})`, fatigueChart(f.fatigue.overall)));
-    out.push(settingsPanel(f));
     return out;
-  }
-
-  function settingsPanel(f) {
-    const r = f.meta.roles;
-    if (f.meta.kind === "campaign_performance") return null;
-    const cols = activeDataset().columns.map((c) => c.name);
-    const outSel = el("select", { "aria-label": "Outcome column" }, el("option", { value: "" }, "(none)"),
-      cols.map((c) => el("option", { value: c, selected: r.outcome && r.outcome.column === c }, c)));
-    const posIn = el("input", { type: "text", value: (r.outcome && r.outcome.positive) ?? "", "aria-label": "Value meaning yes", size: 8 });
-    const apply = async () => {
-      try {
-        const roles = outSel.value ? { outcome: { column: outSel.value, positive: posIn.value } } : { outcome: null };
-        ws.facts = await api(`/api/sessions/${state.sid}/facts/roles`, { method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ dataset: ws.factsFor, roles }) });
-        render();
-      } catch (e) { A.showNotice(e.message); }
-    };
-    return el("details", { class: "panel settings" }, el("summary", {}, "Data settings: outcome column and leakage"),
-      el("p", { class: "muted" }, `Detected: outcome ${r.outcome ? `${r.outcome.column} = ${r.outcome.positive}` : "none"}; contacts ${r.contacts || "none"}; left out as leakage: ${(r.leakage || []).join(", ") || "none"}.`),
-      el("div", { class: "toolbar" }, el("label", {}, "Outcome ", outSel), el("label", {}, "means yes when = ", posIn), btn("Rebuild", apply, "btn btn-primary")));
   }
 
   /* ---- contact planner ---- */
