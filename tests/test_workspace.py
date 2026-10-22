@@ -595,3 +595,20 @@ def test_combined_model_base_does_not_depend_on_file_names():
     frames["zleads"] = frames.pop("leads")
     m = links.build_model(frames, {n: detect_roles(f) for n, f in frames.items()})
     assert m["base"] == "zleads"
+
+
+def test_combined_model_ignores_order_detail_files_as_outcome():
+    import numpy as np
+    import pandas as pd
+    from app import links
+    from app.facts import detect_roles
+    frames = _olist_like()
+    rng = np.random.default_rng(2)
+    frames["olist_order_items"] = pd.DataFrame({"order_id": [f"o{i}" for i in rng.integers(0, 2980, 3500)],
+                                                 "price": rng.random(3500) * 50})
+    frames["olist_order_reviews"] = pd.DataFrame({"order_id": [f"o{i}" for i in range(2970)],
+                                                   "review_score": rng.integers(1, 6, 2970)})
+    for order in (list(frames), list(reversed(frames))):
+        fr = {k: frames[k] for k in order}
+        m = links.build_model(fr, {n: detect_roles(f) for n, f in fr.items()})
+        assert m["base"] == "leads"

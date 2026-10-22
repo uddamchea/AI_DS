@@ -244,11 +244,11 @@ def _funnel_score(frames: dict[str, pd.DataFrame], keys: list[dict], base: str, 
                 continue
             b = frames[base][l[f"{here}_col"]].dropna().astype(str).str.strip().str.lower()
             o = frames[l[there]][l[f"{there}_col"]].dropna().astype(str).str.strip().str.lower()
-            if not b.is_unique or o.empty:
+            if not b.is_unique or o.empty or not o.is_unique:   # a wins file has one row per lead/customer
                 continue
             share = b.isin(set(o)).mean()            # how many base rows "convert"
             inside = o.isin(set(b)).mean()           # how much of the sales file belongs to this table
-            if 0.005 < share < 0.995 and inside >= 0.5:
+            if 0.005 < share <= 0.9 and inside >= 0.5:   # almost everyone "converting" is a detail file, not a sale
                 best = max(best, (2, float(inside)))
     return best
 

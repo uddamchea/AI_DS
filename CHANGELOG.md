@@ -3,6 +3,16 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-22: Olist files always centre on marketing leads
+
+- Fixed: with all Olist files, Backstory could still centre on orders (99,441 rows, 99% "conversion") because the order-items file has "order" in its name. Detail files like order items, payments and reviews no longer count as a sales result; only a file with one row per lead or customer, where only some of them convert (like closed deals), does.
+
+How to test:
+1. Stop the app (Ctrl+C), run `git pull`, then `uv run python -m app`, and reload with Ctrl+Shift+R.
+2. Upload all the Olist files (geolocation included) in any order.
+3. Command center should show 8,000 customers contacted, 842 conversions, about 10.5%.
+4. Close the tab, reopen, upload in a different order: identical numbers.
+
 ## 2026-10-22: Several files give the same Command center whatever the upload order
 
 - When related files are uploaded, Backstory now picks the main table by what the data says, not by which file came first. It prefers the table with a real yes/no or sales result (for Olist: marketing leads, with "became a closed deal" as the outcome). This replaces the earlier rule "the first file you upload is the main table".
