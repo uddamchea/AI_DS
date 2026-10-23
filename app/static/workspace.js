@@ -11,6 +11,7 @@
   const PAGES = [
     { group: "Overview", items: [["command", "Command center", "▣"], ["segments", "Segments", "◫"]] },
     { group: "Intelligence", items: [["updates", "Industry updates", "☰"], ["ask", "Ask", "💬"], ["present", "Presentation", "▭"]] },
+    { group: "Analyst", items: [["analyst", "Analyst settings", "⚙"]] },
   ];
   const TITLES = Object.fromEntries(PAGES.flatMap((g) => g.items.map(([id, t]) => [id, [g.group, t]])));
   const ws = { facts: null, factsFor: null, plan: null, planParams: null, history: [] };
@@ -314,6 +315,50 @@
   }
 
   /* ---- industry updates ---- */
+  /* ---- analyst settings: how analyses, charts and models run (Ask and the built-in analyses follow them) ---- */
+  async function pageAnalyst() {
+    const { schema, values, defaults } = await api("/api/analyst");
+    const cur = { ...values };
+    const nice = (o) => String(o).replace(/_/g, " ");
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const status = el("span", { class: "muted" }, "");
+    const dirty = () => { status.textContent = "Unsaved changes"; };
+    const input = (f) => {
+      const v = cur[f.key];
+      if (f.type === "bool") return el("input", { type: "checkbox", checked: !!v, onchange: (e) => { cur[f.key] = e.target.checked; dirty(); } });
+      if (f.type === "select") return el("select", { onchange: (e) => { cur[f.key] = e.target.value; dirty(); } },
+        f.options.map((o) => el("option", { value: o, selected: o === v }, nice(o))));
+      if (f.type === "multi") return el("div", { class: "an-multi" }, f.options.map((o) => el("label", {},
+        el("input", { type: "checkbox", checked: v.includes(o), onchange: (e) => {
+          cur[f.key] = e.target.checked ? [...new Set([...cur[f.key], o])] : cur[f.key].filter((x) => x !== o); dirty(); } }), " ", nice(o))));
+      if (f.type === "text") return el("input", { type: "text", value: v, placeholder: f.help || "", oninput: (e) => { cur[f.key] = e.target.value; dirty(); } });
+      return el("input", { type: "number", value: v, min: f.min, max: f.max, step: f.type === "float" ? "any" : 1,
+        oninput: (e) => { cur[f.key] = f.type === "int" ? parseInt(e.target.value, 10) : parseFloat(e.target.value); dirty(); } });
+    };
+    const filter = el("input", { type: "search", placeholder: "Find a setting…", "aria-label": "Find a setting",
+      oninput: (e) => { const q = e.target.value.toLowerCase();
+        groups.forEach((g) => { let any = false; g.querySelectorAll(".an-row").forEach((r) => { const hit = r.dataset.text.includes(q); r.hidden = !hit; any ||= hit; }); g.hidden = !any; }); } });
+    const groups = schema.map((g) => panel(g.group, g.group === "Data partition" ? "Train / validation / test split and cross-validation" : "",
+      el("div", { class: "an-grid" }, g.fields.map((f) => el("label", { class: "an-row", "data-text": `${g.group} ${f.label} ${f.help || ""}`.toLowerCase() },
+        el("span", { class: "an-label" }, f.label, same(values[f.key], defaults[f.key]) ? null : el("span", { class: "an-changed", title: `Default: ${defaults[f.key]}` }, " • changed"),
+          f.help && f.type !== "text" ? el("small", { class: "muted" }, f.help) : null),
+        input(f))))));
+    const save = async () => { try { await api("/api/analyst", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cur) }); status.textContent = "Saved. New answers in Ask use these settings."; render(); } catch (e) { status.textContent = e.message; } };
+    const reset = async () => { if (!confirm("Reset every setting to its default?")) return; await api("/api/analyst", { method: "DELETE" }); render(); };
+    const importFile = el("input", { type: "file", accept: ".json,application/json", hidden: true, onchange: async (e) => {
+      try { const v = JSON.parse(await e.target.files[0].text()); await api("/api/analyst", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(v) }); render(); }
+      catch (err) { status.textContent = "Could not read that file: " + err.message; } } });
+    return [
+      head("Analyst", "Analyst settings", "For analysts and data scientists: choose how Backstory prepares data, splits it, builds and picks models, tests and draws charts. Ask (with or without an API key) follows these settings and lists the ones it applied in Technical details.",
+        btn("Save settings", save, "btn btn-primary"), btn("Reset to defaults", reset),
+        btn("Export", () => download("backstory_analyst_settings.json", JSON.stringify(cur, null, 2), "application/json")),
+        btn("Import", () => importFile.click()), importFile),
+      el("div", { class: "toolbar" }, filter, status),
+      ...groups,
+      el("div", { class: "toolbar" }, btn("Save settings", save, "btn btn-primary")),
+    ];
+  }
+
   async function pageUpdates() {
     let saved = null;
     try { saved = localStorage.getItem("ws_industry"); } catch (_) {}
@@ -618,10 +663,10 @@
     } else if (f) b.textContent = `${f.meta.dataset} · ${f.meta.period.label}`;
     if (f && f.meta.date_range) b.append(el("span", { class: "range-flag" }, " · filtered"));
     renderNav();
-    const needsData = !["updates", "history"].includes(id);
+    const needsData = !["updates", "history", "analyst"].includes(id);
     if (needsData && !f) { page.replaceChildren(head(t[0], t[1], ""), emptyState()); return; }
     const builders = { command: pageCommand, segments: pageSegments,
-      updates: pageUpdates, present: pagePresent, history: () => pageHistory(arg) };
+      updates: pageUpdates, present: pagePresent, analyst: pageAnalyst, history: () => pageHistory(arg) };
     try {
       const nodes = await (builders[id] || pageCommand)(f);
       if (seq !== renderSeq) return;   // a newer page was requested meanwhile

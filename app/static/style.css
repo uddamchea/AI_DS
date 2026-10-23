@@ -651,3 +651,16 @@ html, body { overflow: hidden; }
 :root[data-theme="dark"] .figure img { box-shadow: 0 0 0 1px var(--rule); }
 .figure figcaption { font-size: 12px; color: var(--ink-3); }
 .driver .chart { max-width: 760px; }
+
+/* analyst settings */
+.an-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px 22px; }
+.an-row { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.an-row[hidden] { display: none; }
+.an-label { display: flex; flex-direction: column; gap: 2px; font-weight: 500; }
+.an-label small { font-weight: 400; }
+.an-changed { color: var(--c2); font-size: 11px; font-weight: 600; }
+.an-row input[type=number], .an-row input[type=text], .an-row select { padding: 7px 9px; border: 1px solid var(--rule); border-radius: 8px; background: transparent; color: inherit; font: inherit; }
+.an-row input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--c1); }
+.an-multi { display: flex; flex-wrap: wrap; gap: 6px 14px; font-weight: 400; }
+.an-multi label { display: inline-flex; align-items: center; gap: 4px; }
+.toolbar input[type=search] { padding: 7px 10px; border: 1px solid var(--rule); border-radius: 8px; background: transparent; color: inherit; min-width: 260px; }

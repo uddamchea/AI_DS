@@ -98,7 +98,7 @@ def test_cross_validation_is_not_fooled_by_time_ordered_files(make_session):
     df.to_csv(path, index=False)
     s.ingest(path)
     text = "\n".join(e["text"] for e in fallback.run_turn(s, "predict y") if e["type"] == "text")
-    held = float(re.search(r"ROC AUC = (\d\.\d+) on held-out", text).group(1))
+    held = float(re.search(r"test ROC AUC = (\d\.\d+)", text).group(1))
     cv = float(re.search(r"cross-validation ROC AUC: (\d\.\d+)", text).group(1))
     assert held > 0.8 and abs(held - cv) < 0.1, text
 
@@ -112,3 +112,27 @@ def test_model_recipe_reports_every_modeling_step(make_session, file, question):
                  "Tuning", "Test-set performance", "Drivers", "Limits"):
         assert part in text, part
     assert "train" in text and "test" in text and "Baseline" in text
+
+
+def test_analyst_settings_change_the_built_in_model(make_session, monkeypatch, tmp_path):
+    from app import analyst, config
+    monkeypatch.setattr(config, "WORKSPACE", tmp_path)
+    analyst.save({"test_pct": 30, "validation_pct": 10, "cv_folds": 3, "missing_numeric": "median_plus_indicator",
+                  "models_classification": ["logistic", "random_forest", "decision_tree"], "metric_classification": "f1",
+                  "tuning": "grid_search", "scaling": "robust"})
+    session = make_session()
+    session.ingest(SAMPLES / "telco_churn.csv")
+    text = "\n".join(e["text"] for e in fallback.run_turn(session, "predict churn from the other columns") if e["type"] == "text")
+    assert "3-fold" in text and "validation 20" in text and "test 600 (30%)" in text
+    assert "Random forest" in text and "Decision tree" in text and "Baseline" in text
+    assert "test F1" in text and "grid search" in text and "scaling: robust" in text and "median plus indicator" in text
+
+
+def test_analyst_settings_validate_and_feed_the_ai(monkeypatch, tmp_path):
+    from app import analyst, config
+    from app.prompts import build_system_prompt
+    monkeypatch.setattr(config, "WORKSPACE", tmp_path)
+    v = analyst.save({"cv_folds": 99, "test_pct": "25", "task": "nonsense", "k_min": 6, "k_max": 3, "unknown": 1})
+    assert v["cv_folds"] == 20 and v["test_pct"] == 25 and v["task"] == "auto" and v["k_max"] == 6 and "unknown" not in v
+    prompt = build_system_prompt([])
+    assert "# Analyst settings" in prompt and "Cross-validation folds (k): 20" in prompt and "changed from the defaults" in prompt

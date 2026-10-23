@@ -19,6 +19,9 @@ from .sessions import Session
 # ---------------------------------------------------------------------------
 COMMON = '''
 df = dfs[P["dataset"]]
+CFG = P.get("cfg") or {}
+BINS = int(CFG.get("hist_bins") or 0) or "auto"
+NCAT = int(CFG.get("chart_max_categories", 8))
 
 def say(s):
     print("INSIGHT: " + s)
@@ -30,7 +33,7 @@ def heatmap(corr, title):
     n = len(corr)
     size = min(10, max(4.5, 0.55 * n + 2))
     fig, ax = plt.subplots(figsize=(size, size * 0.85))
-    sns.heatmap(corr, cmap="ds_div", vmin=-1, vmax=1, center=0, annot=n <= 12, fmt=".2f",
+    sns.heatmap(corr, cmap="ds_div", vmin=-1, vmax=1, center=0, annot=n <= 12 and CFG.get("annotate_heatmaps", True), fmt=".2f",
                 annot_kws={"size": 8}, linewidths=1, linecolor="#fcfcfb", square=True,
                 cbar_kws={"shrink": 0.7}, ax=ax)
     ax.set_title(title)
@@ -72,7 +75,7 @@ if num:
     nrows = -(-n // ncols)
     fig, axes = plt.subplots(nrows, ncols, figsize=(4.2 * ncols, 3 * nrows), squeeze=False)
     for ax, c in zip(axes.ravel(), cols):
-        sns.histplot(df[c].dropna(), bins=30, ax=ax, color=PALETTE[0])
+        sns.histplot(df[c].dropna(), bins=BINS, ax=ax, color=PALETTE[0])
         ax.set_title(c)
         ax.set_xlabel("")
         ax.set_ylabel("")
@@ -91,7 +94,7 @@ if cat:
     cols = cat[:3]
     fig, axes = plt.subplots(1, len(cols), figsize=(4.4 * len(cols), 3.3), squeeze=False)
     for ax, c in zip(axes[0], cols):
-        vc = df[c].astype(str).value_counts().head(8).sort_values()
+        vc = df[c].astype(str).value_counts().head(NCAT).sort_values()
         ax.barh(vc.index, vc.values, color=PALETTE[0])
         ax.set_title(c)
         ax.grid(axis="x")
@@ -101,7 +104,7 @@ if dts:
     d = df[dts[0]].dropna()
     say(f"'{dts[0]}' spans {d.min():%Y-%m-%d} to {d.max():%Y-%m-%d}.")
 if len(num) >= 3:
-    corr = df[num].corr()
+    corr = df[num].corr(method=CFG.get("correlation", "pearson"))
     heatmap(corr, "Correlation between numeric columns")
     pairs = top_pairs(corr)
     if len(pairs) and abs(pairs.iloc[0]) >= 0.5:
@@ -158,7 +161,7 @@ for c in focus[:4]:
     if c in P["numeric"]:
         s = df[c].dropna()
         fig, (a1, a2) = plt.subplots(1, 2, figsize=(9, 3.4), gridspec_kw={"width_ratios": [2.2, 1]})
-        sns.histplot(s, bins=30, kde=True, ax=a1, color=PALETTE[0])
+        sns.histplot(s, bins=BINS, kde=True, ax=a1, color=PALETTE[0])
         a1.set_title(f"Distribution of {c}")
         a1.set_xlabel("")
         sns.boxplot(y=s, ax=a2, color=PALETTE[0], width=0.45, fliersize=3)
@@ -190,11 +193,12 @@ num = P["numeric"]
 if len(num) < 2:
     say("At least two numeric columns are needed to compute correlations.")
 else:
-    method = "spearman" if P.get("rank") else "pearson"
+    method = "spearman" if P.get("rank") else CFG.get("correlation", "pearson")
     corr = df[num].corr(method=method)
     heatmap(corr, f"{method.title()} correlation")
     pairs = top_pairs(corr)
-    tbl = pd.DataFrame({"variable 1": [a for a, b in pairs.index[:10]], "variable 2": [b for a, b in pairs.index[:10]], "r": pairs.values[:10].round(3)})
+    TOPN = int(CFG.get("top_pairs", 5))
+    tbl = pd.DataFrame({"variable 1": [a for a, b in pairs.index[:TOPN]], "variable 2": [b for a, b in pairs.index[:TOPN]], "r": pairs.values[:TOPN].round(3)})
     show_table(tbl, title="Strongest pairs")
     (a, b), r = pairs.index[0], pairs.iloc[0]
     say(f"Strongest relationship: '{a}' and '{b}' (r = {r:.2f}, {method}).")
@@ -228,7 +232,7 @@ if measure is None:
 else:
     measure_col, agg_use = measure, agg
 if group:
-    keep = d[group].astype(str).value_counts().head(8).index
+    keep = d[group].astype(str).value_counts().head(NCAT).index
     g = d[d[group].astype(str).isin(keep)].assign(**{group: lambda x: x[group].astype(str)})
     wide = g.groupby([pd.Grouper(key=date, freq=rule), group])[measure_col].agg(agg_use).unstack()
     fig, ax = plt.subplots(figsize=(8.5, 4.2))
@@ -317,90 +321,250 @@ else:
 '''
 
 MODEL = '''
+from sklearn.base import clone
 from sklearn.compose import ColumnTransformer
 from sklearn.dummy import DummyClassifier, DummyRegressor
-from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
+from sklearn.ensemble import (HistGradientBoostingClassifier, HistGradientBoostingRegressor,
+                              RandomForestClassifier, RandomForestRegressor)
 from sklearn.impute import SimpleImputer
 from sklearn.inspection import permutation_importance
-from sklearn.linear_model import LogisticRegression, Ridge
+from sklearn.linear_model import Lasso, LinearRegression, LogisticRegression, Ridge
 from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score, mean_absolute_error,
-                             mean_squared_error, r2_score, roc_auc_score, roc_curve)
-from sklearn.model_selection import KFold, StratifiedKFold, cross_val_score, train_test_split
+                             mean_squared_error, r2_score, roc_auc_score, roc_curve, get_scorer)
+from sklearn.model_selection import (KFold, RandomizedSearchCV, GridSearchCV, RepeatedKFold, RepeatedStratifiedKFold,
+                                     StratifiedKFold, cross_val_score, train_test_split)
+from sklearn.naive_bayes import GaussianNB
+from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import MinMaxScaler, OneHotEncoder, OrdinalEncoder, RobustScaler, StandardScaler
+from sklearn.svm import SVC, SVR
+from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
-target, task = P["target"], P["task"]
+C = P.get("cfg") or {}
+seed = int(C.get("random_state", 42))
+target = P["target"]
+task = P["task"] if C.get("task", "auto") == "auto" else C["task"]
+steps_done = []
+
 data = df.dropna(subset=[target]).copy()
-if len(data) > 50000:
-    data = data.sample(50000, random_state=42)
-    say("Used a random sample of 50,000 rows to keep training fast.")
-feat_num = [c for c in P["numeric"] if c != target]
-feat_cat = [c for c in P["categorical"] + P["boolean"] if c != target and df[c].nunique() <= 50]
+if C.get("drop_duplicates"):
+    before = len(data); data = data.drop_duplicates(); steps_done.append(f"{before - len(data):,} duplicate rows dropped")
+cap = int(C.get("sample_rows_max", 50000))
+if len(data) > cap:
+    data = data.sample(cap, random_state=seed)
+    say(f"Used a random sample of {cap:,} rows (Analyst settings: max rows).")
+excl = {c.strip() for c in str(C.get("exclude_columns", "")).split(",") if c.strip()}
+miss_cut = C.get("drop_column_missing_pct", 60) / 100
+too_missing = [c for c in data.columns if c != target and data[c].isna().mean() > miss_cut]
+max_cat = int(C.get("max_categories", 50))
+feat_num = [c for c in P["numeric"] if c != target and c not in excl and c not in too_missing]
+feat_cat = [c for c in P["categorical"] + P["boolean"] if c != target and c not in excl and c not in too_missing and df[c].nunique() <= max_cat]
 for c in feat_cat:
-    data[c] = data[c].astype(str)
+    data[c] = data[c].astype(str).where(data[c].notna(), None)
+rare = C.get("rare_category_pct", 0) / 100
+if rare > 0:
+    for c in feat_cat:
+        share = data[c].value_counts(normalize=True)
+        data[c] = data[c].where(~data[c].isin(share[share < rare].index), "Other")
+if C.get("missing_numeric") == "drop_rows" and feat_num:
+    data = data.dropna(subset=feat_num)
+if C.get("missing_categorical") == "drop_rows" and feat_cat:
+    data = data.dropna(subset=feat_cat)
+out_rule = C.get("outliers", "keep")
+for c in feat_num:
+    s = data[c]
+    if out_rule in ("clip_iqr", "remove_iqr"):
+        q1, q3 = s.quantile([0.25, 0.75]); lo, hi = q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1)
+    elif out_rule == "clip_1_99_pct":
+        lo, hi = s.quantile([0.01, 0.99])
+    else:
+        continue
+    if out_rule == "remove_iqr":
+        data = data[s.isna() | s.between(lo, hi)]
+    else:
+        data[c] = s.clip(lo, hi)
+if C.get("log_skewed"):
+    for c in feat_num:
+        if data[c].min() >= 0 and abs(data[c].skew()) > 1:
+            data[c] = np.log1p(data[c])
 X = data[feat_num + feat_cat]
-y = data[target].astype(str) if task == "classification" else data[target].astype(float)
+y = data[target].astype(str) if task == "classification" else pd.to_numeric(data[target], errors="coerce")
+if task == "regression":
+    keep = y.notna(); X, y = X[keep], y[keep]
 if X.shape[1] == 0:
     raise ValueError("No usable feature columns for modeling.")
 
+num_imp = {"median": SimpleImputer(strategy="median"), "mean": SimpleImputer(strategy="mean"),
+           "zero": SimpleImputer(strategy="constant", fill_value=0), "drop_rows": SimpleImputer(strategy="median"),
+           "median_plus_indicator": SimpleImputer(strategy="median", add_indicator=True)}[C.get("missing_numeric", "median")]
+cat_imp = (SimpleImputer(strategy="constant", fill_value="Missing") if C.get("missing_categorical") == "missing_category"
+           else SimpleImputer(strategy="most_frequent"))
+scaler = {"standard": StandardScaler(), "minmax": MinMaxScaler(), "robust": RobustScaler(), "none": "passthrough"}[C.get("scaling", "standard")]
+encoder = (OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=-1) if C.get("encoding") == "ordinal"
+           else OneHotEncoder(handle_unknown="ignore", sparse_output=False))
 pre = ColumnTransformer([
-    ("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]), feat_num),
-    ("cat", Pipeline([("imp", SimpleImputer(strategy="most_frequent")), ("oh", OneHotEncoder(handle_unknown="ignore", sparse_output=False))]), feat_cat),
+    ("num", Pipeline([("imp", num_imp), ("sc", scaler)]), feat_num),
+    ("cat", Pipeline([("imp", cat_imp), ("enc", encoder)]), feat_cat),
 ])
+
+imb = C.get("imbalance", "none")
+cw = "balanced" if imb == "class_weight_balanced" else None
 if task == "classification":
     classes = sorted(y.unique())
     pos = next((c for c in classes if c.lower() in ("yes", "true", "1", "y", "positive")), classes[-1])
     binary = len(classes) == 2
-    models = {
-        "Baseline (most common class)": DummyClassifier(strategy="prior"),
-        "Logistic regression": LogisticRegression(max_iter=1000),
-        "Gradient boosting": HistGradientBoostingClassifier(random_state=42),
+    catalog = {
+        "baseline": ("Baseline (most common class)", DummyClassifier(strategy="prior")),
+        "logistic": ("Logistic regression", LogisticRegression(max_iter=2000, class_weight=cw)),
+        "decision_tree": ("Decision tree", DecisionTreeClassifier(max_depth=6, random_state=seed, class_weight=cw)),
+        "random_forest": ("Random forest", RandomForestClassifier(n_estimators=200, random_state=seed, n_jobs=1, class_weight=cw)),
+        "gradient_boosting": ("Gradient boosting", HistGradientBoostingClassifier(random_state=seed, class_weight=cw)),
+        "knn": ("k-nearest neighbours", KNeighborsClassifier()),
+        "naive_bayes": ("Naive Bayes", GaussianNB()),
+        "svm": ("Support vector machine", SVC(probability=True, random_state=seed, class_weight=cw)),
     }
+    wanted = C.get("models_classification") or ["baseline", "logistic", "gradient_boosting"]
+    m = C.get("metric_classification", "auto")
+    key, scoring = {"auto": ("ROC AUC", "roc_auc") if binary else ("F1 (macro)", "f1_macro"), "roc_auc": ("ROC AUC", "roc_auc"),
+                    "f1": ("F1", "f1" if binary else "f1_macro"), "accuracy": ("accuracy", "accuracy"),
+                    "balanced_accuracy": ("balanced accuracy", "balanced_accuracy"), "precision": ("precision", "precision" if binary else "precision_macro"),
+                    "recall": ("recall", "recall" if binary else "recall_macro"), "average_precision": ("average precision", "average_precision")}[m]
+    if not binary and scoring in ("roc_auc", "average_precision"):
+        key, scoring = "F1 (macro)", "f1_macro"
 else:
-    models = {
-        "Baseline (predict the mean)": DummyRegressor(),
-        "Ridge regression": Ridge(alpha=1.0),
-        "Gradient boosting": HistGradientBoostingRegressor(random_state=42),
+    catalog = {
+        "baseline": ("Baseline (predict the mean)", DummyRegressor()),
+        "linear": ("Linear regression", LinearRegression()),
+        "ridge": ("Ridge regression", Ridge(alpha=1.0)),
+        "lasso": ("Lasso regression", Lasso(alpha=0.01, max_iter=5000)),
+        "decision_tree": ("Decision tree", DecisionTreeRegressor(max_depth=6, random_state=seed)),
+        "random_forest": ("Random forest", RandomForestRegressor(n_estimators=200, random_state=seed, n_jobs=1)),
+        "gradient_boosting": ("Gradient boosting", HistGradientBoostingRegressor(random_state=seed)),
+        "knn": ("k-nearest neighbours", KNeighborsRegressor()),
+        "svm": ("Support vector machine", SVR()),
     }
-try:
-    strat = y if task == "classification" else None
-    Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.2, random_state=42, stratify=strat)
-except ValueError:
-    Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.2, random_state=42)
+    wanted = C.get("models_regression") or ["baseline", "ridge", "gradient_boosting"]
+    key, scoring = {"r2": ("R2", "r2"), "rmse": ("RMSE", "neg_root_mean_squared_error"), "mae": ("MAE", "neg_mean_absolute_error")}[C.get("metric_regression", "r2")]
+if "baseline" not in wanted:
+    wanted = ["baseline"] + list(wanted)   # always compare against a baseline
+models = {catalog[k][0]: catalog[k][1] for k in wanted if k in catalog}
+lower_better = key in ("RMSE", "MAE")
 
-rows, fitted = [], {}
-for name, est in models.items():
-    pipe = Pipeline([("pre", pre), ("model", est)]).fit(Xtr, ytr)
-    pred = pipe.predict(Xte)
-    fitted[name] = pipe
-    if task == "classification":
-        row = {"model": name, "accuracy": accuracy_score(yte, pred), "F1 (macro)": f1_score(yte, pred, average="macro")}
-        if binary:
-            row["ROC AUC"] = roc_auc_score((yte == pos).astype(int), pipe.predict_proba(Xte)[:, list(pipe.classes_).index(pos)])
-        rows.append(row)
+# ---- partition: test (and optional validation) ----
+test_pct, val_pct = C.get("test_pct", 20) / 100, C.get("validation_pct", 0) / 100
+split = C.get("split_method", "stratified")
+date_col = next((c for c in df.columns if str(df[c].dtype).startswith("datetime")), None)
+if split == "time_based" and date_col:
+    order = data.loc[X.index, date_col].sort_values(kind="stable").index
+    n_te = int(len(order) * test_pct); n_va = int(len(order) * val_pct)
+    tr_idx, va_idx, te_idx = order[: len(order) - n_te - n_va], order[len(order) - n_te - n_va: len(order) - n_te], order[len(order) - n_te:]
+    Xtr, ytr, Xte, yte = X.loc[tr_idx], y.loc[tr_idx], X.loc[te_idx], y.loc[te_idx]
+    Xva, yva = (X.loc[va_idx], y.loc[va_idx]) if n_va else (None, None)
+    split_text = f"time-based on '{date_col}' (oldest rows train, newest test)"
+else:
+    if split == "time_based":
+        split = "stratified"
+    strat = y if (task == "classification" and split == "stratified") else None
+    try:
+        Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=test_pct, random_state=seed, stratify=strat)
+    except ValueError:
+        Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=test_pct, random_state=seed); strat = None
+    Xva = yva = None
+    if val_pct:
+        st2 = ytr if strat is not None else None
+        Xtr, Xva, ytr, yva = train_test_split(Xtr, ytr, test_size=val_pct / (1 - test_pct), random_state=seed, stratify=st2)
+    split_text = "stratified by the outcome" if strat is not None else "random"
+if task == "classification" and binary and imb in ("undersample_majority", "oversample_minority"):
+    counts = ytr.value_counts(); big, small = counts.idxmax(), counts.idxmin()
+    if imb == "undersample_majority":
+        keep = pd.concat([ytr[ytr == small], ytr[ytr == big].sample(counts.min(), random_state=seed)]).index
     else:
-        rows.append({"model": name, "R2": r2_score(yte, pred), "RMSE": mean_squared_error(yte, pred) ** 0.5, "MAE": mean_absolute_error(yte, pred)})
-res = pd.DataFrame(rows).round(3)
-key = ("ROC AUC" if binary else "F1 (macro)") if task == "classification" else "R2"
-best_name = res.iloc[1:].sort_values(key, ascending=False).iloc[0]["model"]
-best = fitted[best_name]
-show_table(res, title=f"Held-out performance (20% test set, n = {len(yte)})")
+        keep = pd.concat([ytr[ytr == big], ytr[ytr == small].sample(counts.max(), replace=True, random_state=seed)]).index
+    Xtr, ytr = Xtr.loc[keep], ytr.loc[keep]
+    steps_done.append(f"training rows rebalanced ({imb.replace('_', ' ')}): {len(ytr):,} rows")
 
-scoring = ("roc_auc" if binary else "f1_macro") if task == "classification" else "r2"
+def score_on(pipe, Xs, ys):
+    """The chosen metric on one data part (higher is better; RMSE/MAE returned as positive numbers)."""
+    from sklearn import metrics as M
+    if task == "regression":
+        p_ = pipe.predict(Xs)
+        return {"r2": M.r2_score, "neg_root_mean_squared_error": lambda a, b: M.mean_squared_error(a, b) ** 0.5,
+                "neg_mean_absolute_error": M.mean_absolute_error}[scoring](ys, p_)
+    if binary:
+        pr = pipe.predict_proba(Xs)[:, list(pipe.classes_).index(pos)]
+        yb, pb = (ys == pos).astype(int), (pr >= 0.5).astype(int)
+        return {"roc_auc": lambda: M.roc_auc_score(yb, pr), "average_precision": lambda: M.average_precision_score(yb, pr),
+                "f1": lambda: M.f1_score(yb, pb), "precision": lambda: M.precision_score(yb, pb, zero_division=0),
+                "recall": lambda: M.recall_score(yb, pb), "accuracy": lambda: M.accuracy_score(yb, pb),
+                "balanced_accuracy": lambda: M.balanced_accuracy_score(yb, pb), "f1_macro": lambda: M.f1_score(yb, pb, average="macro")}[scoring]()
+    p_ = pipe.predict(Xs)
+    return {"accuracy": M.accuracy_score, "balanced_accuracy": M.balanced_accuracy_score}.get(scoring, lambda a, b: M.f1_score(a, b, average="macro"))(ys, p_)
+
 cv_y = (y == pos).astype(int) if task == "classification" and binary else y
-# Shuffle the folds: files are often sorted by date or by outcome, and unshuffled folds then test on a
-# different period than they train on (this made the CV score read as chance level on time-ordered data).
-folds = (StratifiedKFold if task == "classification" else KFold)(n_splits=5, shuffle=True, random_state=42)
-cv = cross_val_score(Pipeline([("pre", pre), ("model", models[best_name])]), X, cv_y, cv=folds, scoring=scoring)
-base_val = res.iloc[0][key]
-best_val = res.set_index("model").loc[best_name, key]
-what = "target" if task == "regression" else "outcome"
-say(f"{best_name} is the best model for predicting '{target}': {key} = {best_val:.3f} on held-out data versus {base_val:.3f} for the baseline.")
-say(f"5-fold cross-validation {key}: {cv.mean():.3f} +/- {cv.std():.3f}.")
+k, reps, shuf = int(C.get("cv_folds", 5)), int(C.get("cv_repeats", 1)), bool(C.get("cv_shuffle", True))
+if reps > 1:
+    folds = (RepeatedStratifiedKFold if task == "classification" else RepeatedKFold)(n_splits=k, n_repeats=reps, random_state=seed)
+else:
+    folds = (StratifiedKFold if task == "classification" else KFold)(n_splits=k, shuffle=shuf, random_state=seed if shuf else None)
+Xcv, ycv = pd.concat([Xtr] + ([Xva] if Xva is not None else [])), cv_y.loc[pd.concat([Xtr] + ([Xva] if Xva is not None else [])).index]
 
+rows, fitted, cv_all = [], {}, {}
+for name, est in models.items():
+    pipe = Pipeline([("pre", pre), ("model", clone(est))])
+    cvs = cross_val_score(pipe, Xcv, ycv, cv=folds, scoring=scoring)
+    cv_all[name] = -cvs if lower_better else cvs
+    pipe.fit(Xtr, ytr)
+    fitted[name] = pipe
+    row = {"model": name, f"CV {key} (mean)": round(cv_all[name].mean(), 3), "CV spread (std)": round(cv_all[name].std(), 3)}
+    if Xva is not None:
+        row[f"Validation {key}"] = round(score_on(pipe, Xva, yva), 3)
+    row[f"Test {key}"] = round(score_on(pipe, Xte, yte), 3)
+    rows.append(row)
+res = pd.DataFrame(rows)
+sel = C.get("select_on", "cross_validation")
+col = {"cross_validation": f"CV {key} (mean)", "validation_set": f"Validation {key}", "test_set": f"Test {key}"}.get(sel)
+if col not in res.columns:
+    sel, col = "cross_validation", f"CV {key} (mean)"
+cand = res.iloc[1:] if len(res) > 1 else res
+best_name = cand.sort_values(col, ascending=lower_better).iloc[0]["model"]
+
+tuned = "library defaults (no search)"
+grids = {"Logistic regression": {"model__C": [0.01, 0.1, 1, 10]}, "Ridge regression": {"model__alpha": [0.1, 1, 10, 100]},
+         "Lasso regression": {"model__alpha": [0.001, 0.01, 0.1, 1]},
+         "Random forest": {"model__max_depth": [None, 6, 12], "model__min_samples_leaf": [1, 5, 20]},
+         "Gradient boosting": {"model__learning_rate": [0.03, 0.1, 0.3], "model__max_leaf_nodes": [15, 31, 63]},
+         "Decision tree": {"model__max_depth": [3, 6, 10, None]}, "k-nearest neighbours": {"model__n_neighbors": [5, 15, 31]},
+         "Support vector machine": {"model__C": [0.3, 1, 3]}}
+if C.get("tuning", "none") != "none" and best_name in grids:
+    base = Pipeline([("pre", pre), ("model", clone(models[best_name]))])
+    if C["tuning"] == "grid_search":
+        search = GridSearchCV(base, grids[best_name], cv=folds, scoring=scoring)
+    else:
+        search = RandomizedSearchCV(base, grids[best_name], n_iter=min(int(C.get("tuning_iterations", 20)), int(np.prod([len(v) for v in grids[best_name].values()]))),
+                                    cv=folds, scoring=scoring, random_state=seed)
+    search.fit(Xtr, cv_y.loc[Xtr.index])   # same 0/1 labels as cross-validation
+    fitted[best_name] = clone(base).set_params(**search.best_params_).fit(Xtr, ytr)
+    tuned = f"{C['tuning'].replace('_', ' ')} over " + ", ".join(f"{p.split('__')[1]} {v}" for p, v in grids[best_name].items()) + \\
+            "; chose " + ", ".join(f"{p.split('__')[1]} = {v}" for p, v in search.best_params_.items())
+best = fitted[best_name]
+best_val = score_on(best, Xte, yte)
+base_val = res.iloc[0][f"Test {key}"]
+show_table(res, title=f"Models considered ({k}-fold CV" + (f" x{reps}" if reps > 1 else "") + (", validation" if Xva is not None else "") + ", held-out test)")
+say(f"{best_name} is the best model for predicting '{target}': test {key} = {best_val:.3f} versus {base_val:.3f} for the baseline.")
+say(f"{k}-fold cross-validation {key}: {cv_all[best_name].mean():.3f} +/- {cv_all[best_name].std():.3f}.")
+
+thr = float(C.get("threshold", 0.5))
 fig, axes = plt.subplots(1, 2, figsize=(10, 4))
-pred = best.predict(Xte)
 if task == "classification":
+    if binary:
+        proba = best.predict_proba(Xte)[:, list(best.classes_).index(pos)]
+        if C.get("optimise_threshold"):
+            grid = np.linspace(0.05, 0.95, 91)
+            thr = float(grid[np.argmax([f1_score((yte == pos).astype(int), (proba >= t).astype(int)) for t in grid])])
+        neg = next(c for c in classes if c != pos)
+        pred = np.where(proba >= thr, pos, neg)
+    else:
+        pred = best.predict(Xte)
     cm = confusion_matrix(yte, pred, labels=classes)
     sns.heatmap(cm, annot=True, fmt="d", cmap="ds_seq", cbar=False, xticklabels=classes, yticklabels=classes, ax=axes[0], linewidths=1, linecolor="#fcfcfb")
     axes[0].set_title("Confusion matrix (test set)")
@@ -408,7 +572,6 @@ if task == "classification":
     axes[0].set_ylabel("Actual")
     axes[0].grid(False)
     if binary:
-        proba = best.predict_proba(Xte)[:, list(best.classes_).index(pos)]
         fpr, tpr, _ = roc_curve((yte == pos).astype(int), proba)
         axes[1].plot(fpr, tpr, color=PALETTE[0])
         axes[1].plot([0, 1], [0, 1], color="#c3c2b7", linestyle="--")
@@ -418,9 +581,11 @@ if task == "classification":
         axes[1].grid(True)
     else:
         axes[1].set_visible(False)
+    test_extra = f"accuracy {accuracy_score(yte, pred):.3f}, F1 (macro) {f1_score(yte, pred, average='macro'):.3f}" + (f" at threshold {thr:.2f}" if binary else "")
     shares = y.value_counts(normalize=True)
-    say(f"Class balance: " + ", ".join(f"{k} {v:.0%}" for k, v in shares.items()) + (". Accuracy alone can mislead when classes are imbalanced." if shares.max() > 0.7 else "."))
+    say(f"Class balance: " + ", ".join(f"{k_} {v:.0%}" for k_, v in shares.items()) + (". Accuracy alone can mislead when classes are imbalanced." if shares.max() > 0.7 else "."))
 else:
+    pred = best.predict(Xte)
     axes[0].scatter(yte, pred, s=12, alpha=0.5, color=PALETTE[0])
     lims = [min(yte.min(), pred.min()), max(yte.max(), pred.max())]
     axes[0].plot(lims, lims, color="#c3c2b7", linestyle="--")
@@ -430,43 +595,49 @@ else:
     axes[0].grid(True)
     axes[1].hist(yte - pred, bins=30, color=PALETTE[0])
     axes[1].set_title("Residuals")
+    test_extra = f"R2 {r2_score(yte, pred):.3f}, RMSE {mean_squared_error(yte, pred) ** 0.5:,.3f}, MAE {mean_absolute_error(yte, pred):,.3f}"
 fig.tight_layout()
 
-Xs = Xte.sample(min(len(Xte), 2000), random_state=42)
-ys = yte.loc[Xs.index]
-pi = permutation_importance(best, Xs, ys, n_repeats=5, random_state=42, n_jobs=1)
-imp = pd.Series(pi.importances_mean, index=X.columns).sort_values().tail(10)
-fig, ax = plt.subplots(figsize=(7, max(2.6, 0.38 * len(imp) + 1.2)))
-ax.barh(imp.index, imp.values, color=PALETTE[0])
-ax.set_title("Most important features (permutation importance)")
-ax.grid(axis="x")
-ax.grid(axis="y", visible=False)
-fig.tight_layout()
-top3 = imp.sort_values(ascending=False).head(3).index.tolist()
-say("Most influential features: " + ", ".join(f"'{c}'" for c in top3) + ".")
-say("Check that none of the top features is derived from the target, which would be data leakage. Importance shows predictive value, not cause.")
+top3 = []
+imp_mode = C.get("importance", "permutation")
+if imp_mode != "none":
+    if imp_mode == "model_based" and hasattr(best[-1], "feature_importances_"):
+        names = best[:-1].get_feature_names_out()
+        imp = pd.Series(best[-1].feature_importances_, index=names).sort_values().tail(int(C.get("top_features", 10)))
+        how = "model-based importance"
+    else:
+        Xs = Xte.sample(min(len(Xte), 2000), random_state=seed)
+        pi = permutation_importance(best, Xs, yte.loc[Xs.index], n_repeats=int(C.get("importance_repeats", 5)), random_state=seed, n_jobs=1)
+        imp = pd.Series(pi.importances_mean, index=X.columns).sort_values().tail(int(C.get("top_features", 10)))
+        how = "permutation importance"
+    fig, ax = plt.subplots(figsize=(7, max(2.6, 0.38 * len(imp) + 1.2)))
+    ax.barh(imp.index, imp.values, color=PALETTE[0])
+    ax.set_title(f"Most important features ({how})")
+    ax.grid(axis="x")
+    ax.grid(axis="y", visible=False)
+    fig.tight_layout()
+    top3 = imp.sort_values(ascending=False).head(3).index.tolist()
+    say("Most influential features: " + ", ".join(f"'{c}'" for c in top3) + ".")
+    say("Check that none of the top features is derived from the target, which would be data leakage. Importance shows predictive value, not cause.")
 
 # Model report: every step an analyst needs to check or repeat the model
-cv_all = {n: cross_val_score(Pipeline([("pre", pre), ("model", m)]), X, cv_y, cv=folds, scoring=scoring) for n, m in models.items()}
-show_table(pd.DataFrame([{"model": n, f"CV {key} (mean)": round(v.mean(), 3), "CV spread (std)": round(v.std(), 3),
-                          f"Test {key}": res.set_index("model").loc[n, key]} for n, v in cv_all.items()]),
-           title="Models considered (5-fold cross-validation and held-out test)")
 dropped = [c for c in df.columns if c not in feat_num + feat_cat + [target]]
-runner = sorted(((v.mean(), n) for n, v in cv_all.items() if n != best_name and not n.startswith("Baseline")), reverse=True)
-say("**Model report** (every step, so an analyst can check or repeat it):")
+runner = sorted(((res.set_index("model").loc[n, col], n) for n in models if n != best_name and not n.startswith("Baseline")), reverse=not lower_better)
+say("**Model report** (every step, so an analyst can check or repeat it; settings from Analyst settings):")
 say(f"1. Goal and target: predict '{target}' ({task}" + (f", positive class '{pos}'" if task == "classification" else "") + ").")
-say(f"2. Data preparation: {len(data):,} rows ({len(df) - len(data):,} dropped: missing target or sampling); {len(feat_num)} numeric and {len(feat_cat)} category features. "
-    f"Excluded: {', '.join(dropped[:12]) or 'none'} (IDs, free text, too many categories or leakage). Missing numbers -> median, missing categories -> most common; numbers scaled, categories one-hot encoded.")
-say(f"3. Data partition: train {len(Xtr):,} rows (80%), test {len(Xte):,} rows (20%), " + ("stratified by the outcome, " if task == "classification" else "random, ")
-    + "random_state 42; every candidate is also scored by 5-fold " + ("stratified " if task == "classification" else "") + "shuffled cross-validation on all rows.")
+say(f"2. Data preparation: {len(X):,} rows used ({len(df) - len(X):,} dropped: missing target, sampling or settings); {len(feat_num)} numeric and {len(feat_cat)} category features. "
+    f"Excluded: {', '.join(dropped[:12]) or 'none'}" + (f" (more than {miss_cut:.0%} missing: {', '.join(too_missing)})" if too_missing else "") +
+    f". Missing numbers: {C.get('missing_numeric', 'median').replace('_', ' ')}; missing categories: {C.get('missing_categorical', 'most_frequent').replace('_', ' ')}; "
+    f"outliers: {out_rule.replace('_', ' ')}; scaling: {C.get('scaling', 'standard')}; encoding: {C.get('encoding', 'one_hot').replace('_', '-')}"
+    + ("; skewed numbers log-transformed" if C.get("log_skewed") else "") + (f"; {'; '.join(steps_done)}" if steps_done else "") + ".")
+say(f"3. Data partition: train {len(Xtr):,} rows" + (f", validation {len(Xva):,}" if Xva is not None else "") + f", test {len(Xte):,} ({test_pct:.0%}); {split_text}, seed {seed}; "
+    + f"{k}-fold " + (f"x{reps} repeated " if reps > 1 else "") + ("shuffled " if shuf else "") + "cross-validation on the training" + (" + validation" if Xva is not None else "") + " rows.")
 say("4. Models considered: " + "; ".join(f"{n} CV {key} {v.mean():.3f} +/- {v.std():.3f}" for n, v in cv_all.items()) + ".")
-cv_best = max((n for n in cv_all if not n.startswith("Baseline")), key=lambda n: cv_all[n].mean())
-say(f"5. Model selected: {best_name}, highest {key} on the test set ({best_val:.3f} vs {base_val:.3f} baseline; CV {cv_all[best_name].mean():.3f})"
-    + ("; cross-validation agrees" if cv_best == best_name else f"; note cross-validation slightly prefers {cv_best}, so the two are close")
-    + (f"; runner-up {runner[0][1]} at CV {runner[0][0]:.3f}" if runner and runner[0][1] != cv_best else "") + ". Simpler models win ties because they are easier to explain.")
-say("6. Tuning: library defaults (no hyperparameter search); a search could add a little accuracy.")
-say(f"7. Test-set performance: {key} {best_val:.3f}" + (" with a 50% probability threshold; see the confusion matrix." if task == "classification" else "; see predicted vs actual."))
-say("8. Drivers: " + ", ".join(f"'{c}'" for c in top3) + " (permutation importance on the test set).")
+say(f"5. Model selected: {best_name}, best {col} " + ("(lower is better)" if lower_better else "") + f"; test {key} {best_val:.3f} vs {base_val:.3f} baseline"
+    + (f"; runner-up {runner[0][1]} at {runner[0][0]:.3f}" if runner else "") + ".")
+say(f"6. Tuning: {tuned}.")
+say(f"7. Test-set performance: {test_extra}.")
+say("8. Drivers: " + (", ".join(f"'{c}'" for c in top3) if top3 else "not computed (Analyst settings)") + ".")
 say("9. Limits: associations, not causes; re-check on newer data before use" + (", and classes are imbalanced." if task == "classification" and y.value_counts(normalize=True).max() > 0.7 else "."))
 '''
 
@@ -622,6 +793,8 @@ def run_turn(session: Session, text: str) -> Iterator[dict]:
     title, body = RECIPES[key]
     yield {"type": "status", "text": f"Running: {title.lower()}…"}
 
+    from . import analyst
+    params = {**params, "cfg": analyst.load()}   # Analyst settings shape every built-in analysis
     code = "P = " + repr(params) + "\n" + COMMON + body
     res = session.worker.run(code)
     insights = [ln[len("INSIGHT: "):] for ln in res.get("stdout", "").splitlines() if ln.startswith("INSIGHT: ")]

@@ -3,6 +3,19 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-23: Analyst settings page
+
+- New menu section **Analyst → Analyst settings** for analysts and data scientists. Over 60 settings in 8 groups: General (seed, sampling, decimals), Data preparation (missing numbers/categories, dropping sparse columns, outliers, scaling, log transform, encoding, rare categories, duplicates, excluded columns), Data partition (test %, validation %, stratified/random/time-based split, k folds, repeats, shuffling), Predictive modeling (task, candidate models, winning metric, choose winner on CV/validation/test, class imbalance, threshold, tuning, feature importance), Exploratory analysis, Clustering, Time series and Visualization.
+- Ask follows them: the AI gets them as instructions, and the built-in offline analyses (models, correlations, distributions) use them directly. The Model report lists the settings applied.
+- Save, Reset to defaults, Export and Import (share a settings file with the team), and a search box. Changed settings are marked.
+
+How to test:
+1. Stop the app (Ctrl+C), run `git pull`, then `uv run python -m app`, and reload with Ctrl+Shift+R.
+2. Open Analyst settings in the left menu. Set Cross-validation folds to 3, Test set % to 30, Validation set % to 10, tick Random forest under candidate models, set Hyperparameter tuning to grid search, and click Save settings.
+3. Load the customer churn sample and in Ask type "Build a model to predict churn".
+4. In the Model report check: "3-fold", "validation", "test 600 (30%)", Random forest among the models, and a grid search under Tuning.
+5. Click Reset to defaults to go back.
+
 ## 2026-10-22: Command center formatting for large and campaign-style files
 
 - Big money figures are shortened ($27.98B, $4.20M) so headline cards never overflow.

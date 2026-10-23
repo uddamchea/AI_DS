@@ -483,6 +483,25 @@ def get_links(sid: str):
     return links.find_links(frames, facts)
 
 
+# ---- Analyst settings (one saved set for every chat; see app/analyst.py) ----
+@app.get("/api/analyst")
+def get_analyst():
+    from . import analyst
+    return {"schema": analyst.SCHEMA, "values": analyst.load(), "defaults": analyst.defaults()}
+
+
+@app.put("/api/analyst")
+def put_analyst(values: dict):
+    from . import analyst
+    return {"values": analyst.save(values)}
+
+
+@app.delete("/api/analyst")
+def reset_analyst():
+    from . import analyst
+    return {"values": analyst.save({})}
+
+
 @app.get("/api/sessions/{sid}/facts")
 def get_facts(sid: str, dataset: str | None = None):
     return _get_facts(_session(sid), dataset)

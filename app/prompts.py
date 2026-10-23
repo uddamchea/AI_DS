@@ -178,4 +178,5 @@ def build_system_prompt(datasets: list[dict], date_ranges: dict | None = None) -
         body = ("Date ranges chosen by the user in the workspace:\n" + "\n".join(lines) + "\nFilter each dataset to its "
                 "range on its date or month column before analysing, and say so in the answer, unless the user asks "
                 "about another period.\n\n" + body)
-    return SYSTEM_TEMPLATE.format(datasets=body, domain=domain.prompt_section())
+    from . import analyst
+    return SYSTEM_TEMPLATE.format(datasets=body, domain=domain.prompt_section()) + "\n\n" + analyst.to_prompt(analyst.load())
