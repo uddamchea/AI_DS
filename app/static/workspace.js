@@ -347,6 +347,63 @@
       ["api", "load"], ["load", "clean"], ["clean", "prof"], ["prof", "sess"], ["api", "sess"], ["sess", "links"], ["links", "facts"], ["api", "facts"],
       ["api", "agent"], ["api", "fall"], ["api", "settings"], ["api", "model"], ["api", "hist"], ["settings", "agent"], ["settings", "fall"],
       ["agent", "claude"], ["agent", "worker"], ["fall", "worker"], ["worker", "style"], ["model", "worker"], ["api", "news"], ["hist", "disk"], ["sess", "disk"], ["settings", "disk"]],
+    // what each part hands on (type of information it outputs)
+    outputs: {
+      ui_ask: "HTTP requests: your question (text), uploaded files (multipart), sample choice; renders streamed events as cards",
+      ui_cmd: "HTTP requests: dataset name and date range; renders facts JSON as SVG charts and tables",
+      ui_upd: "HTTP requests: chosen or typed industry",
+      ui_pres: "Printable slides (HTML → PDF via the browser's print dialog)",
+      ui_an: "Settings JSON (PUT), exported settings file",
+      api: "JSON responses and a Server-Sent Events stream (status, step, text, figure, table, file events)",
+      load: "pandas DataFrames, one per sheet, with dates and decimals typed",
+      clean: "Cleaned DataFrame + list of changes {column, action, cells, value, reason}",
+      prof: "Profile JSON: rows, columns, type, missing %, examples, stats, suggested questions; compact text for the AI",
+      sess: "Pickled tables on disk, session state JSON (datasets, transcript, usage, date ranges)",
+      links: "'combined' DataFrame + model description (main table, join steps, match rates, unlinked files)",
+      facts: "Facts JSON: meta (roles, kind, period), KPIs with 95% ranges, trend points, segments, customer value, alerts",
+      agent: "Claude API request (system prompt, messages, tool definitions); Python code to run; streamed answer text",
+      fall: "Python recipe code with parameters (P) and settings (cfg)",
+      settings: "Validated settings dict; prompt text with changed settings; cfg for recipes",
+      model: "Trained model bundle, scores per row, drivers, gains table, what-if probability",
+      hist: "History items JSON (chat transcripts, plans) with title, dataset and date",
+      worker: "stdout text, tables (rows/columns), PNG charts, export files, errors",
+      style: "The same figure restyled (colors, fonts, titles) before it is saved as PNG",
+      claude: "Model reply: text and tool calls (Python code to run)",
+      news: "Headlines JSON: title, source, date, link, picture URL, topics",
+      disk: "Files: session folders, pickles, PNGs, history JSON, analyst_settings.json, knowledge index",
+    },
+    // what travels along each connection: [what, format]
+    payloads: {
+      "ui_ask>api": ["Question text, uploaded file, sample name, delete/replace requests", "HTTP POST (JSON / multipart)"],
+      "ui_cmd>api": ["Which dataset and date range to show", "HTTP GET / POST (JSON)"],
+      "ui_upd>api": ["Industry (detected or typed) and refresh requests", "HTTP GET / POST"],
+      "ui_pres>api": ["Request for the facts the slides are built from", "HTTP GET"],
+      "ui_an>api": ["Settings values to save, reset or read; nothing for the map", "HTTP GET / PUT / DELETE (JSON)"],
+      "api>load": ["The uploaded file saved to the session's uploads folder", "file path"],
+      "load>clean": ["Each sheet as a typed table", "pandas DataFrame"],
+      "clean>prof": ["Table with missing cells filled + list of changes", "DataFrame + list of dicts"],
+      "prof>sess": ["Profile (columns, types, stats, suggestions) + cleaning summary", "dict / JSON"],
+      "api>sess": ["Create/close session, remove or replace a table, set date range", "Python calls"],
+      "sess>links": ["All uploaded tables of the session", "dict of DataFrames"],
+      "links>facts": ["The combined table and how it was joined", "DataFrame + model dict"],
+      "api>facts": ["Active table, saved roles, date range; returns facts", "DataFrame in → facts JSON out (cached on disk)"],
+      "api>agent": ["The question, session (tables' profiles, transcript, date ranges)", "Python call; answer streamed back as events"],
+      "api>fall": ["The question and the chosen table's profile (offline mode)", "Python call; events streamed back"],
+      "api>settings": ["Settings to read, save or reset", "dict (JSON)"],
+      "api>model": ["Table, target, exclusions; what-if values", "DataFrame + JSON"],
+      "api>hist": ["Chat transcript or plan to save; ids to open or delete", "JSON"],
+      "settings>agent": ["Only the settings you changed, as instructions", "text in the system prompt"],
+      "settings>fall": ["All settings as parameters for the recipe", "dict (P['cfg'])"],
+      "agent>claude": ["System prompt (column summaries, a few sample rows, playbook, settings), chat so far, tool results; never whole files", "HTTPS JSON (Anthropic Messages API)"],
+      "agent>worker": ["Python code written by Claude", "code string over a pipe"],
+      "fall>worker": ["Built-in recipe code + parameters", "code string over a pipe"],
+      "worker>style": ["Each finished chart", "matplotlib Figure"],
+      "model>worker": ["Training and scoring jobs on the session's tables", "Python objects"],
+      "api>news": ["Industry and keywords; returns headlines with pictures", "HTTPS RSS/HTML in → JSON out"],
+      "hist>disk": ["History items", "JSON files in workspace/history"],
+      "sess>disk": ["Uploads, tables, state, charts", "pickles, JSON, PNG in workspace/sessions"],
+      "settings>disk": ["Saved settings", "workspace/analyst_settings.json"],
+    },
     flows: {
       "Upload a file": [["ui_ask", "You drop a file (or click Upload)."], ["api", "POST /upload saves it."], ["load", "The loader reads every sheet and fixes types."], ["clean", "Missing cells are filled or rows removed; changes recorded."], ["prof", "Each table is profiled."], ["sess", "Stored in your session and loaded into the Python worker."], ["links", "Related files are joined into 'combined'."], ["facts", "Facts are built for the pages."]],
       "Ask a question (AI)": [["ui_ask", "You type a question."], ["api", "POST /chat streams the answer."], ["agent", "The prompt is built: profiles, playbook, settings."], ["settings", "Your analyst settings are included."], ["claude", "Claude plans and writes Python."], ["worker", "The code runs on your data, on this computer."], ["style", "Charts are restyled."], ["ui_ask", "Answer cards, charts and the Model report appear."]],
@@ -370,7 +427,13 @@
       const sy = x1 === x2 ? y1 + (y2 > y1 ? NH / 2 : -NH / 2) : y1, ey = x1 === x2 ? y2 - (y2 > y1 ? NH / 2 : -NH / 2) : y2;
       const mx = (sx + ex) / 2;
       const p = mk("path", { d: x1 === x2 ? `M${sx},${sy} L${ex},${ey}` : `M${sx},${sy} C${mx},${sy} ${mx},${ey} ${ex},${ey}`, class: "arch-edge" });
-      p.dataset.a = a; p.dataset.b = b; svg.append(p); return p;
+      p.dataset.a = a; p.dataset.b = b; svg.append(p);
+      const hit = mk("path", { d: p.getAttribute("d"), class: "arch-hit" });   // wide invisible line: easy to click
+      const pay = ARCH.payloads[`${a}>${b}`];
+      if (pay) hit.append(mk("title", {}, `${N[a][2]} → ${N[b][2]}: ${pay[0]} (${pay[1]})`));
+      hit.addEventListener("click", () => selectEdge(a, b, p));
+      svg.append(hit);
+      return p;
     });
     const nodeEls = {};
     for (const [id, [x, y, label]] of Object.entries(N)) {
@@ -386,10 +449,21 @@
     const showInfo = (id) => {
       const [, , label, files, text] = N[id];
       const ins = ARCH.edges.filter((e) => e[1] === id).map((e) => N[e[0]][2]), outs = ARCH.edges.filter((e) => e[0] === id).map((e) => N[e[1]][2]);
+      const io = (dir) => ARCH.edges.filter((e) => (dir === "in" ? e[1] : e[0]) === id).map(([a, b]) => {
+        const pay = ARCH.payloads[`${a}>${b}`] || ["–", ""];
+        return el("tr", {}, el("td", {}, N[dir === "in" ? a : b][2]), el("td", {}, pay[0]), el("td", { class: "muted" }, pay[1]));
+      });
+      const tbl = (title, rows) => rows.length ? [el("h4", {}, title), el("table", { class: "tbl ws-tbl arch-io" },
+        el("thead", {}, el("tr", {}, ["Part", "Information", "Format"].map((h) => el("th", {}, h)))), el("tbody", {}, rows))] : [];
       info.replaceChildren(...[el("h3", {}, label), el("p", { class: "muted" }, files), el("p", {}, text),
-        ins.length ? el("p", {}, el("b", {}, "Receives from: "), ins.join(", ")) : null, outs.length ? el("p", {}, el("b", {}, "Sends to: "), outs.join(", ")) : null].filter(Boolean));
+        el("p", { class: "arch-out" }, el("b", {}, "Outputs: "), ARCH.outputs[id] || "–"),
+        ...tbl("Receives", io("in")), ...tbl("Sends", io("out"))].filter(Boolean));
     };
-    const clear = () => { Object.values(nodeEls).forEach(({ g, step }) => { g.classList.remove("on", "dim", "sel"); step.textContent = ""; }); edgeEls.forEach((p) => p.classList.remove("on", "dim")); };
+    const syncLabels = () => svg.querySelectorAll(".arch-lbl").forEach((t) => {
+      const e = edgeEls.find((p) => `${p.dataset.a}>${p.dataset.b}` === t.dataset.k);
+      t.classList.toggle("show", !!e && e.classList.contains("on"));
+    });
+    const clear = () => { Object.values(nodeEls).forEach(({ g, step }) => { g.classList.remove("on", "dim", "sel"); step.textContent = ""; }); edgeEls.forEach((p) => p.classList.remove("on", "dim")); syncLabels(); };
     let selected = null;
     function hover(id) {
       if (ws.archFlow) return;
@@ -397,6 +471,18 @@
       const near = new Set([focus]);
       edgeEls.forEach((p) => { const hit = p.dataset.a === focus || p.dataset.b === focus; p.classList.toggle("on", hit); p.classList.toggle("dim", !hit); if (hit) { near.add(p.dataset.a); near.add(p.dataset.b); } });
       Object.entries(nodeEls).forEach(([k, { g }]) => { g.classList.toggle("dim", !near.has(k)); g.classList.toggle("sel", k === focus); });
+      syncLabels();
+    }
+    function selectEdge(a, b, p) {
+      ws.archFlow = null; flowBtns.forEach((x) => x.classList.remove("active")); clear(); selected = null;
+      Object.entries(nodeEls).forEach(([k, { g }]) => { g.classList.toggle("dim", k !== a && k !== b); g.classList.toggle("sel", k === a || k === b); });
+      edgeEls.forEach((e) => { e.classList.toggle("on", e === p); e.classList.toggle("dim", e !== p); });
+      syncLabels();
+      const pay = ARCH.payloads[`${a}>${b}`] || ["–", "–"];
+      info.replaceChildren(el("h3", {}, `${N[a][2]} → ${N[b][2]}`),
+        el("p", {}, el("b", {}, "What is sent: "), pay[0]), el("p", {}, el("b", {}, "Format: "), pay[1]),
+        el("p", {}, el("b", {}, `${N[a][2]} outputs: `), ARCH.outputs[a] || "–"),
+        el("p", {}, el("b", {}, `${N[b][2]} outputs: `), ARCH.outputs[b] || "–"));
     }
     function select(id) { ws.archFlow = null; flowBtns.forEach((b) => b.classList.remove("active")); selected = id; hover(id); showInfo(id); }
     const steps = el("ol", { class: "arch-steps" });
@@ -409,15 +495,33 @@
       seq.forEach(([id, text], i) => setTimeout(() => {
         if (ws.archFlow !== name) return;
         const { g, step } = nodeEls[id]; g.classList.remove("dim"); g.classList.add("on"); step.textContent = step.textContent ? step.textContent + "," + (i + 1) : String(i + 1);
-        if (i) { const prev = seq[i - 1][0]; edgeEls.forEach((p) => { if ((p.dataset.a === prev && p.dataset.b === id) || (p.dataset.b === prev && p.dataset.a === id)) { p.classList.remove("dim"); p.classList.add("on"); } }); }
-        steps.append(el("li", {}, el("b", {}, N[id][2] + ": "), text));
+        // the nearest earlier step this one is wired to (the step just before may sit elsewhere)
+        let prevId = null;
+        for (let j = i - 1; j >= 0 && !prevId; j--) { const c = seq[j][0]; if (ARCH.payloads[`${c}>${id}`] || ARCH.payloads[`${id}>${c}`]) prevId = c; }
+        if (prevId) edgeEls.forEach((p) => { if ((p.dataset.a === prevId && p.dataset.b === id) || (p.dataset.b === prevId && p.dataset.a === id)) { p.classList.remove("dim"); p.classList.add("on"); } });
+        syncLabels();
+        const back = prevId && !ARCH.payloads[`${prevId}>${id}`];   // the line runs the other way: results coming back
+        const pay = prevId && (ARCH.payloads[`${prevId}>${id}`] || ARCH.payloads[`${id}>${prevId}`]);
+        steps.append(el("li", {}, el("b", {}, N[id][2] + ": "), text,
+          pay ? el("div", { class: "arch-pay" }, back ? (id.startsWith("ui_") ? `↳ receives from ${N[prevId][2]}: ${ARCH.outputs[prevId]}` : `↳ sends to ${N[prevId][2]}: ${pay[0]} · ${pay[1]}`) : `↳ receives from ${N[prevId][2]}: ${pay[0]} · ${pay[1]}`) : null));
       }, i * 650));
     }
     const flowBtns = Object.keys(ARCH.flows).map((name) => { const b = btn(name, () => playFlow(name, b)); return b; });
+    const labelLayer = mk("g", { class: "arch-labels" });
+    ARCH.edges.forEach(([a, b]) => {
+      const pay = ARCH.payloads[`${a}>${b}`]; if (!pay) return;
+      const [x1, y1] = center(a), [x2, y2] = center(b);
+      const short = pay[1].split(/[ (/;]/)[0] === "HTTP" ? pay[1].split(" (")[0] : pay[1].split(" (")[0].split(";")[0];
+      const t = mk("text", { x: (x1 + x2) / 2, y: (y1 + y2) / 2 - 3, "text-anchor": "middle", class: "arch-lbl" }, short.length > 26 ? short.slice(0, 25) + "…" : short);
+      t.dataset.k = `${a}>${b}`;
+      labelLayer.append(t);
+    });
+    svg.append(labelLayer);
+    const showLabels = el("label", { class: "arch-toggle" }, el("input", { type: "checkbox", onchange: (e) => svg.classList.toggle("labels-on", e.target.checked) }), " Show data formats on highlighted lines");
     ws.archFlow = null;
-    info.append(el("h3", {}, "How to use this map"), el("p", {}, "Click any box to see what it does, which files hold it and what it talks to. Hover to highlight its connections. Or pick a flow above to watch a request travel through the system, step by step."));
+    info.append(el("h3", {}, "How to use this map"), el("p", {}, "Click any box to see what it does, what it outputs, and exactly what information it receives and sends (and in what format). Click any line to see what travels along it. Hover to highlight connections. Or pick a flow above to watch a request travel through the system, with what is handed over at each step."));
     return [head("Analyst", "Architecture", "How Backstory is built: the pages you use, the server, the data layer, the intelligence (AI and offline) and where code runs. Everything except the Claude API and news feeds runs on this computer."),
-      el("div", { class: "toolbar arch-flows" }, el("span", { class: "muted" }, "Play a flow:"), flowBtns, btn("Clear", () => { ws.archFlow = null; selected = null; clear(); flowBtns.forEach((b) => b.classList.remove("active")); })),
+      el("div", { class: "toolbar arch-flows" }, el("span", { class: "muted" }, "Play a flow:"), flowBtns, btn("Clear", () => { ws.archFlow = null; selected = null; clear(); flowBtns.forEach((b) => b.classList.remove("active")); }), showLabels),
       el("div", { class: "arch-wrap" }, el("div", { class: "arch-canvas" }, svg), info)];
   }
 

@@ -687,3 +687,14 @@ html, body { overflow: hidden; }
 .arch-info h3 { margin: 0 0 6px; font-size: 15px; }
 .arch-steps { margin: 6px 0 0 18px; padding: 0; } .arch-steps li { margin-bottom: 6px; }
 .arch-flows .btn.active, .arch-flows button.active { border-color: var(--c1); color: var(--c1); }
+.arch-hit { fill: none; stroke: transparent; stroke-width: 12; cursor: pointer; }
+.arch-hit:hover + .arch-hit, .arch-hit:hover { stroke: color-mix(in srgb, var(--c1) 18%, transparent); }
+.arch-labels { display: none; pointer-events: none; }
+.arch-svg.labels-on .arch-labels { display: block; }
+.arch-lbl { display: none; font-size: 10px; fill: var(--c2); paint-order: stroke; stroke: var(--paper); stroke-width: 3px; }
+.arch-out { padding: 8px 10px; border-left: 3px solid var(--c1); background: color-mix(in srgb, var(--c1) 6%, transparent); border-radius: 4px; }
+.arch-info h4 { margin: 12px 0 4px; font-size: 13px; }
+.arch-io td { vertical-align: top; font-size: 12px; } .arch-io td:first-child { white-space: nowrap; font-weight: 500; }
+.arch-pay { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+.arch-toggle { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; margin-left: 8px; }
+.arch-lbl.show { display: block; }

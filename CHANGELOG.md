@@ -3,6 +3,19 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-23: Architecture map shows what information flows where
+
+- Every box now lists what it **outputs** (e.g. Facts layer: "Facts JSON: KPIs with 95% ranges, trend, segments, alerts") and two tables: what it **receives** and what it **sends**, from/to which part, and in what format (HTTP JSON, DataFrame, code string, HTTPS to the Claude API, files on disk).
+- Every line is clickable: it shows what travels along it, the format, and what each end outputs.
+- Flows now say at each step what is handed over (e.g. "receives from AI agent: Python code written by Claude · code string over a pipe").
+- "Show data formats on highlighted lines" writes the format on the lines that are lit up.
+
+How to test:
+1. Stop the app (Ctrl+C), run `git pull`, then `uv run python -m app`, and reload with Ctrl+Shift+R.
+2. Open Architecture. Click "Facts layer": read Outputs, Receives and Sends.
+3. Click the line between "AI agent" and "Claude API": it shows exactly what is sent to Claude (column summaries and a few sample rows, never whole files).
+4. Tick "Show data formats on highlighted lines" and play "Upload a file": formats appear on each lit line and each step says what it receives.
+
 ## 2026-10-23: Interactive Architecture map
 
 - New page **Analyst → Architecture**: a live map of how Backstory is built, in five lanes (browser pages, server, data layer, intelligence, execution & outside world).
