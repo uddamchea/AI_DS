@@ -3,6 +3,19 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-23: Interactive Architecture map
+
+- New page **Analyst → Architecture**: a live map of how Backstory is built, in five lanes (browser pages, server, data layer, intelligence, execution & outside world).
+- Click any box to see what it does, which files hold it, and what it receives from and sends to; hover to highlight its connections.
+- "Play a flow" buttons (Upload a file, Ask a question with AI or offline, Open Command center, Industry updates) light up the path step by step with a numbered explanation.
+
+How to test:
+1. Stop the app (Ctrl+C), run `git pull`, then `uv run python -m app`, and reload with Ctrl+Shift+R.
+2. Open Architecture in the left menu (under Analyst).
+3. Click "Facts layer": its links light up and the panel explains it.
+4. Click "Ask a question (AI)": boxes light up in order with numbers 1-8 and the steps are listed below.
+5. Switch light/dark with ◐: the map stays readable.
+
 ## 2026-10-23: Proper funnel charts and a marketer's playbook in Ask
 
 - Funnel charts: bars start at the left, top to bottom, with labels beside each bar that never overlap. Each stage shows its count and its share of the TOP stage (e.g. "57.0M · 1.9% of impressions"); the step-to-step rate is shown smaller underneath. A by-channel version shows where each channel loses people, with below-average channels in orange.

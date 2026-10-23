@@ -11,7 +11,7 @@
   const PAGES = [
     { group: "Overview", items: [["command", "Command center", "▣"], ["segments", "Segments", "◫"]] },
     { group: "Intelligence", items: [["updates", "Industry updates", "☰"], ["ask", "Ask", "💬"], ["present", "Presentation", "▭"]] },
-    { group: "Analyst", items: [["analyst", "Analyst settings", "⚙"]] },
+    { group: "Analyst", items: [["analyst", "Analyst settings", "⚙"], ["arch", "Architecture", "⌗"]] },
   ];
   const TITLES = Object.fromEntries(PAGES.flatMap((g) => g.items.map(([id, t]) => [id, [g.group, t]])));
   const ws = { facts: null, factsFor: null, plan: null, planParams: null, history: [] };
@@ -316,6 +316,111 @@
   }
 
   /* ---- industry updates ---- */
+  /* ---- architecture: an interactive map of how Backstory is built ---- */
+  const ARCH = {
+    lanes: [["Browser (what people see)", 20], ["Server (FastAPI)", 250], ["Data layer", 470], ["Intelligence", 690], ["Execution & outside world", 910]],
+    nodes: {
+      ui_ask: [20, 70, "Ask (chat)", "app/static/app.js, md.js", "The chat: home page, upload button, answer cards (plain-language first, Technical details folded), figures and tables streamed live."],
+      ui_cmd: [20, 150, "Command center & Segments", "app/static/workspace.js", "Headline numbers, trend, key-driver chart, alerts, segment tables, customer value. Inline SVG charts drawn in the browser from the facts."],
+      ui_upd: [20, 230, "Industry updates", "app/static/workspace.js", "News for the industry detected from the data, with pictures."],
+      ui_pres: [20, 310, "Presentation", "app/static/workspace.js", "A slide storyline built from the facts (no AI); downloads as PDF via the print dialog."],
+      ui_an: [20, 390, "Analyst settings & Architecture", "app/static/workspace.js", "Settings form built from the server's schema; this map."],
+      api: [250, 230, "API endpoints", "app/main.py", "One FastAPI app. Sessions, upload/samples, chat (streamed), facts, range, links, model, analyst settings, updates, history, files. Serves the static front end."],
+      load: [470, 40, "Loaders", "app/loaders.py", "Reads CSV, Excel, JSON, Parquet; fixes decimals and dates; one table per sheet."],
+      clean: [470, 110, "Missing-data cleaning", "app/cleaning.py", "At upload: fills numbers (median/average), categories (most common or 'Unknown'), removes rows with no result, leaves IDs/dates/free text blank. Every change becomes an alert."],
+      prof: [470, 180, "Profiler", "app/profiler.py", "Column types, missing cells, examples, suggested questions; the compact text the AI sees instead of raw data."],
+      sess: [470, 250, "Sessions", "app/sessions.py", "Per-browser-tab workspace: uploaded tables (pickles), chat transcript, token usage, date ranges. Deleted when the tab closes."],
+      links: [470, 320, "Combined data model", "app/links.py", "Finds shared IDs between files and joins them around the main table (the one with a real yes/no or sales outcome), whatever the upload order."],
+      facts: [470, 390, "Facts layer", "app/facts.py", "Every number on the pages: roles (outcome, metric, date, channel), KPIs with ranges, trend, segments, customer value, alerts, leakage checks. No AI."],
+      agent: [690, 60, "AI agent", "app/agent.py, prompts.py, budget.py, domain.py", "Builds the system prompt (data profiles, date ranges, marketer playbook, model-report rules, analyst settings), calls Claude with a code-running tool, streams results, tracks tokens."],
+      fall: [690, 150, "Offline analyses", "app/fallback.py", "Without an API key: routes the question to a built-in recipe (overview, quality, distributions, correlations, trend, compare, model) that follows the analyst settings."],
+      settings: [690, 240, "Analyst settings", "app/analyst.py", "Schema of 60+ options (split, folds, missing data, models, metrics, charts), validation, saved to workspace/analyst_settings.json; fed to the AI and the offline recipes."],
+      model: [690, 320, "Prediction engine", "app/modeling.py", "Trains and scores models for the workspace API: permutation importance, gains, what-if."],
+      hist: [690, 400, "History", "app/history.py", "Saved chats and plans on disk; list, open, delete, clear."],
+      worker: [910, 40, "Python worker (sandbox)", "app/executor.py, worker.py, events.py", "A separate Python process per session with a timeout and memory cap. Runs the AI's or the recipe's code on the data; captures output, tables, files and charts."],
+      style: [910, 120, "Chart stylist", "app/plotstyle.py", "Restyles every chart to Backstory's colors and type; funnel_chart / funnel_by helpers."],
+      claude: [910, 210, "Claude API", "Anthropic (internet)", "Only with ANTHROPIC_API_KEY in .env. Receives column summaries, a few sample rows and results, never whole files."],
+      news: [910, 300, "News & sources", "app/knowledge/ (updates.py, sync.py, …)", "Industry RSS feeds and Google News with pictures; the IAB/ANA reference library for citations."],
+      disk: [910, 390, "Local disk", "workspace/ (git-ignored)", "Sessions, uploads, history, analyst settings, knowledge index. Nothing is uploaded to GitHub."],
+    },
+    edges: [["ui_ask", "api"], ["ui_cmd", "api"], ["ui_upd", "api"], ["ui_pres", "api"], ["ui_an", "api"],
+      ["api", "load"], ["load", "clean"], ["clean", "prof"], ["prof", "sess"], ["api", "sess"], ["sess", "links"], ["links", "facts"], ["api", "facts"],
+      ["api", "agent"], ["api", "fall"], ["api", "settings"], ["api", "model"], ["api", "hist"], ["settings", "agent"], ["settings", "fall"],
+      ["agent", "claude"], ["agent", "worker"], ["fall", "worker"], ["worker", "style"], ["model", "worker"], ["api", "news"], ["hist", "disk"], ["sess", "disk"], ["settings", "disk"]],
+    flows: {
+      "Upload a file": [["ui_ask", "You drop a file (or click Upload)."], ["api", "POST /upload saves it."], ["load", "The loader reads every sheet and fixes types."], ["clean", "Missing cells are filled or rows removed; changes recorded."], ["prof", "Each table is profiled."], ["sess", "Stored in your session and loaded into the Python worker."], ["links", "Related files are joined into 'combined'."], ["facts", "Facts are built for the pages."]],
+      "Ask a question (AI)": [["ui_ask", "You type a question."], ["api", "POST /chat streams the answer."], ["agent", "The prompt is built: profiles, playbook, settings."], ["settings", "Your analyst settings are included."], ["claude", "Claude plans and writes Python."], ["worker", "The code runs on your data, on this computer."], ["style", "Charts are restyled."], ["ui_ask", "Answer cards, charts and the Model report appear."]],
+      "Ask a question (offline)": [["ui_ask", "You type a question (no API key)."], ["api", "POST /chat."], ["fall", "The question is routed to a built-in recipe."], ["settings", "The recipe reads your analyst settings."], ["worker", "It runs locally."], ["style", "Charts are restyled."], ["ui_ask", "Insights and charts appear."]],
+      "Open Command center": [["ui_cmd", "You open Command center or Segments."], ["api", "GET /facts (with your date range)."], ["sess", "The active table is read."], ["facts", "KPIs, trend, segments, value and alerts are computed (cached)."], ["ui_cmd", "Charts are drawn in the browser."]],
+      "Industry updates": [["ui_upd", "You open Industry updates."], ["api", "GET /industry, then /updates."], ["news", "Feeds for your industry are fetched in parallel with pictures."], ["ui_upd", "Dated headlines appear."]],
+    },
+  };
+
+  function pageArch() {
+    const W = 1130, H = 470, NW = 190, NH = 52;
+    const N = ARCH.nodes;
+    const center = (id) => [N[id][0] + NW / 2, N[id][1] + NH / 2];
+    const svgNS = "http://www.w3.org/2000/svg";
+    const mk = (tag, attrs, text) => { const n = document.createElementNS(svgNS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); if (text != null) n.textContent = text; return n; };
+    const svg = mk("svg", { viewBox: `0 0 ${W} ${H}`, class: "arch-svg", role: "img", "aria-label": "Backstory architecture" });
+    ARCH.lanes.forEach(([t, x]) => { svg.append(mk("rect", { x: x - 10, y: 0, width: NW + 20, height: H, rx: 12, class: "arch-lane" }), mk("text", { x: x, y: 18, class: "arch-lane-t" }, t.toUpperCase())); });
+    const edgeEls = ARCH.edges.map(([a, b]) => {
+      const [x1, y1] = center(a), [x2, y2] = center(b);
+      const sx = x1 < x2 ? x1 + NW / 2 : x1 === x2 ? x1 : x1 - NW / 2, ex = x1 < x2 ? x2 - NW / 2 : x1 === x2 ? x2 : x2 + NW / 2;
+      const sy = x1 === x2 ? y1 + (y2 > y1 ? NH / 2 : -NH / 2) : y1, ey = x1 === x2 ? y2 - (y2 > y1 ? NH / 2 : -NH / 2) : y2;
+      const mx = (sx + ex) / 2;
+      const p = mk("path", { d: x1 === x2 ? `M${sx},${sy} L${ex},${ey}` : `M${sx},${sy} C${mx},${sy} ${mx},${ey} ${ex},${ey}`, class: "arch-edge" });
+      p.dataset.a = a; p.dataset.b = b; svg.append(p); return p;
+    });
+    const nodeEls = {};
+    for (const [id, [x, y, label]] of Object.entries(N)) {
+      const g = mk("g", { class: "arch-node", tabindex: "0", transform: `translate(${x},${y})` });
+      g.append(mk("rect", { width: NW, height: NH, rx: 10 }), mk("text", { x: 12, y: 22, class: "arch-n-t" }, label),
+        mk("text", { x: 12, y: 40, class: "arch-n-f" }, N[id][3].length > 32 ? N[id][3].slice(0, 31) + "…" : N[id][3]));
+      const step = mk("text", { x: NW - 10, y: 20, "text-anchor": "end", class: "arch-step" }, ""); g.append(step);
+      g.addEventListener("click", () => select(id)); g.addEventListener("keydown", (e) => { if (e.key === "Enter") select(id); });
+      g.addEventListener("mouseenter", () => hover(id)); g.addEventListener("mouseleave", () => hover(null));
+      svg.append(g); nodeEls[id] = { g, step };
+    }
+    const info = el("div", { class: "arch-info" });
+    const showInfo = (id) => {
+      const [, , label, files, text] = N[id];
+      const ins = ARCH.edges.filter((e) => e[1] === id).map((e) => N[e[0]][2]), outs = ARCH.edges.filter((e) => e[0] === id).map((e) => N[e[1]][2]);
+      info.replaceChildren(...[el("h3", {}, label), el("p", { class: "muted" }, files), el("p", {}, text),
+        ins.length ? el("p", {}, el("b", {}, "Receives from: "), ins.join(", ")) : null, outs.length ? el("p", {}, el("b", {}, "Sends to: "), outs.join(", ")) : null].filter(Boolean));
+    };
+    const clear = () => { Object.values(nodeEls).forEach(({ g, step }) => { g.classList.remove("on", "dim", "sel"); step.textContent = ""; }); edgeEls.forEach((p) => p.classList.remove("on", "dim")); };
+    let selected = null;
+    function hover(id) {
+      if (ws.archFlow) return;
+      clear(); const focus = id || selected; if (!focus) return;
+      const near = new Set([focus]);
+      edgeEls.forEach((p) => { const hit = p.dataset.a === focus || p.dataset.b === focus; p.classList.toggle("on", hit); p.classList.toggle("dim", !hit); if (hit) { near.add(p.dataset.a); near.add(p.dataset.b); } });
+      Object.entries(nodeEls).forEach(([k, { g }]) => { g.classList.toggle("dim", !near.has(k)); g.classList.toggle("sel", k === focus); });
+    }
+    function select(id) { ws.archFlow = null; flowBtns.forEach((b) => b.classList.remove("active")); selected = id; hover(id); showInfo(id); }
+    const steps = el("ol", { class: "arch-steps" });
+    function playFlow(name, btnEl) {
+      ws.archFlow = name; selected = null; clear();
+      flowBtns.forEach((b) => b.classList.toggle("active", b === btnEl));
+      const seq = ARCH.flows[name];
+      Object.values(nodeEls).forEach(({ g }) => g.classList.add("dim")); edgeEls.forEach((p) => p.classList.add("dim"));
+      steps.replaceChildren(); info.replaceChildren(el("h3", {}, name), steps);
+      seq.forEach(([id, text], i) => setTimeout(() => {
+        if (ws.archFlow !== name) return;
+        const { g, step } = nodeEls[id]; g.classList.remove("dim"); g.classList.add("on"); step.textContent = step.textContent ? step.textContent + "," + (i + 1) : String(i + 1);
+        if (i) { const prev = seq[i - 1][0]; edgeEls.forEach((p) => { if ((p.dataset.a === prev && p.dataset.b === id) || (p.dataset.b === prev && p.dataset.a === id)) { p.classList.remove("dim"); p.classList.add("on"); } }); }
+        steps.append(el("li", {}, el("b", {}, N[id][2] + ": "), text));
+      }, i * 650));
+    }
+    const flowBtns = Object.keys(ARCH.flows).map((name) => { const b = btn(name, () => playFlow(name, b)); return b; });
+    ws.archFlow = null;
+    info.append(el("h3", {}, "How to use this map"), el("p", {}, "Click any box to see what it does, which files hold it and what it talks to. Hover to highlight its connections. Or pick a flow above to watch a request travel through the system, step by step."));
+    return [head("Analyst", "Architecture", "How Backstory is built: the pages you use, the server, the data layer, the intelligence (AI and offline) and where code runs. Everything except the Claude API and news feeds runs on this computer."),
+      el("div", { class: "toolbar arch-flows" }, el("span", { class: "muted" }, "Play a flow:"), flowBtns, btn("Clear", () => { ws.archFlow = null; selected = null; clear(); flowBtns.forEach((b) => b.classList.remove("active")); })),
+      el("div", { class: "arch-wrap" }, el("div", { class: "arch-canvas" }, svg), info)];
+  }
+
   /* ---- analyst settings: how analyses, charts and models run (Ask and the built-in analyses follow them) ---- */
   async function pageAnalyst() {
     const { schema, values, defaults } = await api("/api/analyst");
@@ -681,10 +786,10 @@
     } else if (f) b.textContent = `${f.meta.dataset} · ${f.meta.period.label}`;
     if (f && f.meta.date_range) b.append(el("span", { class: "range-flag" }, " · filtered"));
     renderNav();
-    const needsData = !["updates", "history", "analyst"].includes(id);
+    const needsData = !["updates", "history", "analyst", "arch"].includes(id);
     if (needsData && !f) { page.replaceChildren(head(t[0], t[1], ""), emptyState()); return; }
     const builders = { command: pageCommand, segments: pageSegments,
-      updates: pageUpdates, present: pagePresent, analyst: pageAnalyst, history: () => pageHistory(arg) };
+      updates: pageUpdates, present: pagePresent, analyst: pageAnalyst, arch: pageArch, history: () => pageHistory(arg) };
     try {
       const nodes = await (builders[id] || pageCommand)(f);
       if (seq !== renderSeq) return;   // a newer page was requested meanwhile

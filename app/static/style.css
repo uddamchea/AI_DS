@@ -666,3 +666,24 @@ html, body { overflow: hidden; }
 .toolbar input[type=search] { padding: 7px 10px; border: 1px solid var(--rule); border-radius: 8px; background: transparent; color: inherit; min-width: 260px; }
 .panel[hidden] { display: none; }
 .attn-more { margin: 4px 0 0 0; font-size: 12px; } .attn-more summary { cursor: pointer; color: var(--c1); } .attn-more ul { margin: 4px 0 0 16px; padding: 0; }
+
+/* architecture map */
+.arch-wrap { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.arch-canvas { overflow-x: auto; border: 1px solid var(--rule); border-radius: 12px; padding: 8px; }
+.arch-svg { width: 100%; min-width: 760px; height: auto; display: block; font-family: inherit; }
+.arch-lane { fill: color-mix(in srgb, var(--c1) 4%, transparent); stroke: none; }
+.arch-lane-t { font-size: 10px; letter-spacing: .08em; fill: var(--ink-3); }
+.arch-node rect { fill: var(--sheet); stroke: var(--rule); stroke-width: 1.2; transition: all .2s; }
+.arch-node { cursor: pointer; transition: opacity .2s; }
+.arch-node:hover rect, .arch-node:focus rect { stroke: var(--c1); }
+.arch-node.sel rect, .arch-node.on rect { stroke: var(--c1); stroke-width: 2; fill: color-mix(in srgb, var(--c1) 12%, var(--sheet)); }
+.arch-node.dim, .arch-edge.dim { opacity: .4; }
+.arch-n-t { font-size: 12.5px; font-weight: 600; fill: currentColor; }
+.arch-n-f { font-size: 10px; fill: var(--ink-3); }
+.arch-step { font-size: 11px; font-weight: 700; fill: var(--c2); }
+.arch-edge { fill: none; stroke: var(--rule); stroke-width: 1.4; transition: all .2s; }
+.arch-edge.on { stroke: var(--c1); stroke-width: 2.4; }
+.arch-info { border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; font-size: 13px; line-height: 1.5; }
+.arch-info h3 { margin: 0 0 6px; font-size: 15px; }
+.arch-steps { margin: 6px 0 0 18px; padding: 0; } .arch-steps li { margin-bottom: 6px; }
+.arch-flows .btn.active, .arch-flows button.active { border-color: var(--c1); color: var(--c1); }
