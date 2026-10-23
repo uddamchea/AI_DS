@@ -116,6 +116,7 @@ def main() -> None:
         "__name__": "__main__",
         "pd": pd, "np": np, "plt": plt, "sns": sns, "stats": stats, "sm": sm, "smf": smf,
         "PALETTE": plotstyle.PALETTE,
+        "funnel_chart": plotstyle.funnel_chart, "funnel_by": plotstyle.funnel_by,
         "OUTPUT_DIR": outputs,
         "dfs": {},
         "show_table": show_table,

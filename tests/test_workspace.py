@@ -695,3 +695,18 @@ def test_missing_cells_are_filled_sensibly_and_reported():
     assert "filled" in summary(ch) and "removed" in summary(ch)
     f = build_facts(out, "shop")
     assert f.get("trend")   # 20% blank dates no longer hide the trend
+
+
+def test_funnel_helpers_label_stages_against_the_top_and_prompt_has_marketer_playbook():
+    import matplotlib
+    matplotlib.use("Agg")
+    import pandas as pd
+    from app import plotstyle
+    from app.prompts import build_system_prompt
+    fig = plotstyle.funnel_chart(["Impressions", "Clicks", "Conversions"], [1000, 100, 10], "Funnel")
+    texts = [t.get_text() for t in fig.axes[0].texts]
+    assert any("1.0% of impressions" in t for t in texts) and any("of the previous stage" in t for t in texts)
+    df = pd.DataFrame({"Channel_Used": ["A", "A", "B"], "Impressions": [100, 100, 100], "Clicks": [10, 10, 2]})
+    assert plotstyle.funnel_by(df, ["Impressions", "Clicks"], "Channel_Used").axes
+    p = build_system_prompt([])
+    assert "funnel_chart" in p and "**Assumptions:**" in p and "Can I trust this" in p

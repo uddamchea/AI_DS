@@ -3,6 +3,19 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-23: Proper funnel charts and a marketer's playbook in Ask
+
+- Funnel charts: bars start at the left, top to bottom, with labels beside each bar that never overlap. Each stage shows its count and its share of the TOP stage (e.g. "57.0M · 1.9% of impressions"); the step-to-step rate is shown smaller underneath. A by-channel version shows where each channel loses people, with below-average channels in orange.
+- For every marketing dataset, Ask first states its **Assumptions** (what a row is, which columns are spend, revenue/ROI, funnel stages, date), then answers with a marketer's six questions in mind: what's working (and whether gaps beat noise), where people are lost, what's efficient, who to target, what to do next (budget moves with ranges), and whether the data can be trusted.
+- "Try asking" suggestions for campaign files now follow those six questions.
+
+How to test (needs your API key):
+1. Stop the app (Ctrl+C), run `git pull`, then `uv run python -m app`, and reload with Ctrl+Shift+R.
+2. Upload tira_campaign_data.csv. The Try asking chips show the six marketer questions.
+3. Ask "Show me the funnel": the chart is left-aligned, labels are readable, and each stage says "% of impressions".
+4. Ask "Where do we lose people by channel?": a three-panel chart shows each channel's share of impressions at each stage.
+5. Every first answer starts with an "Assumptions:" line.
+
 ## 2026-10-23: Missing cells filled at upload, and trends kept when some dates are blank
 
 - Fixed: the "over time" chart and the date range picker disappeared when more than 10% of rows had no date. They now show whenever at least half the rows have a date; rows without one are left out of the trend only.

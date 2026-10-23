@@ -233,3 +233,72 @@ def restyle(fig) -> None:
             t.set_fontweight("semibold")
             t.set_horizontalalignment("left")
             t.set_x(0.01)
+
+
+# ---------------------------------------------------------------- funnel helpers (exposed to AI code)
+
+def _compact(v: float) -> str:
+    a = abs(v)
+    for div, suf in ((1e9, "B"), (1e6, "M"), (1e3, "K")):
+        if a >= div:
+            return f"{v / div:.1f}{suf}"
+    return f"{v:,.0f}"
+
+
+def nice(name) -> str:
+    """Column code -> plain label: "Channel_Used" -> "Channel used"."""
+    t = str(name).replace("_", " ").strip()
+    return t[:1].upper() + t[1:].lower() if not t.isupper() else t
+
+
+def funnel_chart(stages, values, title="Funnel", ax=None):
+    """A clean funnel: left-aligned bars top to bottom, each stage labelled with its count and its share of
+    the TOP stage (the step-to-step rate is shown smaller). Labels sit right of the bar and never overlap."""
+    import matplotlib.pyplot as plt
+
+    stages, values = [nice(x) for x in stages], [float(v) for v in values]
+    top = values[0] or 1.0
+    if ax is None:
+        fig, ax = plt.subplots(figsize=(8, 0.75 * len(stages) + 1.4))
+    y = list(range(len(stages)))[::-1]
+    ax.barh(y, values, color=PALETTE[0], height=0.62)
+    for yi, (s, v, prev) in zip(y, zip(stages, values, [None] + values[:-1])):
+        main = f"{_compact(v)}  ·  {v / top:.1%} of {stages[0].lower()}" if prev is not None else f"{_compact(v)}  ·  100%"
+        ax.text(v + top * 0.01, yi + 0.08, main, va="center", ha="left", fontsize=9, color=INK)
+        if prev:
+            ax.text(v + top * 0.01, yi - 0.24, f"{v / prev:.1%} of the previous stage", va="center", ha="left", fontsize=7.5, color=INK_SECONDARY)
+    ax.set_yticks(y, stages)
+    ax.set_xlim(0, top * 1.45)
+    ax.set_xticks([])
+    ax.spines[["top", "right", "bottom"]].set_visible(False)
+    ax.grid(False)
+    ax.set_title(title, loc="left")
+    return ax.figure
+
+
+def funnel_by(data, stages, group, title=None, max_groups=8):
+    """Share of the top stage reached at each later stage, per group (e.g. channel): shows WHERE each group
+    loses people. `stages` are column names in funnel order; values are summed per group."""
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    g = data.groupby(group)[list(stages)].sum()
+    g = g.loc[g[stages[0]].sort_values(ascending=False).index[:max_groups]]
+    rates = g[stages[1:]].div(g[stages[0]], axis=0)
+    fig, axes = plt.subplots(1, len(stages) - 1, figsize=(3.2 * (len(stages) - 1) + 1.5, 0.45 * len(g) + 1.6), sharey=True)
+    axes = np.atleast_1d(axes)
+    for ax, st in zip(axes, stages[1:]):
+        r = rates[st]
+        ax.barh(range(len(r))[::-1], r.values, color=[PALETTE[1] if v < 0.9 * r.mean() else PALETTE[0] for v in r.values], height=0.6)
+        ax.axvline(r.mean(), color=AXIS, linestyle="--", linewidth=1)
+        for i, v in zip(range(len(r))[::-1], r.values):
+            ax.text(v, i, f" {v:.2%}", va="center", fontsize=8, color=INK)
+        ax.set_title(f"{nice(st)} as % of {nice(stages[0]).lower()}", loc="left", fontsize=10)
+        ax.set_xticks([])
+        ax.spines[["top", "right", "bottom"]].set_visible(False)
+        ax.set_xlim(0, r.max() * 1.35 if r.max() else 1)
+    axes[0].set_yticks(range(len(g))[::-1], [str(x) for x in g.index])
+    fig.suptitle(title or f"Where each {nice(group).lower()} loses people (orange = more than 10% below average)",
+                 x=0.01, ha="left", y=1.0)
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    return fig

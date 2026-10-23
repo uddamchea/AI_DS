@@ -163,11 +163,13 @@ def task_type(p: dict, target: str) -> str:
 def suggest_questions(p: dict) -> list[str]:
     names = " ".join(c["name"].lower() for c in p["columns"])
     if re.search(r"impress", names) and re.search(r"click|conver|spend|cost", names):  # ad performance data
-        return [
-            "Give me an overview of this data and flag any data quality issues.",
-            "What are CTR, CPM, CPC and ROAS by channel? Cite the standard definitions.",
-            "How viewable are our impressions by channel, and how is viewability defined?",
-            "Which channels are most efficient, and does spend drive conversions or only correlate with them?",
+        return [   # the marketer's six questions: working, funnel, efficiency, targeting, next steps, trust
+            "What's working: which channel, campaign type and audience give the best ROI, and is the gap bigger than noise?",
+            "Where do we lose people? Show the funnel by channel, each stage as a share of impressions.",
+            "Which channels have the lowest cost per lead and per conversion, and are the cheapest also the best quality?",
+            "Which audiences convert best on each channel, and where are we spending heavily for little return?",
+            "Where should I move budget to raise ROI, and how sure can we be?",
+            "Can I trust this data? Check impossible rows, small groups and whether there is a real time trend.",
         ]
     numeric = [c["name"] for c in p["columns"] if c["kind"] == "numeric"]
     dates = [c["name"] for c in p["columns"] if c["kind"] == "datetime"]
