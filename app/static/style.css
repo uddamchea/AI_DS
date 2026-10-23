@@ -664,3 +664,4 @@ html, body { overflow: hidden; }
 .an-multi { display: flex; flex-wrap: wrap; gap: 6px 14px; font-weight: 400; }
 .an-multi label { display: inline-flex; align-items: center; gap: 4px; }
 .toolbar input[type=search] { padding: 7px 10px; border: 1px solid var(--rule); border-radius: 8px; background: transparent; color: inherit; min-width: 260px; }
+.panel[hidden] { display: none; }

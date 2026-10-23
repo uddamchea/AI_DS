@@ -3,6 +3,18 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-23: Unsaved-changes warning and one-click runs from Analyst settings
+
+- Leaving Analyst settings (another page, reload or closing the tab) with unsaved changes now asks "Leave without saving?". Cancel keeps you on the page with your edits.
+- After saving, a "Next: run it in Ask" box offers one-click buttons: Build a predictive model, Explore the data, Find customer segments, Forecast the trend. Each opens Ask and sends the request. "Save and build a model" at the bottom does both in one step.
+- You can also just type any request in Ask: saved settings apply to every new answer.
+
+How to test:
+1. Stop the app (Ctrl+C), run `git pull`, then `uv run python -m app`, and reload with Ctrl+Shift+R.
+2. Load the customer churn sample, open Analyst settings, change Cross-validation folds to 3 and click Command center: a warning appears. Click Cancel; you stay on the page.
+3. Click Save settings: the "Next: run it in Ask" box appears. Click Build a predictive model.
+4. Ask opens and answers; the Model report says "3-fold".
+
 ## 2026-10-23: Analyst settings fixes from review
 
 - The baseline is always compared first, whatever order models are ticked in.

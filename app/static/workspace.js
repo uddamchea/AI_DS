@@ -322,7 +322,8 @@
     const nice = (o) => String(o).replace(/_/g, " ");
     const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const status = el("span", { class: "muted" }, "");
-    const dirty = () => { status.textContent = "Unsaved changes"; };
+    ws.anDirty = false;
+    const dirty = () => { ws.anDirty = true; status.textContent = "Unsaved changes"; };
     const input = (f) => {
       const v = cur[f.key];
       if (f.type === "bool") return el("input", { type: "checkbox", checked: !!v, onchange: (e) => { cur[f.key] = e.target.checked; dirty(); } });
@@ -343,7 +344,16 @@
         el("span", { class: "an-label" }, f.label, same(values[f.key], defaults[f.key]) ? null : el("span", { class: "an-changed", title: `Default: ${defaults[f.key]}` }, " • changed"),
           f.help && f.type !== "text" ? el("small", { class: "muted" }, f.help) : null),
         input(f))))));
-    const save = async () => { try { await api("/api/analyst", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cur) }); status.textContent = "Saved. New answers in Ask use these settings."; } catch (e) { status.textContent = e.message; } };
+    const save = async () => { try { await api("/api/analyst", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cur) }); ws.anDirty = false; status.textContent = "Saved. New answers in Ask use these settings."; next.hidden = false; } catch (e) { status.textContent = e.message; } };
+    // after saving: one click runs the analysis in Ask with these settings
+    const hasData = !!(state.datasets && state.datasets.length);
+    const next = panel("Next: run it in Ask", hasData ? "Each button opens Ask and sends the request; the answer's Technical details list the settings applied." : "Load a data file first (Add a data file, left), then come back or type your request in Ask.",
+      hasData ? el("div", { class: "toolbar" },
+        btn("Build a predictive model", () => ask("Build a predictive model for the main outcome using my Analyst settings, and include the full Model report."), "btn btn-primary"),
+        btn("Explore the data", () => ask("Run an exploratory analysis of this data (distributions, missing values, correlations) using my Analyst settings.")),
+        btn("Find customer segments", () => ask("Cluster the customers into segments using my Analyst settings and profile each segment.")),
+        btn("Forecast the trend", () => ask("Forecast the main metric over time using my Analyst settings."))) : null);
+    next.hidden = true;
     const reset = async () => { if (!confirm("Reset every setting to its default?")) return; await api("/api/analyst", { method: "DELETE" }); render(); };
     const importFile = el("input", { type: "file", accept: ".json,application/json", hidden: true, onchange: async (e) => {
       try { const v = JSON.parse(await e.target.files[0].text()); await api("/api/analyst", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(v) }); render(); }
@@ -354,8 +364,11 @@
         btn("Export", () => download("backstory_analyst_settings.json", JSON.stringify(cur, null, 2), "application/json")),
         btn("Import", () => importFile.click()), importFile),
       el("div", { class: "toolbar" }, filter, status),
+      next,
       ...groups,
-      el("div", { class: "toolbar" }, btn("Save settings", save, "btn btn-primary")),
+      el("div", { class: "toolbar" }, btn("Save settings", save, "btn btn-primary"), btn("Save and build a model", async () => {
+        await save(); if (hasData) ask("Build a predictive model for the main outcome using my Analyst settings, and include the full Model report.");
+        else status.textContent = "Saved. Load a data file first, then ask for a model in Ask."; })),
     ];
   }
 
@@ -640,8 +653,12 @@
 
   let renderSeq = 0;
   async function render() {
-    const seq = ++renderSeq;
     const [id, arg] = current();
+    if (ws.anDirty && id !== "analyst") {   // leaving the settings page with unsaved edits
+      if (!confirm("You have unsaved Analyst settings changes. Leave without saving?")) { history.replaceState(null, "", "#/analyst"); return; }
+      ws.anDirty = false;
+    }
+    const seq = ++renderSeq;
     renderNav();
     const t = TITLES[id] || ["Workspace", id === "history" ? "History" : id];
     $("#crumbs").textContent = `${t[0]} › ${t[1]}`;
@@ -676,6 +693,7 @@
   }
 
   window.addEventListener("hashchange", render);
+  window.addEventListener("beforeunload", (e) => { if (ws.anDirty) { e.preventDefault(); e.returnValue = ""; } });   // reload/close with unsaved settings
   document.addEventListener("keydown", (e) => {
     if (ws.keyNav && !e.target.closest("input,textarea,select")) { if (e.key === "ArrowRight") ws.keyNav(1); if (e.key === "ArrowLeft") ws.keyNav(-1); }
   });
