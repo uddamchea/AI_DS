@@ -51,3 +51,13 @@ def kb(tmp_path, monkeypatch):
     yield ix
     ix.close()
     knowledge._indexes.clear()
+
+
+@pytest.fixture(autouse=True)
+def default_analyst_settings(monkeypatch, tmp_path_factory):
+    """Tests never read the team's saved Analyst settings: each test starts from the defaults
+    (a test that points config.WORKSPACE elsewhere keeps its own settings file there)."""
+    from app import analyst, config
+
+    real_ws, d = config.WORKSPACE, tmp_path_factory.mktemp("analyst")
+    monkeypatch.setattr(analyst, "_path", lambda: (d if config.WORKSPACE == real_ws else config.WORKSPACE) / "analyst_settings.json")

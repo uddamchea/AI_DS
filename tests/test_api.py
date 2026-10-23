@@ -96,3 +96,11 @@ def test_server_start_purges_old_sessions(client):
     sid = client.post("/api/sessions").json()["session_id"]
     with TestClient(app) as fresh:  # entering the context runs the startup hook
         assert fresh.get(f"/api/sessions/{sid}").status_code == 404
+
+
+def test_analyst_settings_api_get_put_reset(client):
+    r = client.get("/api/analyst").json()
+    assert r["values"]["cv_folds"] == 5 and any(g["group"] == "Data partition" for g in r["schema"])
+    assert client.put("/api/analyst", json={"cv_folds": 7, "test_pct": 999}).json()["values"]["test_pct"] == 50
+    assert client.get("/api/analyst").json()["values"]["cv_folds"] == 7
+    assert client.delete("/api/analyst").json()["values"]["cv_folds"] == 5

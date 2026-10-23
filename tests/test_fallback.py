@@ -135,4 +135,30 @@ def test_analyst_settings_validate_and_feed_the_ai(monkeypatch, tmp_path):
     v = analyst.save({"cv_folds": 99, "test_pct": "25", "task": "nonsense", "k_min": 6, "k_max": 3, "unknown": 1})
     assert v["cv_folds"] == 20 and v["test_pct"] == 25 and v["task"] == "auto" and v["k_max"] == 6 and "unknown" not in v
     prompt = build_system_prompt([])
-    assert "# Analyst settings" in prompt and "Cross-validation folds (k): 20" in prompt and "changed from the defaults" in prompt
+    assert "# Analyst settings" in prompt and "Cross-validation folds (k): 20" in prompt and "changed these" in prompt
+    assert analyst.validate({"cv_folds": "inf"})["cv_folds"] == 5 and analyst.validate(None) == analyst.defaults()
+
+
+COMBOS = [
+    ("retail_sales.csv", "predict revenue", {"metric_regression": "rmse", "models_regression": ["ridge", "baseline", "random_forest"], "split_method": "time_based"}),
+    ("retail_sales.csv", "predict revenue", {"metric_regression": "mae", "outliers": "clip_iqr", "encoding": "ordinal", "validation_pct": 15, "select_on": "validation_set"}),
+    ("telco_churn.csv", "predict churn from the other columns", {"imbalance": "undersample_majority", "optimise_threshold": True, "cv_repeats": 2}),
+    ("telco_churn.csv", "predict churn from the other columns", {"imbalance": "class_weight_balanced", "tuning": "random_search", "importance": "model_based",
+                                                                 "models_classification": ["random_forest", "knn", "naive_bayes"], "metric_classification": "recall"}),
+    ("telco_churn.csv", "predict contract from the other columns", {"metric_classification": "precision", "missing_categorical": "missing_category", "rare_category_pct": 5}),
+]
+
+
+@pytest.mark.parametrize("file,question,cfg", COMBOS)
+def test_model_recipe_runs_with_settings_combinations(make_session, monkeypatch, tmp_path, file, question, cfg):
+    from app import analyst, config
+    monkeypatch.setattr(config, "WORKSPACE", tmp_path)
+    analyst.save(cfg)
+    session = make_session()
+    session.ingest(SAMPLES / file)
+    events = list(fallback.run_turn(session, question))
+    steps = [e for e in events if e["type"] == "step"]
+    assert steps and steps[0]["ok"], steps[0].get("error")
+    text = "\n".join(e["text"] for e in events if e["type"] == "text")
+    assert "Model selected" in text
+    assert "Baseline" in text.split("4. Models considered:")[1].split(";")[0]   # baseline listed first, whatever the order picked

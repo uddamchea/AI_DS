@@ -130,7 +130,9 @@ def _path() -> Path:
 def validate(values: dict) -> dict:
     """Clean user input: unknown keys dropped, numbers clamped, choices checked. Never raises."""
     out = defaults()
-    for k, v in (values or {}).items():
+    if not isinstance(values, dict):
+        return out
+    for k, v in values.items():
         f = FIELDS.get(k)
         if not f:
             continue
@@ -149,7 +151,7 @@ def validate(values: dict) -> dict:
                     out[k] = picked
             else:
                 out[k] = str(v)[:500]
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             pass
     if out["k_max"] < out["k_min"]:
         out["k_max"] = out["k_min"]
@@ -178,9 +180,13 @@ def changed(values: dict) -> dict:
 
 def to_prompt(values: dict) -> str:
     """Instructions for the AI: follow every setting; say so in Technical details."""
-    lines = [f"- {FIELDS[k]['label']}: {', '.join(v) if isinstance(v, list) else v}" for k, v in values.items() if v not in ("", None)]
     custom = changed(values)
-    head = ("# Analyst settings (set by the team's analyst; follow them exactly in code, unless the user's message "
-            "asks otherwise, and state in Technical details which settings you applied"
-            + (f"; changed from the defaults: {', '.join(FIELDS[k]['label'] for k in custom)}" if custom else "") + ")")
-    return head + "\n" + "\n".join(lines)
+    base = ("# Analyst settings\nDefaults: seed 42, stratified 80/20 train/test split, 5-fold shuffled cross-validation, "
+            "median / most-frequent imputation, standard scaling, one-hot encoding, baseline + logistic/ridge + gradient "
+            "boosting, ROC AUC (yes/no) or R2 to pick the winner, permutation importance, Pearson correlation, alpha 0.05, "
+            "k-means with 2-8 clusters by silhouette, at most 8 colored categories and 3 charts per answer.")
+    if not custom:
+        return base
+    lines = [f"- {FIELDS[k]['label']}: {', '.join(v) if isinstance(v, list) else v}" for k, v in custom.items()]
+    return (base + "\nThe team's analyst changed these; follow them exactly in code unless the user's message asks "
+            "otherwise, and say in Technical details which ones you applied:\n" + "\n".join(lines))

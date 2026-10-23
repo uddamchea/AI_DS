@@ -3,6 +3,20 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-23: Analyst settings fixes from review
+
+- The baseline is always compared first, whatever order models are ticked in.
+- Precision and recall for multi-class targets are scored correctly.
+- "Pick the threshold that maximises F1" now chooses the threshold on validation (or training) rows, never on the test set, so test results stay honest.
+- Bad saved values (e.g. "inf") fall back to defaults instead of erroring.
+- The AI now receives only the settings you changed (plus a one-line summary of defaults), which saves usage.
+- The page explains which settings work without an API key; "Saved" stays visible after saving.
+
+How to test:
+1. Stop the app (Ctrl+C), run `git pull`, then `uv run python -m app`, and reload with Ctrl+Shift+R.
+2. In Analyst settings tick Random forest first and Baseline last under classification models, tick "Pick the threshold that maximises F1", and Save.
+3. Load the churn sample and ask "Build a model to predict churn": in the Model report the baseline is listed first, and Data preparation says the threshold was chosen on training rows.
+
 ## 2026-10-23: Analyst settings page
 
 - New menu section **Analyst → Analyst settings** for analysts and data scientists. Over 60 settings in 8 groups: General (seed, sampling, decimals), Data preparation (missing numbers/categories, dropping sparse columns, outliers, scaling, log transform, encoding, rare categories, duplicates, excluded columns), Data partition (test %, validation %, stratified/random/time-based split, k folds, repeats, shuffling), Predictive modeling (task, candidate models, winning metric, choose winner on CV/validation/test, class imbalance, threshold, tuning, feature importance), Exploratory analysis, Clustering, Time series and Visualization.

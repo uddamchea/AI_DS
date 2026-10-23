@@ -343,13 +343,13 @@
         el("span", { class: "an-label" }, f.label, same(values[f.key], defaults[f.key]) ? null : el("span", { class: "an-changed", title: `Default: ${defaults[f.key]}` }, " • changed"),
           f.help && f.type !== "text" ? el("small", { class: "muted" }, f.help) : null),
         input(f))))));
-    const save = async () => { try { await api("/api/analyst", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cur) }); status.textContent = "Saved. New answers in Ask use these settings."; render(); } catch (e) { status.textContent = e.message; } };
+    const save = async () => { try { await api("/api/analyst", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cur) }); status.textContent = "Saved. New answers in Ask use these settings."; } catch (e) { status.textContent = e.message; } };
     const reset = async () => { if (!confirm("Reset every setting to its default?")) return; await api("/api/analyst", { method: "DELETE" }); render(); };
     const importFile = el("input", { type: "file", accept: ".json,application/json", hidden: true, onchange: async (e) => {
       try { const v = JSON.parse(await e.target.files[0].text()); await api("/api/analyst", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(v) }); render(); }
       catch (err) { status.textContent = "Could not read that file: " + err.message; } } });
     return [
-      head("Analyst", "Analyst settings", "For analysts and data scientists: choose how Backstory prepares data, splits it, builds and picks models, tests and draws charts. Ask (with or without an API key) follows these settings and lists the ones it applied in Technical details.",
+      head("Analyst", "Analyst settings", "For analysts and data scientists: choose how Backstory prepares data, splits it, builds and picks models, tests and draws charts. With an API key, Ask follows every setting and lists the ones it applied in Technical details. Without a key, the built-in model, correlation, distribution and chart analyses use the data preparation, partition, modeling and chart settings.",
         btn("Save settings", save, "btn btn-primary"), btn("Reset to defaults", reset),
         btn("Export", () => download("backstory_analyst_settings.json", JSON.stringify(cur, null, 2), "application/json")),
         btn("Import", () => importFile.click()), importFile),

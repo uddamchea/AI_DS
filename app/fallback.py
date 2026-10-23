@@ -445,8 +445,7 @@ else:
     }
     wanted = C.get("models_regression") or ["baseline", "ridge", "gradient_boosting"]
     key, scoring = {"r2": ("R2", "r2"), "rmse": ("RMSE", "neg_root_mean_squared_error"), "mae": ("MAE", "neg_mean_absolute_error")}[C.get("metric_regression", "r2")]
-if "baseline" not in wanted:
-    wanted = ["baseline"] + list(wanted)   # always compare against a baseline
+wanted = ["baseline"] + [w for w in wanted if w != "baseline"]   # always compare against a baseline, listed first
 models = {catalog[k][0]: catalog[k][1] for k in wanted if k in catalog}
 lower_better = key in ("RMSE", "MAE")
 
@@ -498,7 +497,10 @@ def score_on(pipe, Xs, ys):
                 "recall": lambda: M.recall_score(yb, pb), "accuracy": lambda: M.accuracy_score(yb, pb),
                 "balanced_accuracy": lambda: M.balanced_accuracy_score(yb, pb), "f1_macro": lambda: M.f1_score(yb, pb, average="macro")}[scoring]()
     p_ = pipe.predict(Xs)
-    return {"accuracy": M.accuracy_score, "balanced_accuracy": M.balanced_accuracy_score}.get(scoring, lambda a, b: M.f1_score(a, b, average="macro"))(ys, p_)
+    return {"accuracy": M.accuracy_score, "balanced_accuracy": M.balanced_accuracy_score,
+            "precision_macro": lambda a, b: M.precision_score(a, b, average="macro", zero_division=0),
+            "recall_macro": lambda a, b: M.recall_score(a, b, average="macro", zero_division=0)}.get(
+        scoring, lambda a, b: M.f1_score(a, b, average="macro"))(ys, p_)
 
 cv_y = (y == pos).astype(int) if task == "classification" and binary else y
 k, reps, shuf = int(C.get("cv_folds", 5)), int(C.get("cv_repeats", 1)), bool(C.get("cv_shuffle", True))
@@ -550,7 +552,7 @@ best = fitted[best_name]
 best_val = score_on(best, Xte, yte)
 base_val = res.iloc[0][f"Test {key}"]
 show_table(res, title=f"Models considered ({k}-fold CV" + (f" x{reps}" if reps > 1 else "") + (", validation" if Xva is not None else "") + ", held-out test)")
-say(f"{best_name} is the best model for predicting '{target}': test {key} = {best_val:.3f} versus {base_val:.3f} for the baseline.")
+say(f"{best_name} is the best model for predicting '{target}': test {key} = {best_val:.3f} versus {base_val:.3f} for the baseline" + (" (scored at the 0.50 threshold)." if task == "classification" and binary else "."))
 say(f"{k}-fold cross-validation {key}: {cv_all[best_name].mean():.3f} +/- {cv_all[best_name].std():.3f}.")
 
 thr = float(C.get("threshold", 0.5))
@@ -558,9 +560,16 @@ fig, axes = plt.subplots(1, 2, figsize=(10, 4))
 if task == "classification":
     if binary:
         proba = best.predict_proba(Xte)[:, list(best.classes_).index(pos)]
-        if C.get("optimise_threshold"):
+        if C.get("optimise_threshold"):   # chosen on validation rows (or out-of-fold training rows), never on the test set
+            from sklearn.model_selection import cross_val_predict
+            if Xva is not None:
+                pt, yt = best.predict_proba(Xva)[:, list(best.classes_).index(pos)], (yva == pos).astype(int)
+            else:
+                pt = cross_val_predict(clone(best), Xtr, ytr, cv=(StratifiedKFold(n_splits=k, shuffle=True, random_state=seed)), method="predict_proba")[:, list(best.classes_).index(pos)]
+                yt = (ytr == pos).astype(int)
             grid = np.linspace(0.05, 0.95, 91)
-            thr = float(grid[np.argmax([f1_score((yte == pos).astype(int), (proba >= t).astype(int)) for t in grid])])
+            thr = float(grid[np.argmax([f1_score(yt, (pt >= t).astype(int)) for t in grid])])
+            steps_done.append(f"threshold {thr:.2f} chosen to maximise F1 on " + ("validation rows" if Xva is not None else "out-of-fold training rows"))
         neg = next(c for c in classes if c != pos)
         pred = np.where(proba >= thr, pos, neg)
     else:
