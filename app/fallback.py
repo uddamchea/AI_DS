@@ -115,9 +115,15 @@ if len(num) >= 3:
 QUALITY = '''
 n = len(df)
 miss = df.isna().sum()
+fixed = {c["column"]: c for c in P.get("cleaning", []) if c["action"] != "left blank"}   # handled at upload
+for c, ch in fixed.items():
+    if c in miss.index:
+        miss[c] += ch["cells"]
 miss = miss[miss > 0].sort_values(ascending=False)
 if len(miss):
-    tbl = pd.DataFrame({"column": miss.index, "missing": miss.values, "percent": (100 * miss.values / n).round(2)})
+    what = [("filled with " + fixed[c]["value"]) if c in fixed and fixed[c]["action"] == "filled"
+            else "rows removed" if c in fixed else "left blank" for c in miss.index]
+    tbl = pd.DataFrame({"column": miss.index, "missing at upload": miss.values, "percent": (100 * miss.values / n).round(2), "what Backstory did": what})
     show_table(tbl, title="Missing values by column")
     top = miss.head(15).sort_values()
     fig, ax = plt.subplots(figsize=(7, max(2.5, 0.35 * len(top) + 1.2)))
@@ -803,7 +809,7 @@ def run_turn(session: Session, text: str) -> Iterator[dict]:
     yield {"type": "status", "text": f"Running: {title.lower()}…"}
 
     from . import analyst
-    params = {**params, "cfg": analyst.load()}   # Analyst settings shape every built-in analysis
+    params = {**params, "cfg": analyst.load(), "cleaning": record.get("cleaning") or []}   # Analyst settings shape every built-in analysis
     code = "P = " + repr(params) + "\n" + COMMON + body
     res = session.worker.run(code)
     insights = [ln[len("INSIGHT: "):] for ln in res.get("stdout", "").splitlines() if ln.startswith("INSIGHT: ")]

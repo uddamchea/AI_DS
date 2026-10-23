@@ -72,10 +72,17 @@ class Session:
             name = safe_name(table_name, taken)
             taken.add(name)
             pkl = self.dir / "uploads" / f"{name}.pkl"
+            from .cleaning import fill_missing, summary
+            try:
+                frame, cleaning = fill_missing(frame)
+            except Exception:  # noqa: BLE001 - an upload must never fail because of cleaning
+                cleaning = []
             frame.to_pickle(pkl)
             profile = profile_dataframe(frame, name)
             profile["filename"] = path.name
-            record = {"name": name, "filename": path.name, "pkl": str(pkl), "profile": profile}
+            if cleaning:
+                profile["cleaning"] = summary(cleaning)   # the AI sees what was filled or removed
+            record = {"name": name, "filename": path.name, "pkl": str(pkl), "profile": profile, "cleaning": cleaning}
             self.datasets.append(record)
             self.worker.register(name, str(pkl))
             added.append(record)

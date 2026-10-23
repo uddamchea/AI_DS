@@ -671,3 +671,27 @@ def test_metric_mode_splits_revenue_by_traits_not_other_results():
     assert not {"Clicks", "Conversions", "ROI", "Acquisition_Cost"} & set(f["segments"])
     assert {"Campaign_Type", "Channel_Used"} <= set(f["segments"])
     assert all("Clicks" not in a["title"] for a in f["alerts"])
+
+
+def test_missing_cells_are_filled_sensibly_and_reported():
+    import numpy as np
+    import pandas as pd
+    from app.cleaning import fill_missing, summary
+    from app.facts import build_facts
+    r = np.random.default_rng(1)
+    n = 1000
+    df = pd.DataFrame({"id": [f"c{i}" for i in range(n)], "date": pd.date_range("2024-01-01", periods=n, freq="8h"),
+                       "channel": r.choice(["Email", "Social"], n), "region": r.choice(["N", "S", "E"], n),
+                       "clicks": r.integers(1, 100, n).astype(float), "spend_share": r.random(n),
+                       "notes": [f"note {i}" for i in range(n)], "revenue": r.lognormal(5, 1, n)})
+    for c, share in [("date", 0.2), ("channel", 0.02), ("region", 0.15), ("clicks", 0.1), ("spend_share", 0.1), ("notes", 0.1), ("revenue", 0.05)]:
+        df.loc[r.random(n) < share, c] = np.nan
+    out, ch = fill_missing(df)
+    by = {c["column"]: c for c in ch}
+    assert by["revenue"]["action"] == "removed rows" and out["revenue"].notna().all()
+    assert by["date"]["action"] == "left blank" and by["notes"]["action"] == "left blank"
+    assert out["region"].eq("Unknown").any() and not out["channel"].isna().any()
+    assert out["clicks"].notna().all() and (out["clicks"] == out["clicks"].round()).all()
+    assert "filled" in summary(ch) and "removed" in summary(ch)
+    f = build_facts(out, "shop")
+    assert f.get("trend")   # 20% blank dates no longer hide the trend

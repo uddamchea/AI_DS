@@ -369,6 +369,11 @@ def _get_facts(s: Session, name: str | None = None, roles: dict | None = None) -
     f["meta"]["date_bounds"] = bounds
     f["meta"]["date_range"] = rng if bounds and rng else None
     f["meta"]["rows_total"] = int(len(df))
+    if d.get("cleaning"):   # what the upload filled in or removed, listed under "What needs attention"
+        from .cleaning import detail, summary
+        f["alerts"].insert(0, {"id": "data:cleaning", "severity": "info", "kind": "data", "title": summary(d["cleaning"]),
+                               "why": "Done automatically at upload.", "details": [detail(c) for c in d["cleaning"]],
+                               "evidence": {}, "fact_refs": []})
     p.write_text(json.dumps(f), encoding="utf-8")
     return f
 

@@ -3,6 +3,24 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-23: Missing cells filled at upload, and trends kept when some dates are blank
+
+- Fixed: the "over time" chart and the date range picker disappeared when more than 10% of rows had no date. They now show whenever at least half the rows have a date; rows without one are left out of the trend only.
+- Missing cells are now handled at upload, column by column:
+  - Main result blank (yes/no outcome or revenue): the row is removed, because it cannot be counted.
+  - Numbers: filled with the median (skewed or whole numbers) or the average (evenly spread numbers).
+  - Categories: the most common value when under 5% is blank, otherwise "Unknown" as its own group.
+  - Two-value columns: the most common value.
+  - Left blank on purpose: dates, IDs, free text and columns more than 60% empty.
+- Command center → What needs attention shows one "Missing data" line with a "What was changed" list per column. Ask knows about the changes too, and the data quality check shows what was done to each column.
+
+How to test:
+1. Stop the app (Ctrl+C), run `git pull`, then `uv run python -m app`, and reload with Ctrl+Shift+R.
+2. Upload your campaign file with missing cells and open Command center.
+3. The "Average revenue over time" chart and the date range are back.
+4. Under What needs attention, read the "Missing data" line and click "What was changed" to see each column's fix.
+5. In Ask type "check data quality": the table shows what Backstory did to each column.
+
 ## 2026-10-23: Unsaved-changes warning and one-click runs from Analyst settings
 
 - Leaving Analyst settings (another page, reload or closing the tab) with unsaved changes now asks "Leave without saving?". Cancel keeps you on the page with your edits.

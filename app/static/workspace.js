@@ -216,7 +216,8 @@
     const segTable = (rows) => el("div", { class: "tbl-wrap" }, el("table", { class: "tbl ws-tbl" }, el("thead", {}, el("tr", {}, ["Segment", f.meta.metric ? "Records" : "Customers", f.meta.metric ? "Average" : "Rate", "Lift"].map((h) => el("th", {}, h)))),
       el("tbody", {}, rows.map((r) => el("tr", {}, el("td", {}, `${r.col} = ${r.value}`), el("td", { class: "num" }, nf.format(r.n)),
         el("td", { class: "num" }, R(r.rate)), el("td", { class: "num" }, r.lift.toFixed(2) + "×"))))));
-    const attention = f.alerts.length ? el("ul", { class: "attn" }, f.alerts.slice(0, 6).map((a) => el("li", {}, sevTag(a.severity), " ", a.title.replace(/`/g, ""))))
+    const attention = f.alerts.length ? el("ul", { class: "attn" }, f.alerts.slice(0, 6).map((a) => el("li", {}, sevTag(a.severity), " ", a.title.replace(/`/g, ""),
+      a.details ? el("details", { class: "attn-more" }, el("summary", {}, "What was changed"), el("ul", {}, a.details.map((t) => el("li", { class: "muted" }, t)))) : null)))
       : el("p", { class: "muted" }, "Nothing unusual: no group is far above or below average, and no recent drop.");
     const tr = f.trend ? trendChart(f.trend.points, f.meta.kind === "campaign_performance" ? "roas" : "rate") : el("p", { class: "muted" }, "No date column, so no trend.");
     return [

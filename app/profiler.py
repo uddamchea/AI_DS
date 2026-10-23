@@ -107,6 +107,8 @@ def profile_to_text(p: dict, max_cols: int = 60, head_rows: int = 1000) -> str:
         f"duplicate rows: {p['duplicates']}",
         "Columns:",
     ]
+    if p.get("cleaning"):
+        lines.insert(2, p["cleaning"] + " (done automatically at upload; mention it when it matters).")
     for c in p["columns"][:max_cols]:
         bits = [f"- `{c['name']}` [{c['kind']}, {c['dtype']}]"]
         if c["missing"]:

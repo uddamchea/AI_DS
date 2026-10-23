@@ -275,8 +275,8 @@ def _period(df: pd.DataFrame, col: str | None) -> tuple[pd.Series | None, dict]:
         return pd.Series(cat, index=df.index), {"from": present[0], "to": present[-1], "has_year": False,
                                                 "label": f"{present[0].title()}–{present[-1].title()} (year not in data)"}
     d = pd.to_datetime(s, errors="coerce", format="mixed") if not pd.api.types.is_datetime64_any_dtype(s) else s
-    if d.notna().mean() > 0.9:
-        per = d.dt.to_period("M").astype(str)
+    if d.notna().mean() >= 0.5:   # rows without a date are simply left out of the trend
+        per = d.dt.to_period("M").astype(str).where(d.notna())
         lo, hi = d.min(), d.max()
         return per, {"from": str(lo.date()), "to": str(hi.date()), "has_year": True,
                      "label": f"{lo:%b %Y} – {hi:%b %Y}"}
@@ -699,7 +699,7 @@ def date_bounds(df: pd.DataFrame, roles: dict) -> dict | None:
         months = [m for m in MONTHS if m in set(low)]
         return {"column": col, "kind": "month", "options": months, "min": months[0], "max": months[-1]} if len(months) > 1 else None
     d = _as_dates(df[col])
-    if d.notna().mean() < 0.9 or d.min() == d.max():
+    if d.notna().mean() < 0.5 or d.min() == d.max():   # rows without a date drop out when a range is set
         return None
     return {"column": col, "kind": "date", "min": str(d.min().date()), "max": str(d.max().date())}
 
