@@ -475,7 +475,54 @@
     },
   };
 
+  // Simple view: the same system told as five everyday steps, for people who don't code
+  const SIMPLE = [
+    ["📥", "You bring your data", "Upload a spreadsheet (CSV or Excel) or pick a sample. You can add several related files, like leads and deals.",
+      "Example: a file with one row per campaign: channel, audience, spend, clicks, revenue."],
+    ["🧹", "Backstory tidies it up", "It reads every sheet, fills in blank cells where a sensible guess exists (and tells you what it filled), and links related files together by their shared IDs.",
+      "Example: 8% of 'Region' was blank, so those rows became 'Unknown' and this is listed under What needs attention."],
+    ["🔢", "It works out the key numbers", "Without any AI, it calculates the headline results, trends, best and worst groups and warnings. These fill Command center, Segments and Presentation.",
+      "Example: 'Month-to-month customers churn at 42.8% vs 6.6% on two-year contracts.'"],
+    ["💬", "You ask, it analyses", "In Ask, you type a question in plain English. With an AI key, Claude writes a small analysis program; the program runs on your computer, on your data. Without a key, built-in analyses answer common questions.",
+      "Example: 'Which channel gives the best return, and is the gap real?'"],
+    ["📊", "You get answers you can use", "A short answer, key numbers, a chart, what to do next, a senior analyst's read and a 'build the skill' tip, plus slides you can download.",
+      "Example: 'Move 10% of Display budget to Email: about +$40k-$65k a month (medium confidence).'"],
+  ];
+
+  function archSimple() {
+    const detail = el("div", { class: "simple-detail" }, el("p", { class: "muted" }, "Click a step to see an example."));
+    const cards = SIMPLE.map(([icon, title, text, example], i) => {
+      const c = el("button", { type: "button", class: "simple-step", onclick: () => {
+        cards.forEach((x) => x.classList.toggle("active", x === c));
+        detail.replaceChildren(el("h3", {}, `Step ${i + 1}: ${title}`), el("p", {}, text), el("p", { class: "simple-ex" }, example));
+      } }, el("span", { class: "simple-icon", "aria-hidden": "true" }, icon), el("span", { class: "simple-num" }, `Step ${i + 1}`),
+        el("strong", {}, title), el("span", { class: "simple-text" }, text));
+      return c;
+    });
+    const row = el("div", { class: "simple-row" });
+    cards.forEach((c, i) => { row.append(c); if (i < cards.length - 1) row.append(el("span", { class: "simple-arrow", "aria-hidden": "true" }, "→")); });
+    return [row, detail,
+      el("div", { class: "grid2" },
+        panel("What stays on your computer", "",
+          el("ul", { class: "senior-list" }, el("li", {}, "Your files, the cleaned tables and every calculation."),
+            el("li", {}, "Saved chats, history and analyst settings."), el("li", {}, "Closing the browser tab deletes the uploaded data from the app."))),
+        panel("What goes over the internet", "",
+          el("ul", { class: "senior-list" }, el("li", {}, "Only with an AI key: a summary of your columns, a few example rows and results go to Claude to plan the analysis; never whole files."),
+            el("li", {}, "Industry updates fetch public news headlines."), el("li", {}, "Nothing is uploaded to GitHub.")))),
+    ];
+  }
+
   function pageArch() {
+    ws.archView = ws.archView || "simple";
+    const toggle = el("div", { class: "seg-toggle", role: "tablist" },
+      [["simple", "Simple view"], ["technical", "Technical view"]].map(([k, t]) => el("button", { type: "button", role: "tab", "aria-selected": String(ws.archView === k),
+        class: ws.archView === k ? "active" : "", onclick: () => { ws.archView = k; render(); } }, t)));
+    if (ws.archView === "simple") return [head("Analyst", "Architecture", "How Backstory works, in five steps. Switch to Technical view for the full map of parts, files and data formats."), toggle, ...archSimple()];
+    const tech = pageArchTech();
+    return [tech[0], toggle, ...tech.slice(1)];
+  }
+
+  function pageArchTech() {
     const W = 1130, H = 470, NW = 190, NH = 52;
     const N = ARCH.nodes;
     const center = (id) => [N[id][0] + NW / 2, N[id][1] + NH / 2];

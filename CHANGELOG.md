@@ -3,6 +3,17 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-25: Simple view of the Architecture
+
+- Architecture now opens on a **Simple view** for non-technical readers: five steps (you bring data → Backstory tidies it → it works out the key numbers → you ask, it analyses → you get answers you can use). Click a step for a plain explanation and a real example.
+- Two boxes explain what stays on your computer and what goes over the internet.
+- The full map is one click away under **Technical view** (unchanged).
+
+How to test:
+1. Stop the app (Ctrl+C), run `git pull`, then `uv run python -m app`, and reload with Ctrl+Shift+R.
+2. Open Architecture: five steps appear. Click Step 4 to read its explanation and example.
+3. Click Technical view: the detailed map appears. Click Simple view to go back.
+
 ## 2026-10-25: Backstory coaches like a senior analyst (no page changes)
 
 - Ask now answers as a senior marketing analyst coaching a newer one:
