@@ -105,6 +105,8 @@ def restyle(fig) -> None:
     from matplotlib.lines import Line2D
     from matplotlib.patches import Patch, Rectangle
 
+    if getattr(fig, "_backstory_done", False):   # drawn by a house helper (e.g. funnel_chart): already on-brand
+        return
     mapping: dict[str, str] = {}   # reset per panel, so each chart starts with blue, then orange
 
     def recolor(c):
@@ -252,28 +254,50 @@ def nice(name) -> str:
 
 
 def funnel_chart(stages, values, title="Funnel", ax=None):
-    """A clean funnel: left-aligned bars top to bottom, each stage labelled with its count and its share of
-    the TOP stage (the step-to-step rate is shown smaller). Labels sit right of the bar and never overlap."""
+    """Marketing funnel in the house slide style: a blue band per stage on the left (number, name, count,
+    share of the TOP stage and of the previous stage) and a tapered orange funnel on the right, light at the
+    top and darker toward the bottom. The funnel's shape is illustrative; the numbers carry the data."""
     import matplotlib.pyplot as plt
+    from matplotlib.colors import to_rgb
+    from matplotlib.patches import Polygon
 
-    stages, values = [nice(x) for x in stages], [float(v) for v in values]
-    top = values[0] or 1.0
+    names, vals = [nice(x) for x in stages], [float(v) for v in values]
+    n, top = len(names), (float(values[0]) or 1.0)
+    row, gap = 1.0, 0.06
+    H = n * row
     if ax is None:
-        fig, ax = plt.subplots(figsize=(8, 0.75 * len(stages) + 1.4))
-    y = list(range(len(stages)))[::-1]
-    ax.barh(y, values, color=PALETTE[0], height=0.62)
-    for yi, (s, v, prev) in zip(y, zip(stages, values, [None] + values[:-1])):
-        main = f"{_compact(v)}  ·  {v / top:.1%} of {stages[0].lower()}" if prev is not None else f"{_compact(v)}  ·  100%"
-        ax.text(v + top * 0.01, yi + 0.08, main, va="center", ha="left", fontsize=9, color=INK)
-        if prev:
-            ax.text(v + top * 0.01, yi - 0.24, f"{v / prev:.1%} of the previous stage", va="center", ha="left", fontsize=7.5, color=INK_SECONDARY)
-    ax.set_yticks(y, stages)
-    ax.set_xlim(0, top * 1.45)
-    ax.set_xticks([])
-    ax.spines[["top", "right", "bottom"]].set_visible(False)
-    ax.grid(False)
-    ax.set_title(title, loc="left")
-    return ax.figure
+        fig, ax = plt.subplots(figsize=(10.5, 1.05 * n + 1.1))
+    fig = ax.figure
+    ax.set_xlim(0, 12); ax.set_ylim(-0.15, H + 0.55); ax.axis("off")
+    cx, w_top, w_bot = 9.0, 5.4, 1.5                     # funnel centre and widths at the top/bottom
+    half = lambda y: (w_bot + (w_top - w_bot) * (y / H)) / 2   # half-width at height y (y = 0 is the bottom)
+    light, dark = to_rgb("#fde4c8"), to_rgb("#e8711a")
+    band = to_rgb("#1f4e8c")
+    for i, (name, v) in enumerate(zip(names, vals)):
+        y1, y0 = H - i * row, H - (i + 1) * row + gap        # stage occupies y0..y1
+        t = i / max(n - 1, 1)
+        col = tuple(light[k] + (dark[k] - light[k]) * t for k in range(3))
+        # funnel slice
+        ax.add_patch(Polygon([(cx - half(y1), y1), (cx + half(y1), y1), (cx + half(y0), y0), (cx - half(y0), y0)],
+                             closed=True, facecolor=col, edgecolor="white", linewidth=1.5, zorder=2))
+        # blue band running into the funnel's left edge
+        ax.add_patch(Polygon([(0.55, y1), (cx - half(y1) + 0.25, y1), (cx - half(y0) + 0.25, y0), (0.55, y0)],
+                             closed=True, facecolor=band, edgecolor="white", linewidth=1.5, zorder=1))
+        ym = (y0 + y1) / 2
+        ax.plot([0.55], [ym], marker="o", markersize=34, markerfacecolor=col, markeredgecolor="white", markeredgewidth=2.5, zorder=3)
+        ax.text(0.55, ym, str(i + 1), ha="center", va="center", fontsize=12, fontweight="bold", color="#14181f", zorder=4)
+        ax.text(1.15, ym + 0.13, name.upper(), ha="left", va="center", fontsize=12.5, fontweight="bold", color="white", zorder=4)
+        main = f"{_compact(v)}  ·  {v / top:.1%} of {names[0].lower()}" if i else f"{_compact(v)}  ·  100% (starting point)"
+        ax.text(1.15, ym - 0.2, main, ha="left", va="center", fontsize=9.5, color="white", zorder=4)
+        if i:
+            prev = vals[i - 1]
+            ax.text(4.2, ym - 0.2, f"{v / prev:.1%} of the previous stage" if prev else "", ha="left", va="center",
+                    fontsize=8.5, color="#c9d8ee", zorder=4)
+        ax.text(cx, ym, f"{v / top:.1%}" if i else "100%", ha="center", va="center", fontsize=12, fontweight="bold",
+                color="#14181f" if t < 0.6 else "white", zorder=4)
+    ax.text(0.15, H + 0.38, title, ha="left", va="center", fontsize=13, fontweight="semibold", color=INK)
+    fig._backstory_done = True
+    return fig
 
 
 def funnel_by(data, stages, group, title=None, max_groups=8):

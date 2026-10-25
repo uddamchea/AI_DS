@@ -87,7 +87,8 @@ smf (statsmodels.formula.api). Import anything else you need (scikit-learn is in
 `dfs` maps names to all of them, and each is also a variable under its own name (listed below).
 - Helpers: `show_table(df_or_series, title=None, max_rows=50)` renders a table in the chat. \
 `export(obj, "name.csv")` saves a DataFrame or text as a downloadable file (.csv, .xlsx, .parquet).
-- Funnels: always use `funnel_chart(stages, values, title)` (one funnel) or `funnel_by(df, [stage columns in order], \
+- Funnels: always use `funnel_chart(stages, values, title)` (one funnel, drawn in the house slide style: numbered \
+blue bands with counts on the left, a tapered orange funnel on the right; never draw your own funnel) or `funnel_by(df, [stage columns in order], \
 group_column)` (where each channel/audience loses people). Report each stage as a share of the TOP stage \
 (e.g. conversions as % of impressions); step-to-step rates are secondary.
 - `PALETTE` holds the house colors. Colormaps `ds_seq` (sequential) and `ds_div` (diverging) exist. \

@@ -3,6 +3,16 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-25: Funnel charts in slide style
+
+- Funnel charts now look like a presentation funnel: a numbered blue band per stage on the left (stage name, count, share of the top stage and of the previous stage) and a tapered funnel on the right that darkens from light to deep orange, with each stage's share of the top written inside.
+- The funnel's shape is illustrative (evenly tapered so every stage stays readable); the numbers carry the data.
+
+How to test (needs your API key):
+1. Stop the app (Ctrl+C), run `git pull`, then `uv run python -m app`, and reload with Cmd+Shift+R.
+2. Upload your campaign file and ask "Show me the funnel".
+3. The chart shows numbered blue bands with counts and percentages, and an orange funnel getting darker toward the bottom.
+
 ## 2026-10-25: Cleaner Senior analyst's read box
 
 - Removed the small grey subtitle under "The senior analyst's read" in Command center.
