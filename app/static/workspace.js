@@ -135,10 +135,27 @@
   }
 
   /* ---------- pages ---------- */
+  // What each headline metric means and why an experienced analyst watches it (shown in the ⓘ tooltip)
+  const GLOSSARY = [
+    [/conversion rate|churn rate/i, "Share of customers who did the thing (bought, signed up, left). Pool it as total yes ÷ total customers; never average group rates. Compare groups only when their 95% ranges don't overlap."],
+    [/return on ad spend|roas/i, "Revenue ÷ ad spend. Above 1× pays back the media; check margin before calling it profitable, and watch for last-click credit inflating search and retargeting."],
+    [/cost per acquisition|cpa/i, "Spend ÷ conversions. Lower is better only if those conversions are worth as much; cheap conversions that don't buy again aren't cheap."],
+    [/click-through|ctr/i, "Clicks ÷ impressions: how well the ad earns attention. High CTR with low conversion points at the landing page or offer, not the ad."],
+    [/viewab/i, "Share of impressions that had a real chance to be seen (MRC standard: 50% of pixels for 1 second on display, 2 seconds on video). Unviewable impressions inflate reach and deflate CTR."],
+    [/^spend$/i, "Total media cost in the period. Read every result per dollar, not in totals: big spenders naturally get big totals."],
+    [/^conversions$|churned customers/i, "The count behind the rate. Small counts make rates jumpy; below ~20 per group, treat differences as unproven."],
+    [/^customers|^records/i, "Rows analysed after cleaning and the chosen date range. Check it matches what you expect before trusting anything else."],
+    [/^average /i, "Mean per record. Skewed money data is pulled up by a few big values; compare with the median before quoting it."],
+    [/^median /i, "The middle record. When it sits well below the average, a few large records drive the total: look at them separately."],
+    [/^total /i, "Sum over the period. Useful for scale; for decisions, use per-record or per-dollar figures."],
+  ];
+  const explain = (label) => (GLOSSARY.find(([rx]) => rx.test(label)) || [null, ""])[1];
+
   function kpiCards(f) {
     const tones = ["t-teal", "t-blue", "t-green", "t-amber", "t-pink", "t-violet"];
     const cards = f.kpis.map((k, i) => card(k.label, fmt(k.value, k.format),
-      k.ci ? ci(k.ci) : k.detail || (k.id === "customers" ? f.meta.period.label : ""), tones[i % tones.length], k.source));
+      k.ci ? ci(k.ci) : k.detail || (k.id === "customers" ? f.meta.period.label : ""), tones[i % tones.length],
+      [explain(k.label), k.source ? `How it is calculated here: ${k.source}.` : ""].filter(Boolean).join(" ")));
     const high = f.alerts.filter((a) => a.severity === "high").length;
     cards.push(card("Alerts", String(f.alerts.length), high ? `${high} high` : "none high", "t-red"));
     return el("div", { class: "kpis" }, cards);
@@ -208,6 +225,50 @@
       el("div", { class: "driver" }, rateBars(rows, avg, show), el("p", { class: "muted" }, note)));
   }
 
+  // What an experienced analyst would say first about this data: the biggest lever sized, how far to trust it,
+  // and the first check to run. Built from the facts only (no AI), so every number is traceable.
+  function seniorRead(f) {
+    const camp = f.meta.kind === "campaign_performance", met = !!f.meta.metric;
+    const val = (r) => (camp ? r.roas : r.rate);
+    const show = camp ? (v) => (v == null ? "–" : v.toFixed(2) + "×") : R;
+    const rows = Object.entries(f.segments || {}).flatMap(([col, rs]) => rs.filter((r) => !r.small && val(r) != null).map((r) => ({ ...r, col })));
+    const items = [];
+    const ov = camp ? (f.kpis.find((k) => /roas/i.test(k.id + k.label)) || {}).value : overall(f);
+    if (rows.length >= 2 && ov) {
+      const lo = rows.reduce((a, b) => (val(b) < val(a) ? b : a)), hi = rows.reduce((a, b) => (val(b) > val(a) ? b : a));
+      const bad = !camp && !met && /churn|cancel|default|lapse|attrit/i.test(word());
+      const weak = bad ? hi : lo, strong = bad ? lo : hi;
+      if (!camp && !met) {
+        const gain = Math.abs(ov - val(weak)) * weak.n;
+        items.push(`Biggest lever: ${weak.col} = ${weak.value} (${nf.format(weak.n)} ${bad ? "customers" : "contacted"}) ${bad ? "churns" : "converts"} at ${R(val(weak))} vs ${R(ov)} overall. Bringing just this group to average would mean about ${nf.format(Math.round(gain))} ${bad ? "fewer churned customers" : "more conversions"}.`);
+      } else if (met) {
+        const gain = (ov - val(weak)) * weak.n;
+        items.push(`Biggest lever: ${weak.col} = ${weak.value} averages ${R(val(weak))} vs ${R(ov)} overall across ${nf.format(weak.n)} records; at average it would add about ${fmt(gain, f.meta.metric.format)}. ${strong.col} = ${strong.value} leads at ${R(val(strong))}: find out what it does differently.`);
+      } else {
+        items.push(`Biggest lever: ${strong.col} = ${strong.value} returns ${show(val(strong))} per $1 vs ${show(val(weak))} for ${weak.col} = ${weak.value}. Test shifting a slice of budget from the second to the first before moving it all; returns usually fall as spend rises.`);
+      }
+      const separated = strong.ci && weak.ci && (bad ? weak.ci[0] > strong.ci[1] : strong.ci[0] > weak.ci[1]);
+      if (!camp) items.push(separated ? `Trust: the gap between ${strong.col} = ${strong.value} and ${weak.col} = ${weak.value} is larger than the noise (their 95% ranges don't overlap), so it is worth acting on.`
+        : `Trust: the 95% ranges of ${strong.col} = ${strong.value} and ${weak.col} = ${weak.value} overlap, so treat the gap as a lead to test, not a proven difference.`);
+    }
+    const small = Object.values(f.segments || {}).flat().filter((r) => r.small).length;
+    if (small) items.push(`${small} group${small > 1 ? "s are" : " is"} too small to rank (faded in Segments). A newer analyst's classic trap is to celebrate a tiny group with a great rate; wait for more data.`);
+    const leak = f.alerts.find((a) => /leak|only known after/i.test(a.title + (a.id || "")));
+    const clean = f.alerts.find((a) => a.id === "data:cleaning");
+    if (leak) items.push(`Check first: ${leak.title.replace(/`/g, "")}. Columns filled in after the outcome make any model look brilliant and useless; they are kept out of predictions.`);
+    else if (clean) items.push(`Check first: ${clean.title}. Filled cells are reasonable guesses, not facts; re-run key results without them if a decision hinges on that column.`);
+    if (f.trend && f.trend.points.length >= 6) {
+      const pts = f.trend.points.filter((p) => p.rate != null), vals = pts.map((p) => p.rate);
+      const mean = vals.reduce((a, b) => a + b, 0) / vals.length, spread = Math.max(...vals) - Math.min(...vals);
+      items.push(spread / (Math.abs(mean) || 1) < 0.05 ? `Time: the trend is essentially flat (within ±${(50 * spread / (Math.abs(mean) || 1)).toFixed(1)}% of average). Dates may be random or the business is steady; don't read stories into small wiggles.`
+        : `Time: results move from ${show(Math.min(...vals))} to ${show(Math.max(...vals))} across periods. Before comparing groups, check they cover the same months; otherwise season looks like performance.`);
+    }
+    if (!items.length) return null;
+    return panel("The senior analyst's read", "What someone with years in marketing analytics would say first about this data · built from the numbers above, no AI",
+      el("ul", { class: "senior-list" }, items.map((t) => el("li", {}, t))),
+      btn("Coach me through this in Ask", () => ask("Walk me through this data like a senior marketing analyst coaching a new one: what to check first, the biggest lever with its size, what not to conclude yet, and how to present it to a manager.")));
+  }
+
   function pageCommand(f) {
     const segs = Object.entries(f.segments);
     const ranked = segs.flatMap(([col, rows]) => rows.filter((r) => !r.small && r.lift != null).map((r) => ({ ...r, col })));
@@ -224,6 +285,7 @@
       head("Overview", "Command center", `${f.meta.dataset} · ${f.meta.period.label}${f.meta.date_range ? ` · ${nf.format(f.meta.rows)} of ${nf.format(f.meta.rows_total)} rows in the chosen range` : ""}. Every figure is computed from your data; hover ⓘ for its source.`,
         rangePicker(f), btn("Ask about this data", () => go("ask"), "btn btn-primary")),
       kpiCards(f),
+      seniorRead(f),
       el("div", { class: f.trend ? "grid2" : "" },
         f.trend ? panel(f.meta.kind === "campaign_performance" ? "Return on ad spend over time" : f.meta.metric ? `Average ${word()} over time` : `${cap(word())} rate over time`, f.meta.metric ? "Line: average · bars: number of records" : "Line: rate · bars: volume", tr) : null,
         panel("What needs attention", "", attention)),

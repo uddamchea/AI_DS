@@ -3,6 +3,23 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-25: Backstory coaches like a senior analyst (no page changes)
+
+- Ask now answers as a senior marketing analyst coaching a newer one:
+  - Every claim names the group and its numbers, with business impact sized where possible.
+  - It gives a verdict with how sure it is, and uses industry benchmarks only when a source backs them.
+  - Filler phrases are banned.
+- Two new parts in every answer card: **The senior analyst's read** (what to believe, the trap a newer analyst often falls into, what good looks like) and **Build the skill** (the concept and its formula, how to repeat the analysis yourself, when not to use it).
+- Offline answers coach too, and yes/no comparisons are now specific: "Month-to-month: 42.8% churn (477 of 1,115) vs 6.6% for Two year: 6.5 times as high", with whether the gap beats the noise and its size.
+- Command center has a **Senior analyst's read** box: the biggest lever with its size, whether the gap is real, what to check first, and how to read the trend, plus a "Coach me through this in Ask" button.
+- Hovering ⓘ on any headline number now explains what it means and how experienced analysts read it, not just how it is calculated.
+
+How to test:
+1. Stop the app (Ctrl+C), run `git pull`, then `uv run python -m app`, and reload with Ctrl+Shift+R.
+2. Load the customer churn sample, open Command center and read "The senior analyst's read" box; hover ⓘ next to Churn rate.
+3. In Ask type "how does churn differ by contract?": the answer gives each contract's churn with counts, says the gap is real, and ends with "The senior analyst's read" and "Build the skill".
+4. With your API key, ask anything about your campaign file: the answer names groups and numbers, sizes the impact, and includes the two coaching parts.
+
 ## 2026-10-23: Architecture map shows what information flows where
 
 - Every box now lists what it **outputs** (e.g. Facts layer: "Facts JSON: KPIs with 95% ranges, trend, segments, alerts") and two tables: what it **receives** and what it **sends**, from/to which part, and in what format (HTTP JSON, DataFrame, code string, HTTPS to the Claude API, files on disk).

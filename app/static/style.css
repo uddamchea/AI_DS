@@ -698,3 +698,11 @@ html, body { overflow: hidden; }
 .arch-pay { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
 .arch-toggle { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; margin-left: 8px; }
 .arch-lbl.show { display: block; }
+
+/* coaching blocks in answers */
+.senior-read { margin: 14px 0; padding: 12px 14px; border-left: 3px solid var(--c2); border-radius: 6px; background: color-mix(in srgb, var(--c2) 7%, transparent); }
+.senior-label { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--c2); font-weight: 700; margin-bottom: 4px; }
+.senior-read ul { margin: 0; padding-left: 18px; }
+.skill { margin: 12px 0; border: 1px dashed var(--rule); border-radius: 8px; padding: 8px 12px; }
+.skill summary { cursor: pointer; font-weight: 600; color: var(--c1); }
+.senior-list { margin: 0 0 10px; padding-left: 18px; line-height: 1.55; } .senior-list li { margin-bottom: 6px; }

@@ -162,3 +162,18 @@ def test_model_recipe_runs_with_settings_combinations(make_session, monkeypatch,
     text = "\n".join(e["text"] for e in events if e["type"] == "text")
     assert "Model selected" in text
     assert "Baseline" in text.split("4. Models considered:")[1].split(";")[0]   # baseline listed first, whatever the order picked
+
+
+def test_offline_answers_are_specific_and_coach(make_session):
+    session = make_session()
+    session.ingest(SAMPLES / "telco_churn.csv")
+    text = "\n".join(e["text"] for e in fallback.run_turn(session, "how does churn differ by contract?") if e["type"] == "text")
+    assert "Month-to-month: 42.8%" in text and "of 1,115" in text and "times as high" in text
+    assert "### The senior analyst's read" in text and "### Build the skill" in text
+
+
+def test_ai_prompt_coaches_a_newer_analyst():
+    from app.prompts import build_system_prompt
+    p = build_system_prompt([])
+    assert "senior marketing analyst" in p and "Never be generic" in p
+    assert "### The senior analyst's read" in p and "### Build the skill" in p

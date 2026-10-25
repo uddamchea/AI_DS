@@ -271,6 +271,10 @@ if len(series) >= 24 and rule == "MS":
 
 COMPARE = '''
 group, measure = P["group"], P["measure"]
+def _yes_no(c):
+    return c not in P["numeric"] and df[c].dropna().nunique() == 2
+if _yes_no(group) and not _yes_no(measure) and measure not in P["numeric"]:
+    group, measure = measure, group   # "how does churn differ by contract": the yes/no column is the result
 d = df[[group, measure]].dropna()
 d[group] = d[group].astype(str)
 order_all = d[group].value_counts().index.tolist()
@@ -302,6 +306,41 @@ if measure in P["numeric"]:
         ssb = sum(len(s) * (s.mean() - grand) ** 2 for s in samples)
         sst = ((d[measure] - grand) ** 2).sum()
         say(f"Kruskal-Wallis test across {len(samples)} groups: H = {h:.2f}, {fmt_p(p)}; eta-squared = {ssb / sst:.3f}.")
+elif _yes_no(measure):
+    # a yes/no result: the rate per group, with group sizes and 95% ranges, in plain numbers
+    vals = d[measure].astype(str)
+    pos = next((v for v in vals.unique() if v.lower() in ("yes", "true", "1", "y", "churned", "converted")), vals.value_counts().index[-1])
+    y = (vals == pos).astype(int)
+    g = y.groupby(d[group]).agg(["size", "sum"]).rename(columns={"size": "n", "sum": "yes"})
+    g["rate"] = g["yes"] / g["n"]
+    z = 1.96
+    g["low"] = (g.rate + z * z / (2 * g.n) - z * np.sqrt(g.rate * (1 - g.rate) / g.n + z * z / (4 * g.n ** 2))) / (1 + z * z / g.n)
+    g["high"] = (g.rate + z * z / (2 * g.n) + z * np.sqrt(g.rate * (1 - g.rate) / g.n + z * z / (4 * g.n ** 2))) / (1 + z * z / g.n)
+    g = g.sort_values("rate", ascending=False)
+    overall = y.mean()
+    show_table(pd.DataFrame({group: g.index, "customers": g.n.values, f"{measure} = {pos}": g.yes.values,
+                             "rate %": (100 * g.rate).round(1).values, "95% range %": [f"{100 * a:.1f}-{100 * b:.1f}" for a, b in zip(g.low, g.high)]}),
+               title=f"{measure} rate by {group}")
+    fig, ax = plt.subplots(figsize=(8, max(2.6, 0.5 * len(g) + 1.4)))
+    yy = list(range(len(g)))[::-1]
+    ax.barh(yy, 100 * g.rate.values, color=PALETTE[0], height=0.6)
+    ax.errorbar(100 * g.rate.values, yy, xerr=[100 * (g.rate - g.low).values, 100 * (g.high - g.rate).values], fmt="none", ecolor="#5c6672", capsize=0)
+    ax.axvline(100 * overall, color="#ea7a1a", linestyle="--", linewidth=1.2)
+    ax.set_yticks(yy, [f"{k}  (n={n:,})" for k, n in zip(g.index, g.n)])
+    ax.set_xlabel(f"% with {measure} = {pos} (line = overall {100 * overall:.1f}%)")
+    hi, lo = g.index[0], g.index[-1]
+    ax.set_title(f"{hi} has the highest {measure} rate: {100 * g.rate[hi]:.1f}% vs {100 * g.rate[lo]:.1f}% for {lo}")
+    ax.grid(axis="x")
+    ax.grid(axis="y", visible=False)
+    fig.tight_layout()
+    ratio = g.rate[hi] / g.rate[lo] if g.rate[lo] else float("inf")
+    say(f"{hi}: {100 * g.rate[hi]:.1f}% {measure} = {pos} ({g.yes[hi]:,} of {g.n[hi]:,}), against {100 * g.rate[lo]:.1f}% for {lo} ({g.yes[lo]:,} of {g.n[lo]:,}): {ratio:.1f} times as high. Overall: {100 * overall:.1f}%.")
+    sep = g.low[hi] > g.high[lo]
+    say(("The 95% ranges don't overlap, so the gap is real, not noise." if sep else "The 95% ranges overlap: treat the gap as a lead to test, not a proven difference.")
+        + f" ({len(g)} groups; smallest has {g.n.min():,} customers.)")
+    extra = int(round((g.rate[hi] - overall) * g.n[hi]))
+    if extra > 0:
+        say(f"Sizing it: {hi} produces about {extra:,} more '{pos}' outcomes than it would at the overall rate ({g.n[hi]:,} customers × {100 * (g.rate[hi] - overall):.1f} points). That is the size of the prize (or the problem) this split points to.")
 else:
     tab = pd.crosstab(d[group], d[measure])
     pct = (tab.div(tab.sum(axis=1), axis=0) * 100).round(1)
@@ -656,6 +695,38 @@ say("8. Drivers: " + (", ".join(f"'{c}'" for c in top3) if top3 else "not comput
 say("9. Limits: associations, not causes; re-check on newer data before use" + (", and classes are imbalanced." if task == "classification" and y.value_counts(normalize=True).max() > 0.7 else "."))
 '''
 
+# What an experienced analyst adds to each built-in analysis, and how to do it yourself (offline answers)
+COACH = {
+    "overview": (["Before any chart, confirm what one row is (a customer, an order, a campaign, a day). Half of all wrong conclusions come from mixing levels, e.g. averaging per-order values as if they were per-customer.",
+                  "Note the date span and row count, and check them against what the business expects. A 'year' of data that is really 7 months will mislead every trend."],
+                 ["Repeat it yourself: df.shape, df.dtypes, df.describe(), df.isna().mean(), then value_counts() on each category column.",
+                  "Write down the grain (one row = ?) at the top of every analysis you share."]),
+    "quality": (["Missing data is rarely random: blanks often mean 'not applicable' or a tracking gap in one channel. Ask which team owns the column before filling it.",
+                 "Duplicates and impossible values (clicks > impressions, negative spend) usually point to a pipeline or join problem upstream; fix the source, not just the copy."],
+                ["Repeat it yourself: df.isna().sum(), df.duplicated().sum(), and simple rule checks like (df.clicks > df.impressions).sum().",
+                 "When you fill blanks, report how many and with what; stakeholders should know which numbers are estimates."]),
+    "distribution": (["Marketing money (spend, revenue, order value) is almost always right-skewed: a few big values move the average. Quote the median next to the mean.",
+                      "Look for spikes at round numbers or caps (0, 100, 999); they are often defaults or tracking limits, not real behaviour."],
+                     ["Repeat it yourself: a histogram plus df[col].describe(percentiles=[.1,.5,.9]).",
+                      "Use a log scale for money and counts when the long tail hides the bulk of the data."]),
+    "correlation": (["Correlation between volumes (impressions, clicks, spend) mostly says 'bigger campaigns are bigger'. Correlate rates (CTR, CVR, ROI) to learn something about quality.",
+                     "A strong correlation is a lead for a test, not proof: budget usually follows performance, so spend and revenue move together for both reasons."],
+                    ["Repeat it yourself: df[num_cols].corr(method='spearman') is safer for skewed marketing data.",
+                     "Before reporting a pair, plot it: one outlier can create or hide a correlation."]),
+    "trend": (["Compare like with like: month vs the same month last year, or a 4-week rolling average, so seasonality and holidays don't pose as performance.",
+               "Check that the mix didn't change: a rising average can come from shifting budget between channels, not from any channel improving."],
+              ["Repeat it yourself: df.set_index(date).resample('W')[metric].sum(), then .rolling(4).mean().",
+               "Annotate launches, price changes and tracking changes on the chart; they explain most breaks."]),
+    "compare": (["Pool rates (total conversions ÷ total contacts) instead of averaging each group's rate; averages of rates over-weight small groups.",
+                 "A gap matters when it beats the noise: check the group sizes and whether the 95% ranges overlap before ranking."],
+                ["Repeat it yourself: df.groupby(group).agg(n=('id','size'), conv=('converted','sum')) and divide conv by n.",
+                 "Report n next to every rate so readers can judge it themselves."]),
+    "model": (["A model is only useful if it beats the simple baseline by enough to change a decision; check the margin in the Model report, not just the score.",
+               "Top drivers are associations. Before acting, ask whether each driver is something marketing controls (channel, offer, timing) or just describes the customer."],
+              ["Repeat it yourself: split train/test, compare a baseline with 2-3 models using cross-validation, then read permutation importance.",
+               "Score a fresh month the model never saw before trusting it in a campaign."]),
+}
+
 RECIPES = {
     "overview": ("Overview", OVERVIEW),
     "quality": ("Data quality check", QUALITY),
@@ -826,6 +897,11 @@ def run_turn(session: Session, text: str) -> Iterator[dict]:
         return
     lines = [f"**{title}** for `{profile['name']}`", ""]
     lines += [f"- {s}" for s in insights]
+    read, skill = COACH.get(key, ([], []))
+    if read:
+        lines += ["", "### The senior analyst's read"] + [f"- {t}" for t in read]
+    if skill:
+        lines += ["", "### Build the skill"] + [f"- {t}" for t in skill]
     if not matched:
         lines += [
             "",

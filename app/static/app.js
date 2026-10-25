@@ -158,7 +158,7 @@
     const out = { _rest: [] };
     let cur = "_rest";
     for (const n of [...prose.children]) {
-      if (/^H[2-4]$/.test(n.tagName)) { cur = n.textContent.trim().toLowerCase(); out[cur] = []; continue; }
+      if (/^H[2-4]$/.test(n.tagName)) { cur = n.textContent.trim().toLowerCase().replace(/[’‘]/g, "'"); out[cur] = []; continue; }
       out[cur].push(n);
     }
     return out;
@@ -233,14 +233,18 @@
     if (figs.length) card.append(el("div", { class: "evidence" }, figs[0]));
     const meaning = [...(sec["what this means for you"] || []), ...(sec["what it means"] || []), ...sec._rest];
     if (meaning.length) card.append(el("div", { class: "prose" }, el("h4", {}, "What this means for you"), meaning));
+    const read = [...(sec["the senior analyst's read"] || []), ...(sec["senior analyst's read"] || [])];
+    if (read.length) card.append(el("div", { class: "senior-read" }, el("span", { class: "senior-label" }, "The senior analyst's read"), read));
     const todo = [...(sec["what to do next"] || []), ...(sec["recommendations"] || [])];
     if (todo.length) card.append(el("div", { class: "todo" }, el("span", { class: "todo-label" }, "What to do next"), todo));
     const known = ["_rest", "key numbers", "what this means for you", "what it means", "what to do next", "recommendations",
-      "keep in mind", "caveats", "next questions", "technical details"];
+      "keep in mind", "caveats", "next questions", "technical details", "the senior analyst's read", "senior analyst's read", "build the skill"];
     const extra = Object.entries(sec).filter(([k, v]) => !known.includes(k) && v.length);
     const careful = [...(sec["keep in mind"] || []), ...(sec.caveats || [])];
     if (careful.length) card.append(el("div", { class: "caveats" }, el("span", { class: "caveats-label" }, "Keep in mind"), careful));
     if (files.length) card.append(...files);
+    const skill = sec["build the skill"] || [];
+    if (skill.length) card.append(el("details", { class: "skill" }, el("summary", {}, "Build the skill: how to do this yourself"), el("div", { class: "prose" }, skill)));
     const tech = [...(sec["technical details"] || []), ...extra.flatMap(([k, v]) => [el("h4", {}, k.charAt(0).toUpperCase() + k.slice(1)), ...v])];
     const techBox = el("details", { class: "tech" }, el("summary", {}, "Technical details"),
       tech.length ? el("div", { class: "prose" }, tech) : null, ...figs.slice(1), ...tables);
