@@ -36,7 +36,34 @@
   // the main result as text: a rate (pct) for yes/no data, the main number's own format otherwise
   const R = (v, d) => (ws.facts && ws.facts.meta.metric ? fmt(v, ws.facts.meta.metric.format) : pct(v, d));
   const word = () => (ws.facts && ws.facts.meta.outcome_word) || "conversion";
-  const info = (text) => el("span", { class: "ws-i", title: text, tabindex: "0", "aria-label": `Source: ${text}` }, "ⓘ");
+  // ⓘ explanations: our own pop-up (instant on hover, click/tap or keyboard focus); the browser's title tooltip
+  // is slow in Safari and never shows on touch screens
+  const info = (text) => el("button", { type: "button", class: "ws-i", "data-tip": text, "aria-label": `Explain: ${text}` }, "ⓘ");
+  const tipBox = el("div", { class: "ws-tip", role: "tooltip", hidden: true });
+  document.body.append(tipBox);
+  let tipFor = null, tipPinned = false;
+  function showTip(t, pin = false) {
+    tipFor = t; tipPinned = pin;
+    tipBox.textContent = t.dataset.tip; tipBox.hidden = false;
+    const r = t.getBoundingClientRect(), w = Math.min(340, window.innerWidth - 24);
+    tipBox.style.maxWidth = w + "px";
+    const left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 12));
+    tipBox.style.left = left + "px";
+    const below = r.bottom + 8, h = tipBox.offsetHeight;
+    tipBox.style.top = (below + h > window.innerHeight - 8 ? r.top - h - 8 : below) + "px";
+  }
+  const hideTip = () => { tipBox.hidden = true; tipFor = null; tipPinned = false; };
+  document.addEventListener("mouseover", (e) => { const t = e.target.closest && e.target.closest("[data-tip]"); if (t && !tipPinned) showTip(t); });
+  document.addEventListener("mouseout", (e) => { const t = e.target.closest && e.target.closest("[data-tip]"); if (t && t === tipFor && !tipPinned) hideTip(); });
+  document.addEventListener("focusin", (e) => { const t = e.target.closest && e.target.closest("[data-tip]"); if (t) showTip(t); });
+  document.addEventListener("focusout", (e) => { if (e.target === tipFor && !tipPinned) hideTip(); });
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest && e.target.closest("[data-tip]");
+    if (t) { e.preventDefault(); if (tipFor === t && tipPinned) hideTip(); else showTip(t, true); }
+    else if (tipPinned) hideTip();
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideTip(); });
+  window.addEventListener("scroll", () => { if (!tipBox.hidden) hideTip(); }, true);
 
   /* ---------- small building blocks ---------- */
   const head = (eyebrow, title, desc, ...actions) => el("header", { class: "ws-head" },
@@ -145,8 +172,8 @@
     [/^spend$/i, "Total media cost in the period. Read every result per dollar, not in totals: big spenders naturally get big totals."],
     [/^conversions$|churned customers/i, "The count behind the rate. Small counts make rates jumpy; below ~20 per group, treat differences as unproven."],
     [/^customers|^records/i, "Rows analysed after cleaning and the chosen date range. Check it matches what you expect before trusting anything else."],
-    [/^average /i, "Mean per record. Skewed money data is pulled up by a few big values; compare with the median before quoting it."],
-    [/^median /i, "The middle record. When it sits well below the average, a few large records drive the total: look at them separately."],
+    [/^average /i, "The total of every record (after cleaning and your date range) divided by the number of records, so Average × Records = Total. The 95% range shows how precise the average is: a similar set of records would very likely average inside it (average ± 1.96 × standard deviation ÷ √records). Money data is skewed: a few big records pull the average up, so compare it with the median."],
+    [/^median /i, "Sort all records from lowest to highest and take the middle one: half are below, half above (with an even count, the average of the two middle values). It is what a typical record looks like. When it sits well below the average, a few large records drive the total: look at them separately."],
     [/^total /i, "Sum over the period. Useful for scale; for decisions, use per-record or per-dollar figures."],
   ];
   const explain = (label) => (GLOSSARY.find(([rx]) => rx.test(label)) || [null, ""])[1];
@@ -282,7 +309,7 @@
       : el("p", { class: "muted" }, "Nothing unusual: no group is far above or below average, and no recent drop.");
     const tr = f.trend ? trendChart(f.trend.points, f.meta.kind === "campaign_performance" ? "roas" : "rate") : el("p", { class: "muted" }, "No date column, so no trend.");
     return [
-      head("Overview", "Command center", `${f.meta.dataset} · ${f.meta.period.label}${f.meta.date_range ? ` · ${nf.format(f.meta.rows)} of ${nf.format(f.meta.rows_total)} rows in the chosen range` : ""}. Every figure is computed from your data; hover ⓘ for its source.`,
+      head("Overview", "Command center", `${f.meta.dataset} · ${f.meta.period.label}${f.meta.date_range ? ` · ${nf.format(f.meta.rows)} of ${nf.format(f.meta.rows_total)} rows in the chosen range` : ""}. Every figure is computed from your data; hover or tap ⓘ for what it means and how it is calculated.`,
         rangePicker(f), btn("Ask about this data", () => go("ask"), "btn btn-primary")),
       kpiCards(f),
       seniorRead(f),
@@ -933,7 +960,7 @@
     const del = btn("Delete", async () => { if (!confirm("Delete this item?")) return; await api(`/api/history/${id}`, { method: "DELETE" }); loadHistory(); go("ask"); });
     const meta = `${h.created.replace("T", " ")} · ${h.dataset && h.dataset.name ? `${h.dataset.name} (${nf.format(h.dataset.rows)} rows)` : "no data"}`;
     let body;
-    if (h.kind === "briefing") body = el("div", { class: "panel prose", html: A.markdown(h.markdown).replace(/\[fact:([^\]]+)\]/g, (_, id) => `<span class="ws-i" title="${esc(id)}">ⓘ</span>`) });
+    if (h.kind === "briefing") body = el("div", { class: "panel prose", html: A.markdown(h.markdown).replace(/\[fact:([^\]]+)\]/g, (_, id) => `<button type="button" class="ws-i" data-tip="${esc(id)}">ⓘ</button>`) });
     else if (h.kind === "plan") body = el("div", { class: "tbl-wrap" }, el("table", { class: "tbl ws-tbl" }, el("thead", {}, el("tr", {}, ["Group", "Contacts", "Expected"].map((x) => el("th", {}, x)))),
       el("tbody", {}, h.plan.rows.map((r) => el("tr", {}, el("td", {}, r.value), el("td", { class: "num" }, nf.format(r.contacts)), el("td", { class: "num" }, nf.format(Math.round(r.expected))))))));
     else {

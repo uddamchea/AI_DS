@@ -3,6 +3,16 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-25: ⓘ explanations open reliably
+
+- Fixed: hovering ⓘ showed nothing in Safari (or only after a long wait) and never worked on touch screens. ⓘ now opens Backstory's own pop-up instantly on hover, and stays open when clicked or tapped (click elsewhere or press Esc to close). It also works with the keyboard (Tab to it).
+- The Average and Median pop-ups now explain the calculation fully: which rows count, how the 95% range is worked out, and how to read the two together.
+
+How to test:
+1. Stop the app (Ctrl+C), run `git pull`, then `uv run python -m app`, and reload with Cmd+Shift+R (Safari: Cmd+Option+R).
+2. Load a sample and open Command center. Hover ⓘ next to Average revenue: the explanation appears at once.
+3. Click ⓘ next to Median revenue: it stays open; click elsewhere to close it.
+
 ## 2026-10-25: Simple view of the Architecture
 
 - Architecture now opens on a **Simple view** for non-technical readers: five steps (you bring data → Backstory tidies it → it works out the key numbers → you ask, it analyses → you get answers you can use). Click a step for a plain explanation and a real example.

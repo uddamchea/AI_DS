@@ -323,7 +323,8 @@ button { cursor: pointer; }
 .ws-desc { margin: 0; color: var(--ink-2); max-width: 72ch; }
 .ws-actions { display: flex; gap: 8px; flex-wrap: wrap; flex: none; }
 .muted { color: var(--ink-3); }
-.ws-i { display: inline-block; margin-left: 4px; color: var(--ink-3); cursor: help; font-size: 12px; }
+.ws-i { display: inline-block; margin-left: 4px; padding: 0 2px; border: 0; background: none; color: var(--ink-3); cursor: help; font: inherit; font-size: 13px; line-height: 1; }
+.ws-i:hover, .ws-i:focus-visible { color: var(--c1); }
 .ws-i.fact { color: var(--ws-accent); }
 
 /* cards and panels */
@@ -724,3 +725,5 @@ html, body { overflow: hidden; }
 .simple-detail { margin: 16px 0; padding: 14px 16px; border-left: 3px solid var(--c1); border-radius: 6px; background: color-mix(in srgb, var(--c1) 6%, transparent); }
 .simple-detail h3 { margin: 0 0 6px; font-size: 15px; }
 .simple-ex { font-style: italic; }
+.ws-tip { position: fixed; z-index: 1000; padding: 10px 12px; border-radius: 8px; background: var(--ink); color: var(--sheet); font-size: 12.5px; line-height: 1.5; letter-spacing: normal; text-transform: none; font-weight: 400; box-shadow: 0 6px 24px rgba(0,0,0,.25); pointer-events: none; }
+:root[data-theme="dark"] .ws-tip { background: #f1f3f5; color: #14181f; }
