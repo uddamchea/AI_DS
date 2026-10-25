@@ -3,6 +3,14 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-25: Cleaner Senior analyst's read box
+
+- Removed the small grey subtitle under "The senior analyst's read" in Command center.
+
+How to test:
+1. Run `git pull`, restart the app and reload with Cmd+Shift+R.
+2. Open Command center: the box title has no subtitle under it.
+
 ## 2026-10-25: ⓘ explanations open reliably
 
 - Fixed: hovering ⓘ showed nothing in Safari (or only after a long wait) and never worked on touch screens. ⓘ now opens Backstory's own pop-up instantly on hover, and stays open when clicked or tapped (click elsewhere or press Esc to close). It also works with the keyboard (Tab to it).

@@ -291,7 +291,7 @@
         : `Time: results move from ${show(Math.min(...vals))} to ${show(Math.max(...vals))} across periods. Before comparing groups, check they cover the same months; otherwise season looks like performance.`);
     }
     if (!items.length) return null;
-    return panel("The senior analyst's read", "What someone with years in marketing analytics would say first about this data · built from the numbers above, no AI",
+    return panel("The senior analyst's read", "",
       el("ul", { class: "senior-list" }, items.map((t) => el("li", {}, t))),
       btn("Coach me through this in Ask", () => ask("Walk me through this data like a senior marketing analyst coaching a new one: what to check first, the biggest lever with its size, what not to conclude yet, and how to present it to a manager.")));
   }
