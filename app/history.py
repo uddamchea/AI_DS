@@ -39,6 +39,42 @@ def save(kind: str, title: str, body: dict, dataset: dict | None = None, item_id
     return item
 
 
+def files_dir(item_id: str) -> Path:
+    """Charts and exports a saved chat refers to: copied here so they outlive the session."""
+    return _path(item_id).with_name(f"{item_id}_files")
+
+
+def keep_files(item_id: str, transcript: list, session_id: str, outputs: Path) -> list:
+    """Copy every chart/file the transcript points at into the item's own folder and repoint the links,
+    so an old chat still shows its charts after the browser tab (and the session) is gone."""
+    import shutil
+
+    prefix = f"/api/sessions/{session_id}/files/"
+    dest = files_dir(item_id)
+
+    def fix(o):
+        if isinstance(o, dict):
+            return {k: fix(v) for k, v in o.items()}
+        if isinstance(o, list):
+            return [fix(v) for v in o]
+        if isinstance(o, str) and o.startswith(prefix):
+            name, _, query = o[len(prefix):].partition("?")
+            src = outputs / name
+            if re.fullmatch(r"[\w.-]{1,200}", name) and src.is_file():
+                dest.mkdir(parents=True, exist_ok=True)
+                if not (dest / name).exists():
+                    shutil.copy2(src, dest / name)
+                return f"/api/history/{item_id}/files/{name}" + (f"?{query}" if query else "")
+        return o
+
+    return fix(transcript)
+
+
+def _remove_files(p: Path) -> None:
+    import shutil
+    shutil.rmtree(p.with_name(p.stem + "_files"), ignore_errors=True)
+
+
 def _all() -> list[Path]:
     return sorted(_dir().glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
 
@@ -46,6 +82,7 @@ def _all() -> list[Path]:
 def _trim() -> None:
     for p in _all()[MAX_ITEMS:]:
         p.unlink(missing_ok=True)
+        _remove_files(p)
 
 
 def list_items(limit: int = 20) -> list[dict]:
@@ -73,6 +110,7 @@ def delete(item_id: str) -> bool:
     p = _path(item_id)
     existed = p.exists()
     p.unlink(missing_ok=True)
+    _remove_files(p)
     return existed
 
 
@@ -80,5 +118,6 @@ def clear() -> int:
     n = 0
     for p in _all():
         p.unlink(missing_ok=True)
+        _remove_files(p)
         n += 1
     return n

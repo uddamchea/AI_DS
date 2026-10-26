@@ -214,13 +214,23 @@
     const first = prose && prose.firstElementChild;
     const label = first && first.tagName === "P" && first.firstElementChild && first.firstElementChild.tagName === "STRONG"
       && /^answer:?$/i.test(first.firstElementChild.textContent.trim()) ? first.firstElementChild : null;
-    if (!label) { plainCard(turn, prose); return; }
+    // The same card for every structured answer: the "Answer:" label is optional, so an answer that skips it
+    // still gets its highlighted parts (senior read, what to do next, keep in mind, build the skill).
+    const STRUCTURED = ["key numbers", "what this means for you", "what to do next", "keep in mind", "the senior analyst's read",
+      "senior analyst's read", "build the skill", "next questions", "recommendations", "caveats"];
+    const peek = prose ? sectionsOf(prose) : null;
+    if (!label && !(peek && STRUCTURED.some((k) => k in peek))) { plainCard(turn, prose); return; }
     turn.dataset.formatted = "1";
-    label.remove();
-    const sec = sectionsOf(prose);
     const card = el("article", { class: "insight" }, el("span", { class: "who" }, "Backstory"));
-    card.append(el("div", { class: "insight-answer" }, ...first.childNodes));
-    first.remove();
+    if (label) {
+      label.remove();
+      card.append(el("div", { class: "insight-answer" }, ...first.childNodes));
+      first.remove();
+    } else if (first && first.tagName === "P") {   // no label: the opening paragraph is the answer
+      card.append(el("div", { class: "insight-answer" }, ...first.childNodes));
+      first.remove();
+    }
+    const sec = sectionsOf(prose);
     const nums = (sec["key numbers"] || []).flatMap((n) => [...n.querySelectorAll("li")]);
     const tiles = [], loose = [];
     for (const li of nums) { const t = tiles.length < 4 && tileNode(li.textContent.trim()); if (t) tiles.push(t); else loose.push(li); }

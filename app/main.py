@@ -467,7 +467,10 @@ def _save_chat_history(s: Session) -> None:
         return
     d = s.datasets[-1] if s.datasets else None
     ds = {"name": d["filename"], "rows": d["profile"]["rows"]} if d else {}   # no facts build here: keep chat fast
-    item = history.save("chat", first, {"transcript": s.transcript}, ds, getattr(s, "history_id", None))
+    import uuid
+    item_id = getattr(s, "history_id", None) or uuid.uuid4().hex[:12]
+    transcript = history.keep_files(item_id, s.transcript, s.id, s.dir / "outputs")   # charts outlive the session
+    item = history.save("chat", first, {"transcript": transcript}, ds, item_id)
     if item:
         s.history_id = item["id"]
 
@@ -595,6 +598,19 @@ def get_history(item_id: str):
         return history.get(item_id)
     except KeyError:
         raise HTTPException(404, "Not found") from None
+
+
+@app.get("/api/history/{item_id}/files/{name}")
+def history_file(item_id: str, name: str, download: int = 0):
+    """A chart or export kept with a saved chat."""
+    try:
+        d = history.files_dir(item_id)
+    except KeyError:
+        raise HTTPException(404, "Not found") from None
+    p = d / name
+    if not re.fullmatch(r"[\w.-]{1,200}", name) or not p.is_file():
+        raise HTTPException(404, "Not found")
+    return FileResponse(p, filename=name if download else None)
 
 
 @app.delete("/api/history/{item_id}")

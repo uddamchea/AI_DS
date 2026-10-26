@@ -969,8 +969,13 @@
         if (t.role === "user") body.append(A.askNode(t.text));
         else if (t.role === "system") body.append(A.sysNode(t.text));
         else if (t.role === "assistant") {
-          const turn = el("section", { class: "turn" }, ...(t.events || []).filter((e) => e.type !== "usage" && e.type !== "figure").flatMap(A.nodesFor),
-            (t.events || []).some((e) => e.type === "figure") ? el("p", { class: "muted" }, "(Charts from past sessions are not kept.)") : null);
+          // charts are kept with the saved chat (/api/history/<id>/files/...); chats saved before that point to a
+          // session that is gone, so those figures are left out with a note
+          const kept = (e) => e.type !== "figure" || String(e.url || "").startsWith("/api/history/");
+          const evs = (t.events || []).filter((e) => e.type !== "usage" && kept(e));
+          const lost = (t.events || []).some((e) => !kept(e));
+          const turn = el("section", { class: "turn" }, ...evs.flatMap(A.nodesFor),
+            lost ? el("p", { class: "muted" }, "(This chat was saved before charts were kept; ask it again to get them back.)") : null);
           body.append(turn);
           A.formatTurn(turn);
         }

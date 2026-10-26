@@ -3,6 +3,17 @@
 Newest first. Each entry says what changed in plain language and how to check it after you pull
 the update (`git pull`, `uv sync`, `uv run python -m app`).
 
+## 2026-10-26: Saved chats keep their charts; answer cards always highlighted
+
+- Fixed: charts disappeared from old chats in Recent chats, because they lived in the browser session that is deleted when the tab closes. Charts and downloadable files are now copied into the saved chat, so you can prepare answers in advance and open them in a demo with their charts. (Chats saved before this update still lack charts; ask them again.)
+- Fixed: some answers showed plain text instead of the highlighted boxes. Every answer with these parts now gets the same card: The senior analyst's read (orange), What to do next (blue), Keep in mind, Build the skill, and Ask next chips, even when the answer doesn't start with "Answer:". Offline answers get it too.
+
+How to test:
+1. Stop the app (Ctrl+C), run `git pull`, then `uv run python -m app`, and reload with Cmd+Shift+R.
+2. Load the churn sample and ask "how does churn differ by contract?". The answer shows a chart and the orange senior analyst's read box.
+3. Close the browser tab, open the app again and click that chat under Recent chats: the chart is still there.
+4. Before a demo, run your three prepared questions, close the tab, and check each chat under Recent chats shows its charts.
+
 ## 2026-10-25: Funnel charts in slide style
 
 - Funnel charts now look like a presentation funnel: a numbered blue band per stage on the left (stage name, count, share of the top stage and of the previous stage) and a tapered funnel on the right that darkens from light to deep orange, with each stage's share of the top written inside.

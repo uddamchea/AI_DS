@@ -104,3 +104,20 @@ def test_analyst_settings_api_get_put_reset(client):
     assert client.put("/api/analyst", json={"cv_folds": 7, "test_pct": 999}).json()["values"]["test_pct"] == 50
     assert client.get("/api/analyst").json()["values"]["cv_folds"] == 7
     assert client.delete("/api/analyst").json()["values"]["cv_folds"] == 5
+
+
+def test_saved_chat_keeps_its_charts_after_the_session_is_gone(client, tmp_path, monkeypatch):
+    from app import config, history
+    monkeypatch.setattr(config, "WORKSPACE", tmp_path)
+    out = tmp_path / "outputs"
+    out.mkdir()
+    (out / "fig_1.png").write_bytes(b"\x89PNG fake")
+    tr = [{"role": "assistant", "events": [{"type": "figure", "url": "/api/sessions/abc/files/fig_1.png"},
+                                           {"type": "file", "url": "/api/sessions/abc/files/fig_1.png?download=1"}]}]
+    kept = history.keep_files("0123456789ab", tr, "abc", out)
+    ev = kept[0]["events"]
+    assert ev[0]["url"] == "/api/history/0123456789ab/files/fig_1.png" and ev[1]["url"].endswith("?download=1")
+    (out / "fig_1.png").unlink()                       # the session is gone
+    r = client.get(ev[0]["url"])
+    assert r.status_code == 200 and r.content == b"\x89PNG fake"
+    assert client.get("/api/history/0123456789ab/files/..%2Fx").status_code == 404
