@@ -19,11 +19,11 @@ WORKSPACE.mkdir(parents=True, exist_ok=True)
 #   balanced : default. Prompt caching, small chart images, trimmed history and prompts.
 #   full     : the original behaviour: richest context, highest cost, no session cap.
 _PRESETS = {
-    "saver": dict(steps=5, max_tokens=1536, images=0, keep_turns=1, tool_chars=2500,
+    "saver": dict(steps=5, max_tokens=2048, images=0, keep_turns=1, tool_chars=2500,
                   table_rows=6, head_rows=3, max_cols=30, offline_first=True, session_budget=150_000, kn_passages=3, kn_chars=2400),
-    "balanced": dict(steps=8, max_tokens=3072, images=1, keep_turns=3, tool_chars=4000,
+    "balanced": dict(steps=8, max_tokens=4096, images=1, keep_turns=3, tool_chars=4000,
                      table_rows=8, head_rows=5, max_cols=45, offline_first=False, session_budget=500_000, kn_passages=4, kn_chars=3600),
-    "full": dict(steps=8, max_tokens=4096, images=3, keep_turns=1000, tool_chars=6000,
+    "full": dict(steps=8, max_tokens=6144, images=3, keep_turns=1000, tool_chars=6000,
                  table_rows=12, head_rows=1000, max_cols=60, offline_first=False, session_budget=0, kn_passages=5, kn_chars=5000),
 }
 BUDGET = os.getenv("DS_BUDGET", "balanced").strip().lower()

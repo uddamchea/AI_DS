@@ -98,6 +98,82 @@ def test_cross_validation_is_not_fooled_by_time_ordered_files(make_session):
     df.to_csv(path, index=False)
     s.ingest(path)
     text = "\n".join(e["text"] for e in fallback.run_turn(s, "predict y") if e["type"] == "text")
-    held = float(re.search(r"ROC AUC = (\d\.\d+) on held-out", text).group(1))
+    held = float(re.search(r"test ROC AUC = (\d\.\d+)", text).group(1))
     cv = float(re.search(r"cross-validation ROC AUC: (\d\.\d+)", text).group(1))
     assert held > 0.8 and abs(held - cv) < 0.1, text
+
+
+@pytest.mark.parametrize("file,question", [("telco_churn.csv", "predict churn from the other columns"), ("retail_sales.csv", "predict revenue")])
+def test_model_recipe_reports_every_modeling_step(make_session, file, question):
+    session = make_session()
+    session.ingest(SAMPLES / file)
+    text = "\n".join(e["text"] for e in fallback.run_turn(session, question) if e["type"] == "text")
+    for part in ("Goal and target", "Data preparation", "Data partition", "Models considered", "Model selected",
+                 "Tuning", "Test-set performance", "Drivers", "Limits"):
+        assert part in text, part
+    assert "train" in text and "test" in text and "Baseline" in text
+
+
+def test_analyst_settings_change_the_built_in_model(make_session, monkeypatch, tmp_path):
+    from app import analyst, config
+    monkeypatch.setattr(config, "WORKSPACE", tmp_path)
+    analyst.save({"test_pct": 30, "validation_pct": 10, "cv_folds": 3, "missing_numeric": "median_plus_indicator",
+                  "models_classification": ["logistic", "random_forest", "decision_tree"], "metric_classification": "f1",
+                  "tuning": "grid_search", "scaling": "robust"})
+    session = make_session()
+    session.ingest(SAMPLES / "telco_churn.csv")
+    text = "\n".join(e["text"] for e in fallback.run_turn(session, "predict churn from the other columns") if e["type"] == "text")
+    assert "3-fold" in text and "validation 20" in text and "test 600 (30%)" in text
+    assert "Random forest" in text and "Decision tree" in text and "Baseline" in text
+    assert "test F1" in text and "grid search" in text and "scaling: robust" in text and "median plus indicator" in text
+
+
+def test_analyst_settings_validate_and_feed_the_ai(monkeypatch, tmp_path):
+    from app import analyst, config
+    from app.prompts import build_system_prompt
+    monkeypatch.setattr(config, "WORKSPACE", tmp_path)
+    v = analyst.save({"cv_folds": 99, "test_pct": "25", "task": "nonsense", "k_min": 6, "k_max": 3, "unknown": 1})
+    assert v["cv_folds"] == 20 and v["test_pct"] == 25 and v["task"] == "auto" and v["k_max"] == 6 and "unknown" not in v
+    prompt = build_system_prompt([])
+    assert "# Analyst settings" in prompt and "Cross-validation folds (k): 20" in prompt and "changed these" in prompt
+    assert analyst.validate({"cv_folds": "inf"})["cv_folds"] == 5 and analyst.validate(None) == analyst.defaults()
+
+
+COMBOS = [
+    ("retail_sales.csv", "predict revenue", {"metric_regression": "rmse", "models_regression": ["ridge", "baseline", "random_forest"], "split_method": "time_based"}),
+    ("retail_sales.csv", "predict revenue", {"metric_regression": "mae", "outliers": "clip_iqr", "encoding": "ordinal", "validation_pct": 15, "select_on": "validation_set"}),
+    ("telco_churn.csv", "predict churn from the other columns", {"imbalance": "undersample_majority", "optimise_threshold": True, "cv_repeats": 2}),
+    ("telco_churn.csv", "predict churn from the other columns", {"imbalance": "class_weight_balanced", "tuning": "random_search", "importance": "model_based",
+                                                                 "models_classification": ["random_forest", "knn", "naive_bayes"], "metric_classification": "recall"}),
+    ("telco_churn.csv", "predict contract from the other columns", {"metric_classification": "precision", "missing_categorical": "missing_category", "rare_category_pct": 5}),
+]
+
+
+@pytest.mark.parametrize("file,question,cfg", COMBOS)
+def test_model_recipe_runs_with_settings_combinations(make_session, monkeypatch, tmp_path, file, question, cfg):
+    from app import analyst, config
+    monkeypatch.setattr(config, "WORKSPACE", tmp_path)
+    analyst.save(cfg)
+    session = make_session()
+    session.ingest(SAMPLES / file)
+    events = list(fallback.run_turn(session, question))
+    steps = [e for e in events if e["type"] == "step"]
+    assert steps and steps[0]["ok"], steps[0].get("error")
+    text = "\n".join(e["text"] for e in events if e["type"] == "text")
+    assert "Model selected" in text
+    assert "Baseline" in text.split("4. Models considered:")[1].split(";")[0]   # baseline listed first, whatever the order picked
+
+
+def test_offline_answers_are_specific_and_coach(make_session):
+    session = make_session()
+    session.ingest(SAMPLES / "telco_churn.csv")
+    text = "\n".join(e["text"] for e in fallback.run_turn(session, "how does churn differ by contract?") if e["type"] == "text")
+    assert "Month-to-month: 42.8%" in text and "of 1,115" in text and "times as high" in text
+    assert "### The senior analyst's read" in text and "### Build the skill" in text
+
+
+def test_ai_prompt_coaches_a_newer_analyst():
+    from app.prompts import build_system_prompt
+    p = build_system_prompt([])
+    assert "senior marketing analyst" in p and "Never be generic" in p
+    assert "### The senior analyst's read" in p and "### Build the skill" in p

@@ -116,6 +116,7 @@ def main() -> None:
         "__name__": "__main__",
         "pd": pd, "np": np, "plt": plt, "sns": sns, "stats": stats, "sm": sm, "smf": smf,
         "PALETTE": plotstyle.PALETTE,
+        "funnel_chart": plotstyle.funnel_chart, "funnel_by": plotstyle.funnel_by,
         "OUTPUT_DIR": outputs,
         "dfs": {},
         "show_table": show_table,
@@ -126,8 +127,12 @@ def main() -> None:
         names = []
         for i, num in enumerate(plt.get_fignums()):
             fig = plt.figure(num)
+            try:
+                plotstyle.restyle(fig)   # the chart stylist: house colors whatever the code chose
+            except Exception:  # noqa: BLE001 - never lose a chart over styling
+                pass
             name = f"fig_{int(time.time() * 1000)}_{i}.png"
-            fig.savefig(os.path.join(outputs, name), dpi=160, bbox_inches="tight")
+            fig.savefig(os.path.join(outputs, name), dpi=130, bbox_inches="tight", pad_inches=0.15)
             names.append(name)
         plt.close("all")
         return names

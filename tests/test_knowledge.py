@@ -246,7 +246,7 @@ def test_api_endpoints(kb):
     kb.upsert("https://www.iab.com/g", "iab", _doc("Glossary", "Reach is the number of unique people exposed. " * 20))
     with TestClient(app) as c:
         st = c.get("/api/knowledge").json()
-        assert st["domain"] == "marketing" and {s["id"] for s in st["sources"]} == {"iab", "ana"}
+        assert st["domain"] == "marketing" and {s["id"] for s in st["sources"]} == {"iab", "ana", "openstax"}
         assert next(s for s in st["sources"] if s["id"] == "iab")["docs"] == 1
         hits = c.get("/api/knowledge/search", params={"q": "reach unique people"}).json()
         assert hits[0]["org"] == "IAB" and hits[0]["url"] == "https://www.iab.com/g"
@@ -254,11 +254,12 @@ def test_api_endpoints(kb):
 
 
 def test_default_sources_are_the_verified_domains():
-    from app.knowledge.sources import ANA, IAB, DEFAULT_SOURCES
+    from app.knowledge.sources import ANA, IAB, OPENSTAX, DEFAULT_SOURCES
     assert IAB.owns("https://www.iab.com/guidelines/") and IAB.owns("https://iab.com/x")
     assert ANA.owns("https://www.ana.net/mkc") and not ANA.owns("https://ana.com/")   # ana.com is an IT company
     assert not IAB.owns("https://iab.com.evil.io/") and not IAB.owns("https://notiab.com/")
-    assert [s.id for s in DEFAULT_SOURCES] == ["iab", "ana"]
+    assert OPENSTAX.owns("https://assets.openstax.org/x.pdf") and not OPENSTAX.owns("https://openstax.org.evil.io/")
+    assert [s.id for s in DEFAULT_SOURCES] == ["iab", "ana", "openstax"]
 
 
 def test_each_authority_with_partial_relevance_is_still_consulted(kb):
@@ -286,3 +287,12 @@ def test_unreachable_robots_txt_fails_closed():
     src = Source(id="x", name="X", short="X", domains=("127.0.0.1",), min_delay=0)
     with pytest.raises(Blocked, match="robots"):
         fetcher((src,)).get("http://127.0.0.1:9/page")   # nothing listens on port 9
+
+
+def test_add_file_indexes_a_local_pdf_under_its_source(kb, tmp_path, capsys):
+    from app.knowledge.__main__ import main
+    f = tmp_path / "book.pdf"
+    f.write_bytes(make_pdf(GLOSSARY * 3))
+    assert main(["add-file", str(f)]) == 0
+    assert "added book.pdf to OpenStax" in capsys.readouterr().out
+    assert kb.status()["sources"]["openstax"]["docs"] == 1

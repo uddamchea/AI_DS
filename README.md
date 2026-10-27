@@ -1,4 +1,6 @@
-# AI Data Scientist: marketing edition
+# Backstory: the marketing workspace
+
+*Every number has a backstory.* (Formerly "AI Data Scientist" / AI_DS. The GitHub repository and folder are still called `AI_DS`.)
 
 A chat app that works like a junior data analyst who specialises in marketing. You give it a
 spreadsheet of data, ask questions in plain English, and it answers with tables, charts,
@@ -13,8 +15,12 @@ It runs **on your own computer**. Your data files stay on your machine; see
 
 | Change | What it means for you |
 |---|---|
+| **Marketing workspace (new)** | The app opens on **Ask**. Load any marketing file (customers with a yes/no result, sales or orders with an amount, or campaigns with spend) and the app builds ready-made pages in the left menu: **Command center** (headline numbers and what needs attention), **Segments** (which channels and customer types bring the most purchase value, and which groups convert best, with honest ranges), **Industry updates** (news with pictures for your industry, detected from your data or typed by you), **Ask** (the chat), **Presentation** (meeting slides) and **Analyst settings** (for analysts: data preparation, train/validation/test split, cross-validation folds, models, metrics and chart options that Ask follows). |
+| **Related files become one dataset (new)** | Load several files that share an ID (for example customers, a survey and support tickets). The app joins them into one **combined** table: one-row-per-customer files add their columns; files with many rows per customer are summarised (count, totals, averages, most common value, latest date). Every page and Ask use the combined table, so findings draw on all files at once. Try the samples *customer churn* + *customer survey*. |
+| **History** | Past chats and saved contact plans are listed under *History* in the menu and kept on your computer. Data files still need re-uploading each visit. |
+| **Third source: OpenStax** | The free textbook *Principles of Marketing* (OpenStax) can be added to the reference library next to IAB and ANA. See [Getting the textbook](#getting-the-textbook). |
 | **Marketing specialist** | For marketing questions (CTR, ROAS, campaigns, attribution, viewability, churn...) the assistant first looks up definitions and formulas from two industry bodies, the **IAB** and the **ANA**, and shows you which pages it used. If those sources do not cover something, it says so and labels the answer *general knowledge*. |
-| **Every visit starts fresh** | Opening the app gives you a clean page with no old data or chat. Closing or reloading the tab deletes your uploads and charts. **Download anything you want to keep before you leave.** |
+| **Every visit starts fresh** | Opening the app gives you a clean page with no loaded data. Closing or reloading the tab deletes your uploads and charts (chat text stays in *History*). **Download charts you want to keep before you leave.** |
 | **Cost controls** | The app uses fewer AI "tokens" (the unit AI usage is billed in) by default, shows a live usage meter, and has three settings: *saver*, *balanced*, *full*. |
 | **Easier start-up** | If the usual address is busy, the app opens the copy that is already running or picks another free one, instead of crashing with "address already in use". |
 | **Fixes found on real bank-marketing data** | It now picks the right column to predict (`y`), treats month names like "may" as categories rather than dates, and its accuracy check no longer gives misleading results on files sorted by date. |
@@ -42,6 +48,9 @@ It runs **on your own computer**. Your data files stay on your machine; see
 ---
 
 ## How to install and run it
+
+> **New to this?** Using VS Code with the project already cloned? Follow the [Setup guide](docs/SETUP_GUIDE.md): installing, adding
+> your API key, starting the app, a 5-minute tour, updating and troubleshooting.
 
 You need a Mac, Linux or Windows computer and about 10 minutes. You will type a few commands into
 a **terminal** (on Mac: open the *Terminal* app; on Windows: open *PowerShell*). Copy each line,
@@ -107,6 +116,19 @@ The app also refreshes this quietly in the background each time it starts.
 
 ---
 
+## Getting the textbook
+
+The OpenStax textbook is free (licence CC BY 4.0), but its website asks automated tools not to
+download it, so you add it once by hand:
+
+1. In your browser, download
+   https://assets.openstax.org/oscms-prodcms/media/documents/principles-marketing_-_WEB.pdf
+2. In a terminal in the `AI_DS` folder run
+   `uv run python -m app.knowledge add-file ~/Downloads/principles-marketing_-_WEB.pdf`
+
+To fetch industry news, open *Industry updates* (it detects your industry from the data, or asks), then click
+**Fetch latest news**. From a terminal: `uv run python -m app.knowledge updates --industry banking` (any text works).
+
 ## The marketing specialist, in plain terms
 
 Think of a health app that checks the Mayo Clinic before answering. This assistant does the same
@@ -131,7 +153,7 @@ What to expect: IAB and ANA focus on advertising and media. Many everyday direct
 material, so those answers will usually carry the *general knowledge* label. That is the assistant
 being honest, not a fault.
 
-The sidebar shows how many documents are in the library and has an **Update sources** button.
+The library updates itself in the background when the app starts; to refresh it by hand run `uv run python -m app.knowledge sync`.
 
 ### Example: bank marketing data
 

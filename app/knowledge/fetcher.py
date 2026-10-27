@@ -16,7 +16,7 @@ import httpx
 
 from .sources import Source, source_for_url
 
-USER_AGENT = "AIDataScientist-MarketingAgent/1.0 (local research tool; respects robots.txt)"
+USER_AGENT = "Backstory-MarketingAgent/1.0 (local research tool; respects robots.txt)"
 MAX_BYTES = 25 * 1024 * 1024
 MAX_REDIRECTS = 5
 
@@ -35,13 +35,13 @@ class Fetched:
 
 class PoliteFetcher:
     def __init__(self, sources, schemes=("https",), sleep=time.sleep, clock=time.monotonic,
-                 client: httpx.Client | None = None, max_delay: float = 20.0):
+                 client: httpx.Client | None = None, max_delay: float = 20.0, timeout: float = 30.0):
         self.sources = tuple(sources)
         self.schemes = schemes
         self._sleep, self._clock = sleep, clock
         self._client = client or httpx.Client(
             headers={"User-Agent": USER_AGENT, "Accept": "text/html,application/pdf,application/xml,text/xml,*/*;q=0.5"},
-            timeout=httpx.Timeout(30.0, connect=10.0),
+            timeout=httpx.Timeout(timeout, connect=min(10.0, timeout)),
             follow_redirects=False,
         )
         self._robots: dict[str, robotparser.RobotFileParser | None] = {}

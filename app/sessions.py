@@ -67,23 +67,64 @@ class Session:
     def ingest(self, path: Path) -> list[dict]:
         """Parse an uploaded file, profile it and load it into the worker namespace."""
         added = []
-        taken = {d["name"] for d in self.datasets}
+        taken = {d["name"] for d in self.datasets} | {"combined"}
         for table_name, frame in read_tables(path):
             name = safe_name(table_name, taken)
             taken.add(name)
             pkl = self.dir / "uploads" / f"{name}.pkl"
+            from .cleaning import fill_missing, summary
+            try:
+                frame, cleaning = fill_missing(frame)
+            except Exception:  # noqa: BLE001 - an upload must never fail because of cleaning
+                cleaning = []
             frame.to_pickle(pkl)
             profile = profile_dataframe(frame, name)
             profile["filename"] = path.name
-            record = {"name": name, "filename": path.name, "pkl": str(pkl), "profile": profile}
+            if cleaning:
+                profile["cleaning"] = summary(cleaning)   # the AI sees what was filled or removed
+            record = {"name": name, "filename": path.name, "pkl": str(pkl), "profile": profile, "cleaning": cleaning}
             self.datasets.append(record)
             self.worker.register(name, str(pkl))
             added.append(record)
         self.save()
         return added
 
+    def set_combined(self, frame, model: dict | None) -> dict | None:
+        """Replace the joined 'combined' table built from the related uploads (None removes it)."""
+        self.datasets = [d for d in self.datasets if not d.get("combined")]
+        if model is None:
+            self.save()
+            return None
+        pkl = self.dir / "uploads" / "combined.pkl"
+        frame.to_pickle(pkl)
+        profile = profile_dataframe(frame, "combined")
+        profile["filename"] = "combined"
+        record = {"name": "combined", "filename": "combined (all related files)", "pkl": str(pkl), "profile": profile,
+                  "combined": True, "model": model}
+        self.datasets.append(record)
+        self.worker.register("combined", str(pkl))   # registered last, so `df` is the combined table in Ask
+        self.save()
+        return record
+
+    def remove_dataset(self, name: str) -> dict | None:
+        """Forget an uploaded table: its file, cached facts, the Python variable and its date range."""
+        rec = next((d for d in self.datasets if d["name"] == name), None)
+        if rec is None:
+            return None
+        self.datasets = [d for d in self.datasets if d is not rec]
+        Path(rec["pkl"]).unlink(missing_ok=True)
+        for p in self.dir.glob(f"facts_{name}*.json"):
+            p.unlink(missing_ok=True)
+        self.worker.unregister(name)
+        ranges = getattr(self, "date_ranges", None) or {}
+        ranges.pop(name, None)
+        getattr(self, "models", {}).pop(name, None)
+        self.save()
+        return rec
+
     def clear_chat(self) -> None:
         self.messages, self.transcript = [], []
+        self.history_id = None   # the next conversation is a new history item
         self.save()
 
     def figure_count(self) -> int:
@@ -109,6 +150,8 @@ class Session:
                     "duplicates": p["duplicates"],
                     "columns": p["columns"],
                     "suggestions": suggest_questions(p),
+                    "combined": bool(d.get("combined")),
+                    "model": d.get("model"),
                 }
             )
         return out

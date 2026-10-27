@@ -1,7 +1,7 @@
 """Authoritative-source knowledge library used by the marketing agent.
 
 Public surface:
-    search(query)            -> passages from the local IAB/ANA index
+    search(query)            -> passages from the local IAB/ANA/OpenStax index
     excerpts_for_model(...)  -> the <reference_excerpts> block placed in front of the model
     library_status()         -> what is indexed (for the UI)
     start_sync(...)          -> background crawl of the allowlisted domains
@@ -61,10 +61,10 @@ def excerpts_for_model(passages: list[Passage], query: str, max_chars: int | Non
     status = get_index().status()
     if not passages:
         why = "library_empty" if status["docs"] == 0 else "no_matches"
-        note = ("The local IAB/ANA library has not been built yet." if why == "library_empty"
-                else "No passage in the local IAB/ANA library matched this query.")
+        note = ("The local IAB/ANA/OpenStax library has not been built yet." if why == "library_empty"
+                else "No passage in the local IAB/ANA/OpenStax library matched this query.")
         return (f'<reference_excerpts status="{why}" library_docs="{status["docs"]}">\n{note} Tell the user plainly that '
-                "this answer is not grounded in IAB/ANA material, and label anything you add as general knowledge."
+                "this answer is not grounded in IAB/ANA/OpenStax material, and label anything you add as general knowledge."
                 "\n</reference_excerpts>")
     budget = max_chars
     lines = [f'<reference_excerpts query="{_neutralise(query)[:120]}">']

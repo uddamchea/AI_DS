@@ -57,7 +57,7 @@ def main(argv: list[str] | None = None) -> None:
     port = args.port
     if not port_free(port):
         if is_this_app(port):
-            print(f"AI Data Scientist is already running at http://{HOST}:{port}, so I am not starting a second copy.\n"
+            print(f"Backstory is already running at http://{HOST}:{port}, so I am not starting a second copy.\n"
                   f"To restart it, stop that one first (Ctrl+C in its terminal, or: lsof -ti :{port} | xargs kill).")
             if not args.no_browser:
                 webbrowser.open(f"http://{HOST}:{port}")
